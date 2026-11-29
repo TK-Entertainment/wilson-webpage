@@ -14,7 +14,9 @@ import { ASSETS } from "./rail-assets";
 
 const SEEN = "ks-seen-v1"; // 和舊版星圖共用：讀過的名詞
 const RAIL = "ks-rail-v1"; // 到過的站
-const SND = "ks-sound";
+const SND = "ks-sound"; // 火車音效：預設開，訪客自己關過才記住
+const RADIO = "ks-radio"; // 車內廣播（深海呼吸〈銀河列車〉）：預設開，上車就播
+const RADIO_SRC = "https://player.bilibili.com/player.html?bvid=BV1UvSPBUE6H&autoplay=1&danmaku=0&high_quality=0";
 const HINT = "ks-rail-hint"; // 看過「點星看解釋」的提示就不再出現
 
 type Mode = "gate" | "hero" | "ticket" | "hub" | "ride" | "station" | "map";
@@ -113,7 +115,9 @@ export default function Rail({ data }: { data: RailData }) {
   const [punch, setPunch] = useState(false);
   const [help, setHelp] = useState(false);
   const [sndPanel, setSndPanel] = useState(false); // ♪：聲音面板
-  const [radio, setRadio] = useState(false); // 車內廣播的播放器第一次打開才載入，之後一直留著（關掉面板音樂也繼續）
+  const [radio, setRadio] = useState(false); // 車內廣播的播放器：上車才掛上去（那一下點擊讓瀏覽器允許它直接出聲），之後一直留著
+  const radioOn = useRef(true);
+  const [radioPref, setRadioPref] = useState(true);
   const [hinted, setHinted] = useState(true);
   const [date, setDate] = useState("");
 
@@ -212,6 +216,8 @@ export default function Rail({ data }: { data: RailData }) {
     });
     setLast(st);
     play((s) => s.arrive());
+    // 星座進到畫面時，每顆星「キラッ」一下
+    setTimeout(() => L.current.cur === st && R.current?.sparkleAt(st.terms.map((q) => q.pos)), Math.max(150, dur * 650));
     const t = pick ? rail.byId.get(pick) : undefined;
     if (t && t.st === st) setTimeout(() => L.current.cur === st && pickTerm(t), dur * 1000);
     else {
@@ -340,10 +346,20 @@ export default function Rail({ data }: { data: RailData }) {
       sfx.current.star(0.4);
     }
   };
+  const toggleRadio = () => {
+    const on = !radioOn.current;
+    radioOn.current = on;
+    setRadioPref(on);
+    setRadio(on);
+    try {
+      localStorage.setItem(RADIO, on ? "1" : "0");
+    } catch {}
+  };
   const board = () => {
     const l = L.current;
     sfx.current ??= makeSfx();
     if (l.snd) sfx.current.ready();
+    if (radioOn.current) setRadio(true); // 上車：車內廣播開始播
     l.flashT = now();
     play((s) => s.flash());
     // 白光最亮的那一刻才換到銀河車站，看不到鏡頭跳
@@ -394,7 +410,9 @@ export default function Rail({ data }: { data: RailData }) {
       }
       if (r && typeof r.last === "string" && rail.byKey.get(r.last)) setLast(rail.byKey.get(r.last)!);
       setHinted(localStorage.getItem(HINT) === "1");
-      l.snd = localStorage.getItem(SND) === "1";
+      l.snd = localStorage.getItem(SND) !== "0";
+      radioOn.current = localStorage.getItem(RADIO) !== "0";
+      setRadioPref(radioOn.current);
       setSound(l.snd);
     } catch {}
     try {
@@ -740,6 +758,8 @@ export default function Rail({ data }: { data: RailData }) {
         fov = f0 + (fov - f0) * k;
         if (e >= 1) l.blend = null;
       }
+      // 坐車跑快：視角稍微拉寬（動畫表現速度的手法）
+      if (l.ride && !l.reduce) fov += clamp((speed - 30) / 90) * 0.09;
       l.eye = pose.eye;
       l.dir = pose.dir;
       l.fov = fov;
@@ -779,6 +799,7 @@ export default function Rail({ data }: { data: RailData }) {
         sizeK: 1 + clamp((eye[1] - 900) / 1600) * 2.2,
         tw: l.reduce ? 0 : 0.38,
         grain: l.reduce ? 0 : 0.035,
+        calm: pre,
         // 首屏和到站時鐵軌壓暗：別條線從頭上盤過去，不要劃過字和星座
         rails: pre ? 0.4 : l.mode === "station" ? 0.45 : 1,
         train: { line: tr.line, s: tr.c + (tr.dir * trainLen) / 2, dir: tr.dir, speed },
@@ -1084,7 +1105,7 @@ export default function Rail({ data }: { data: RailData }) {
               className={`rl-chip sq${sound || sndPanel ? " on" : ""}`}
               onClick={() => {
                 setSndPanel((v) => !v);
-                setRadio(true);
+                if (radioOn.current) setRadio(true);
               }}
               aria-expanded={sndPanel}
               aria-label="聲音與車內廣播"
@@ -1096,7 +1117,7 @@ export default function Rail({ data }: { data: RailData }) {
         </div>
       )}
 
-      {/* ---------- 聲音：火車音效、車內廣播（深海呼吸〈銀河列車〉，StreetVoice 官方播放器） ---------- */}
+      {/* ---------- 聲音：火車音效、車內廣播（深海呼吸〈銀河列車〉，B 站官方播放器；上車就播，關掉面板也繼續） ---------- */}
       {inWorld && (radio || sndPanel) && (
         <div className={`rl-snd${sndPanel ? " on" : ""}`} role="dialog" aria-label="聲音" aria-hidden={!sndPanel}>
           <p className="rl-k">SOUND · 聲音</p>
@@ -1107,12 +1128,25 @@ export default function Rail({ data }: { data: RailData }) {
             </span>
             <i>{sound ? "開" : "關"}</i>
           </button>
-          <div className="rl-snd-radio">
-            <b>車內廣播</b>
-            <small>深海呼吸〈銀河列車〉——這一頁的靈感</small>
-            {radio && <iframe src="https://streetvoice.com/music/embed/?id=697174&s=s" title="深海呼吸〈銀河列車〉（StreetVoice）" allow="autoplay; encrypted-media" />}
-          </div>
-          <p className="fine">汽笛：C57 180（SL Story&apos;s，CC BY-SA 4.0）・噴氣聲：Garratt 406（SCHolar44，CC0）・歌曲由 StreetVoice 官方播放器播放</p>
+          <button className={`rl-snd-row${radioPref ? " on" : ""}`} onClick={toggleRadio} aria-pressed={radioPref}>
+            <span>
+              <b>車內廣播</b>
+              <small>深海呼吸〈銀河列車〉——這一頁的靈感</small>
+            </span>
+            <i>{radioPref ? "開" : "關"}</i>
+          </button>
+          {radio && (
+            <div className="rl-snd-radio">
+              <iframe src={RADIO_SRC} title="深海呼吸〈銀河列車〉MV（B 站官方播放器）" allow="autoplay; encrypted-media; fullscreen" />
+              <small>
+                沒有聲音的話，在上面按一下播放。
+                <a href="https://streetvoice.com/yq001003/songs/697174/" target="_blank" rel="noreferrer">
+                  在 StreetVoice 聽 →
+                </a>
+              </small>
+            </div>
+          )}
+          <p className="fine">歌曲與 MV：深海呼吸〈銀河列車〉（影視颶風拍攝），B 站官方播放器・汽笛：C57 180（SL Story&apos;s，CC BY-SA 4.0）・噴氣聲：Garratt 406（SCHolar44，CC0）</p>
         </div>
       )}
 

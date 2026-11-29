@@ -409,26 +409,29 @@ uniform float uPR, uNight;
 uniform vec3 uSun;
 attribute vec3 aColor;
 attribute vec3 aShape;
-varying vec3 vColor; varying vec2 vShape;
+varying vec3 vColor; varying vec2 vShape; varying float vSpk;
 void main(){
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  vSpk = aShape.z > 0.0 ? 2.6 : 1.0; // 亮的星：點放大，留位置給十字光
   vec3 d = normalize(position);
   float hor = smoothstep(-0.03, 0.07, d.y);
   // 黃昏時只有高處、離太陽遠的星看得到
   float day = smoothstep(0.25, 0.8, d.y) * (1.0 - smoothstep(0.2, 0.9, dot(d, uSun))) * 0.3;
   float vis = hor * mix(day, 1.0, uNight);
-  gl_PointSize = vis < 0.003 ? 0.0 : max(1.0, aShape.x * 2.0 * uPR);
+  gl_PointSize = vis < 0.003 ? 0.0 : max(1.0, aShape.x * 2.0 * uPR) * vSpk;
   vColor = aColor * vis;
   vShape = aShape.yz;
 }
 `;
 const STAR_FRAG = /* glsl */ `
-varying vec3 vColor; varying vec2 vShape;
+varying vec3 vColor; varying vec2 vShape; varying float vSpk;
 void main(){
-  vec2 c = gl_PointCoord * 2.0 - 1.0;
+  vec2 q = gl_PointCoord * 2.0 - 1.0;
+  vec2 c = q * vSpk;
   float r2 = dot(c, c);
-  if (r2 > 1.0) discard;
-  float a = exp(-r2 * vShape.x) + vShape.y * exp(-r2 * 3.2) * (1.0 - r2);
+  float a = r2 > 1.0 ? 0.0 : exp(-r2 * vShape.x) + vShape.y * exp(-r2 * 3.2) * (1.0 - r2);
+  if (vSpk > 1.5) a += (exp(-abs(q.x) * 34.0) * exp(-abs(q.y) * 2.6) + exp(-abs(q.y) * 34.0) * exp(-abs(q.x) * 2.6)) * 0.22;
+  if (a <= 0.0) discard;
   gl_FragColor = vec4(vColor * a, 1.0);
 }
 `;

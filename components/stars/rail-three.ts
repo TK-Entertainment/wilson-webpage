@@ -7,6 +7,7 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { createSky } from "./three/sky";
+import { createFx } from "./three/fx";
 import { createEnvironment, createRails, createTrain } from "./three/train.js";
 import { HUB, STRIDE, SUN, buildLamps, type Rail, type V3 } from "./rail-world";
 
@@ -23,6 +24,7 @@ export type DrawArgs = {
   tw: number; // 閃爍
   grain: number;
   rails: number; // 鐵軌亮度（首屏壓暗，不要穿過字標）
+  calm: boolean; // 首屏和車票：特效少一點
   train: { line: number; s: number; dir: number; speed: number } | null;
 };
 export type Renderer = {
@@ -30,6 +32,7 @@ export type Renderer = {
   setTerms(): void;
   resize(w: number, h: number, dpr: number): void;
   draw(a: DrawArgs): void;
+  sparkleAt(points: V3[]): void;
   dispose(): void;
 };
 
@@ -86,15 +89,30 @@ const GRADE = {
     uAspect: { value: 1 },
     uPx: { value: 1 },
     uWarm: { value: 0.13 },
+    uSpeed: { value: 0 },
+    uSun: { value: new THREE.Vector3(0.5, 0.5, 0) },
   },
   vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */ `
 uniform sampler2D tDiffuse;
-uniform float uTime, uGrain, uFade, uFlash, uAspect, uPx, uWarm;
+uniform float uTime, uGrain, uFade, uFlash, uAspect, uPx, uWarm, uSpeed;
+uniform vec3 uSun; // 太陽在畫面上的位置（xy）和強度（z）
 varying vec2 vUv;
 float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 void main(){
   vec3 c = texture2D(tDiffuse, vUv).rgb;
+  // 夕陽的光束：往太陽的方向取樣亮的地方（動畫裡的黃昏那種放射狀的光）
+  if (uSun.z > 0.01) {
+    vec2 st = (uSun.xy - vUv) / float(RAYS) * 0.85;
+    vec2 uv = vUv; float ill = 0.0, dec = 1.0;
+    for (int i = 0; i < RAYS; i++) {
+      uv += st;
+      vec3 sm = texture2D(tDiffuse, clamp(uv, 0.0, 1.0)).rgb;
+      ill += max(0.0, dot(sm, vec3(0.333)) - 0.66) * dec;
+      dec *= 0.93;
+    }
+    c += vec3(1.0, 0.82, 0.6) * ill * (0.6 / float(RAYS)) * uSun.z;
+  }
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, 0.84);                                   // 降飽和
   c = (c - 0.5) * 0.93 + 0.5;                                  // 降對比
@@ -105,6 +123,15 @@ void main(){
   vec2 q = (vUv - 0.5) * vec2(uAspect, 1.0);
   c *= mix(1.0, 0.8, smoothstep(0.35, 1.15, length(q)));       // 暗角
   c += (h12(gl_FragCoord.xy + fract(uTime * 7.31) * 173.0) - 0.5) * uGrain;
+  // 集中線：坐車跑快的時候，畫面邊緣一條條往中間的白線（每 1/10 秒換一次）
+  if (uSpeed > 0.01) {
+    float ang = atan(q.y, q.x) * 57.2958 + 180.0;
+    float slot = floor(ang * 0.9);
+    float on = step(0.86, h12(vec2(slot, floor(uTime * 10.0))));
+    float thin = 1.0 - smoothstep(0.0, 0.28, abs(fract(ang * 0.9) - 0.5));
+    float rr = length(q);
+    c = mix(c, vec3(1.0, 0.98, 0.94), on * thin * smoothstep(0.42, 0.85, rr) * uSpeed * 0.32);
+  }
   c *= uFade;
   if (uFlash > 0.001) {
     // 銀河ステーション：白光，像有人把藏起來的鑽石一口氣撒滿天空
@@ -210,17 +237,23 @@ export function makeRenderer(canvas: HTMLCanvasElement, rail: Rail, { quality }:
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: hi ? 4 : 0 });
   const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.55, 0.86);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.62, 0.6, 0.84);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
-  const grade = new ShaderPass(GRADE);
+  const grade = new ShaderPass({ ...GRADE, defines: { RAYS: hi ? 18 : 10 } });
   composer.addPass(grade);
   const gu = grade.uniforms as typeof GRADE.uniforms;
 
+  // ---- 特效（蒸汽、閃光、光點、流星、車頭燈） ----
+  const fx = createFx(scene, quality);
   let W = 1,
     H = 1,
     DPR = 1;
   const look = new THREE.Vector3();
+  const front = new THREE.Vector3(),
+    fwd = new THREE.Vector3(),
+    sunP = new THREE.Vector3(),
+    camDir = new THREE.Vector3();
   return {
     termData,
     setTerms() {
@@ -254,13 +287,28 @@ export function makeRenderer(canvas: HTMLCanvasElement, rail: Rail, { quality }:
           }
         });
       }
+      let hasFront = false;
       if (a.train) {
         const { curve, len } = curves[a.train.line];
         train.group.visible = true;
         const u = a.train.s / len;
-        train.place(curve, curve.closed ? u - Math.floor(u) : Math.min(1, Math.max(0, u)), a.train.dir);
+        const uu = curve.closed ? u - Math.floor(u) : Math.min(1, Math.max(0, u));
+        train.place(curve, uu, a.train.dir);
         train.update(a.time, a.dt, a.train.speed);
+        curve.getPointAt(uu, front);
+        curve.getTangentAt(uu, fwd).multiplyScalar(a.train.dir);
+        hasFront = true;
       } else train.group.visible = false;
+      const speed01 = a.train ? Math.min(1, Math.abs(a.train.speed) / 100) : 0;
+      const hScale = (H * DPR) / (2 * Math.tan(a.fovy / 2));
+      fx.update({ camera, dt: a.dt, time: a.time, night: a.night, front: hasFront ? front : null, fwd: hasFront ? fwd : null, speed: a.calm ? 0.3 : speed01, hScale, dpr: DPR, calm: a.calm });
+      // 太陽在畫面上的位置：在鏡頭前面、天還沒全黑時才有光束
+      sunP.copy(camera.position).addScaledVector(sun, 1000).project(camera);
+      camera.getWorldDirection(camDir);
+      const facing = camDir.dot(sun);
+      const onScreen = Math.max(0, 1 - Math.max(0, Math.abs(sunP.x) - 1) * 2) * Math.max(0, 1 - Math.max(0, Math.abs(sunP.y) - 1) * 2);
+      gu.uSun.value.set(sunP.x * 0.5 + 0.5, sunP.y * 0.5 + 0.5, facing > 0 ? onScreen * Math.max(0, 1 - a.night * 1.6) * Math.min(1, facing * 3) : 0);
+      gu.uSpeed.value = a.calm ? 0 : Math.max(0, (speed01 - 0.35) / 0.65);
       const u = ptMat.uniforms;
       u.uScale.value = (H * DPR) / (2 * Math.tan(a.fovy / 2));
       u.uTime.value = a.time;
@@ -278,7 +326,11 @@ export function makeRenderer(canvas: HTMLCanvasElement, rail: Rail, { quality }:
       gu.uWarm.value = (0.07 + 0.08 * a.night) * Math.min(1, Math.max(0, 1 + a.dir[1] * 1.6));
       composer.render(a.dt);
     },
+    sparkleAt(points) {
+      fx.sparkleAt(points);
+    },
     dispose() {
+      fx.dispose();
       sky.dispose();
       for (const r of rails) r.dispose();
       train.dispose();
