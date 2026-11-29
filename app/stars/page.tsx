@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
-import PageHeader from "@/components/PageHeader";
-import StarMap, { type StarData } from "@/components/stars/StarMap";
+import Rail from "@/components/stars/Rail";
+import type { RailData } from "@/components/stars/rail-world";
 import data from "@/components/stars/starData.json";
 import { pageMetadata } from "@/utils/seo";
-import "./stars.css";
+import "./rail.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "威爾森的生活札記 | 知識星圖",
-  description: "四門地科課的 470 個名詞，照 1677 年日本古星圖〈天文分野之圖〉的星位排成一片星空，跨科相關的概念連成星座。",
+  title: "威爾森的生活札記 | 知識星圖：銀河鐵道",
+  description: "搭銀河鐵道看四門地科課：一門課是一條路線，一篇筆記是一站，470 個名詞是沿著銀河立著的三角標；兩門課講到同一件事的地方可以轉乘。靈感來自宮澤賢治《銀河鐵道之夜》。",
   path: "/stars",
   image: "stars",
 });
 
 export default function StarsPage() {
   return (
-    <main className="px-6 py-10 md:px-12">
-      <PageHeader code="[KS] 一個名詞一顆星" title="知識星圖" en="STARS" color="var(--gold)" />
-      <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
-        筆記開頭「先認識的名詞」裡的每個名詞是一顆星。星的位置照 1677 年保井（澀川）春海刻印的〈天文分野之圖〉：北極在中心，一門課占一個方位，一頁筆記是一群相鄰的星。同一個概念常常在另一門課換個名字再出現：點一顆星，鏡頭會飛進那一頁的星座，跨科的連線可以一路飛過去；點過的星會留著光，一頁全點過，星座就留在天上。每天還有 3 題「尋星」：只給定義，找出天上那顆星。
+    <main>
+      <h1 className="sr-only">知識星圖：銀河鐵道</h1>
+      <p className="sr-only">
+        四門地科課（地球化學、地球構造、礦物學、地球物質）的 470 個名詞，排成銀河的四條旋臂。一門課是一條路線，一篇筆記是一站，站旁天空的三角標是那一頁「先認識的名詞」，排法取自 1677 年〈天文分野之圖〉的星位；兩門課講到同一件事的地方可以轉乘。
       </p>
-      <StarMap data={data as StarData} />
+      <Rail data={data as RailData} />
     </main>
   );
 }

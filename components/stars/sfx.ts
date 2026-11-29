@@ -116,6 +116,95 @@ export function makeSfx() {
       o.stop(t + 0.35);
     },
     found: () => [8, 10, 12, 15].forEach((n, k) => bell(n, k * 0.07, 0.08, 2)),
+    // ---- 銀河鐵道 ----
+    // 車輪壓過鐵軌接縫：ごとごと，兩下一組，v＝車速（0–1）
+    clack: (v: number) => {
+      const a = ready();
+      if (!a || v < 0.05) return;
+      for (const [at, k] of [
+        [0, 1],
+        [0.12, 0.7],
+      ]) {
+        const t = a.currentTime + at;
+        const src = a.createBufferSource(), lp = a.createBiquadFilter(), g = a.createGain();
+        src.buffer = noise;
+        lp.type = "lowpass";
+        lp.frequency.value = 520;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.05 * k * v, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        src.connect(lp);
+        lp.connect(g);
+        g.connect(dry);
+        src.start(t, Math.random() * 0.5);
+        src.stop(t + 0.09);
+        const o = a.createOscillator(), og = a.createGain();
+        o.frequency.setValueAtTime(95, t);
+        o.frequency.exponentialRampToValueAtTime(55, t + 0.08);
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.exponentialRampToValueAtTime(0.05 * k * v, t + 0.004);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+        o.connect(og);
+        og.connect(dry);
+        o.start(t);
+        o.stop(t + 0.12);
+      }
+    },
+    // 玻璃的呼子（發車的哨聲）
+    whistle: () => {
+      const a = ready();
+      if (!a) return;
+      const t = a.currentTime;
+      for (const [f, v] of [
+        [1568, 0.03],
+        [2352, 0.012],
+      ]) {
+        const o = a.createOscillator(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+        o.frequency.value = f;
+        lfo.frequency.value = 7;
+        lg.gain.value = f * 0.012;
+        lfo.connect(lg);
+        lg.connect(o.frequency);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(v, t + 0.05);
+        g.gain.setValueAtTime(v, t + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+        o.connect(g);
+        out(g);
+        o.start(t);
+        lfo.start(t);
+        o.stop(t + 0.85);
+        lfo.stop(t + 0.85);
+      }
+    },
+    // 發車旋律
+    depart: () => [7, 9, 10, 12, 10, 14].forEach((n, k) => bell(n, 0.9 + k * 0.17, 0.05, 1.6)),
+    // 進站
+    arrive: () => {
+      bell(12, 0, 0.06, 2.2);
+      bell(9, 0.32, 0.06, 2.4);
+    },
+    // 「銀河ステーション」：像有人把藏起來的鑽石一口氣撒滿天空
+    flash: () => {
+      for (let k = 0; k < 16; k++) bell(12 + Math.floor(Math.random() * 8), 0.05 + Math.random() * 1.3, 0.025, 2.2);
+      [0, 2, 4].forEach((d, k) => bell(5 + d, k * 0.05, 0.06, 3.5));
+    },
+    // 蓋站章
+    stamp: () => {
+      const a = ready();
+      if (!a) return;
+      const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+      o.frequency.setValueAtTime(180, t);
+      o.frequency.exponentialRampToValueAtTime(60, t + 0.12);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g);
+      g.connect(dry);
+      o.start(t);
+      o.stop(t + 0.2);
+      [10, 12, 14, 17].forEach((n, k) => bell(n, 0.15 + k * 0.08, 0.06, 2.2));
+    },
     // 長曝光：低音慢慢打開，轉完一圈收在一個和弦
     expose: (dur: number) => {
       const a = ready();
