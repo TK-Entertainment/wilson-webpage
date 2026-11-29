@@ -1,6 +1,7 @@
-// 銀河鐵道的世界：四門課是銀河的四條旋臂，每條旋臂是一條發光的河，鐵道沿著河岸走。
-// 一篇筆記是一站；一站的名詞是立在河對岸天空的三角標，排法照 1677 年〈天文分野之圖〉上那一頁的星位。
-// 跨科連線＝轉乘。這個檔只算位置和粒子，不碰畫面。
+// 銀河鐵道的世界：黃昏的雲海上有一座銀河車站，四門課是四條從車站出發、一路往上爬進銀河的路線。
+// 從正上方看，四條線是銀河的四條旋臂；從車上看，越後面的站越高、天色越暗，最後整條銀河拱在頭上。
+// 一篇筆記是一站；一站的名詞是立在天空的三角標，排法照 1677 年〈天文分野之圖〉上那一頁的星位。
+// 跨科連線＝轉乘。這個檔只算位置，不碰畫面。
 
 export type Term = { i: number; name: string; desc: string; x: number; y: number; r: number };
 export type Chapter = { page: string; code: string; title: string; url: string; terms: Term[]; edges: number[][] };
@@ -27,15 +28,27 @@ export const LINE_DEF = [
   { id: "earth-materials", name: "地物線", letter: "E", rgb: [0.76, 0.64, 1.0] as V3, css: "#c2abff" },
 ];
 
+// 太陽：在雲海的地平線上（仰角 3°），整個世界的光都從這裡來
+const SUN_EL = (3 * Math.PI) / 180;
+export const SUN: V3 = norm([-0.34 * Math.cos(SUN_EL), Math.sin(SUN_EL), -0.94 * Math.cos(SUN_EL)]);
+export const HUB_Y = 190; // 銀河車站的高度（雲頂大約在 0–130）
+export const HUB: V3 = [0, HUB_Y, 0];
+const CLIMB = 0.33; // 每走 1 單位爬升多少
+// 高度 → 天色：0＝黃昏，1＝夜（銀河整條出來）
+export const nightAt = (y: number) => {
+  const x = Math.min(1, Math.max(0, (y - 300) / 620));
+  return x * x * (3 - 2 * x);
+};
+
 const R0 = 70; // 旋臂從離中心多遠開始
 const B = 0.55; // 對數螺線的 tan(螺旋角)
 const DSDR = Math.sqrt(1 + 1 / (B * B)); // 沿螺線走 ds 對應的 dr
 export const S_FIRST = 170; // 銀河車站到第一站
 export const GAP = 165; // 站距
 const TAIL = 200;
-export const RIVER = 34; // 河心離鐵道多遠（在右手邊）
-const C_DIST = 128; // 星座離鐵道多遠
-const C_UP = 46;
+// 星座離鐵道多遠：夠遠，到站時鏡頭才能站在鐵道外側（鐵道和電車在背後，不會擋到星座）
+const C_DIST = 280;
+const C_UP = 70;
 
 export type Track = { pts: V3[]; cum: number[]; total: number };
 export type Station = {
@@ -49,7 +62,7 @@ export type Station = {
   s: number; // 在路線上的位置（弧長）
   pos: V3;
   tan: V3;
-  side: V3; // 指向河的那一側
+  side: V3; // 星座在哪一側（背對太陽的那邊，天比較暗）
   terms: TermStar[];
   edges: number[][];
   cpos: V3; // 星座中心
@@ -111,7 +124,9 @@ export function buildRail(data: RailData): Rail {
     for (let j = 0; j <= M; j++) {
       const r = R0 + ((rEnd - R0) * j) / M;
       const th = phi0 + Math.log(r / R0) / B;
-      pts.push([r * Math.cos(th), 7 * Math.sin(r / 95 + k * 1.7), r * Math.sin(th)]);
+      // 水平走了多遠（對數螺線 ds = DSDR·dr），照這個往上爬，再加一點起伏
+      const h = (r - R0) * DSDR;
+      pts.push([r * Math.cos(th), HUB_Y + h * CLIMB + 9 * Math.sin(h / 140 + k * 1.7) * Math.min(1, h / 200), r * Math.sin(th)]);
     }
     const cum = [0];
     for (let j = 1; j < pts.length; j++) cum.push(cum[j - 1] + len(sub(pts[j], pts[j - 1])));
@@ -120,7 +135,9 @@ export function buildRail(data: RailData): Rail {
     subject.chapters.forEach((ch, idx) => {
       const s = S_FIRST + idx * GAP;
       const { p, t } = trackAt(track, s);
-      const side = sideOf(t);
+      // 星座放在背對太陽的那一側：從車上看過去是暗的天空，三角標才看得清楚
+      let side = sideOf(t);
+      if (side[0] * SUN[0] + side[2] * SUN[2] > 0) side = mul(side, -1);
       // 星座的面：朝向鐵道，稍微往後仰
       const cN = norm(add(mul(side, 0.94), mul(UP, 0.34)));
       const V = norm(cross(cN, cross(UP, cN))); // 星座面上的「上」
@@ -178,7 +195,11 @@ export function buildRail(data: RailData): Rail {
   return { lines, stations, byKey, terms, byId, hops, radius };
 }
 
-// ---------- 粒子 ----------
+
+// ---------- 站上的燈 ----------
+// 每個點 9 個數：位置 3、顏色 3、大小、相位、形狀（0 圓點，1 三角標）
+export const STRIDE = 9;
+
 function rng(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -190,153 +211,77 @@ function rng(seed: number) {
   };
 }
 
-// 每個點 9 個數：位置 3、顏色 3、大小、相位、河流座標（不是河就是 -1）
-export const STRIDE = 9;
-export type Cloud = { data: Float32Array; n: number };
-// 河面：沿著河心的一條帶子，每個頂點 6 個數：位置 3、橫向（-1–1）、沿河座標、淡出
-export const RSTRIDE = 6;
-export type Particles = { world: Cloud; sky: Cloud; streak: Cloud; river: Cloud };
-
-class Buf {
-  a: number[] = [];
-  push(p: V3, c: V3, size: number, ph: number, flow = -1) {
-    this.a.push(p[0], p[1], p[2], c[0], c[1], c[2], size, ph, flow);
-  }
-  done(): Cloud {
-    return { data: new Float32Array(this.a), n: this.a.length / STRIDE };
-  }
-}
-
-export function buildParticles(rail: Rail, q: number): Particles {
+// 進站前的綠色號誌、硫磺色的轉轍器燈、月台上一排電燈；銀河車站是一圈暖色的燈
+export function buildLamps(rail: Rail): Float32Array {
   const R = rng(1677);
-  const g = () => {
-    const u = R() || 1e-6;
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R());
-  };
-  const W = new Buf();
-  const SK = new Buf();
-  const ST = new Buf();
-  for (const line of rail.lines) {
-    const L = line.track.total;
-    // 河：透明的水、水晶的沙，偶爾有黃玉和會從稜角發出青白光的鋼玉
-    const nRiver = Math.round(L * 4.2 * q);
-    for (let j = 0; j < nRiver; j++) {
-      const u = -60 + R() * (L + 120);
-      const { p, t } = trackAt(line.track, u);
-      const side = sideOf(t);
-      const wid = 15 + Math.max(0, u) * 0.006;
-      const off = RIVER + g() * wid;
-      const pos = add(add(add(p, mul(side, off)), mul(t, g() * 3)), [0, -3.5 + g() * 1.4, 0]);
-      const r = R();
-      let c: V3, size: number;
-      if (r < 0.03) {
-        c = [1.3, 1.3, 1.35]; // 水晶
-        size = 0.55 + R() * 0.4;
-      } else if (r < 0.05) {
-        c = [1.25, 0.86, 0.42]; // 黃玉
-        size = 0.5 + R() * 0.35;
-      } else if (r < 0.07) {
-        c = [0.62, 0.8, 1.4]; // 鋼玉
-        size = 0.7 + R() * 0.5;
-      } else {
-        const v = 0.35 + R() * 0.55;
-        c = [0.62 * v, 0.76 * v, 1.0 * v];
-        size = 0.2 + R() ** 3 * 0.5;
-      }
-      const edge = Math.min(1, Math.abs(off - RIVER) / (wid * 2.2));
-      c = mul(c, 1 - edge * 0.6);
-      // 河頭和河尾淡出
-      const fade = Math.min(1, (u + 60) / 120, (L + 60 - u) / 160);
-      c = mul(c, Math.max(0, fade));
-      W.push(pos, c, size, R(), u);
-      if (j % 3 === 0) ST.push(pos, mul(c, 0.8), 0, 0, 0);
-    }
-    // 旋臂的光暈：從遠處（路線圖）看得出四條手臂
-    const nArm = Math.round(L * 1.1 * q);
-    for (let j = 0; j < nArm; j++) {
-      const u = R() * (L + 80);
-      const { p, t } = trackAt(line.track, u);
-      const side = sideOf(t);
-      const pos = add(add(p, mul(side, RIVER + g() * 95)), [g() * 8, g() * 14, g() * 8]);
-      const tint = lerp3([0.55, 0.62, 0.9], line.rgb, 0.18);
-      const fade = Math.min(1, (L + 80 - u) / 260);
-      W.push(pos, mul(tint, (0.1 + R() * 0.12) * fade), 2.2 + R() * 3.5, R());
-    }
-    // 每一站：進站前的綠色號誌、硫磺色的轉轍器燈、月台上一排整齊的電燈
+  const a: number[] = [];
+  const push = (p: V3, c: V3, size: number) => a.push(p[0], p[1], p[2], c[0], c[1], c[2], size, R(), 0);
+  for (const line of rail.lines)
     for (const st of line.stations) {
       const at = (d: number) => trackAt(line.track, st.s + d);
       {
         const { p, t } = at(-58);
-        W.push(add(add(p, mul(sideOf(t), -4)), [0, 7, 0]), [0.35, 1.5, 0.6], 1.3, R());
+        push(add(add(p, mul(sideOf(t), -4)), [0, 7, 0]), [0.35, 1.6, 0.6], 1.1);
       }
       {
         const { p, t } = at(-32);
-        W.push(add(add(p, mul(sideOf(t), 3)), [0, 1.2, 0]), [1.2, 1.05, 0.4], 0.9, R());
+        push(add(add(p, mul(sideOf(t), 3)), [0, 1.2, 0]), [1.3, 1.1, 0.4], 0.8);
       }
       for (let d = -18; d <= 18; d += 4.5) {
         const { p, t } = at(d);
-        W.push(add(add(p, mul(sideOf(t), -6)), [0, 4.5, 0]), [1.3, 0.95, 0.55], 0.5, R());
+        push(add(add(p, mul(sideOf(t), -5)), [0, 4.5, 0]), [1.5, 1.05, 0.6], 0.55);
       }
     }
+  for (let j = 0; j < 72; j++) {
+    const th = (j / 72) * Math.PI * 2;
+    push(add(HUB, [Math.cos(th) * 74, 3 + (j % 2) * 2, Math.sin(th) * 74]), [1.5, 1.08, 0.62], j % 2 ? 0.7 : 0.5);
   }
-  // 銀河中心：銀河車站，一團暖色的光
-  for (let j = 0; j < Math.round(5200 * q); j++) {
-    const r = Math.abs(g()) * 58;
-    const a = R() * Math.PI * 2;
-    const pos: V3 = [r * Math.cos(a) + g() * 6, g() * 20 * Math.exp(-r / 120), r * Math.sin(a) + g() * 6];
-    const v = 0.35 + R() * 0.6;
-    W.push(pos, [1.0 * v, 0.84 * v, 0.6 * v], 0.4 + R() ** 2 * 1.6, R());
-  }
-  // 中心的光霧
-  for (let j = 0; j < 14; j++) {
-    const r = Math.abs(g()) * 18;
-    const a = R() * Math.PI * 2;
-    W.push([r * Math.cos(a), g() * 4, r * Math.sin(a)], [0.07, 0.055, 0.035], 90 + R() * 90, R());
-  }
-  // 旋臂之間的野原：稀疏的星
-  for (let j = 0; j < Math.round(4200 * q); j++) {
-    const r = rail.radius * 1.15 * Math.sqrt(R());
-    const a = R() * Math.PI * 2;
-    const pos: V3 = [r * Math.cos(a), g() * 45, r * Math.sin(a)];
-    const v = 0.25 + R() * 0.5;
-    W.push(pos, [0.8 * v, 0.85 * v, 1.0 * v], 0.4 + R() ** 3 * 1.2, R());
-    if (j % 2 === 0) ST.push(pos, [0.5 * v, 0.55 * v, 0.7 * v], 0, 0, 0);
-  }
-  // 很遠的天球
-  for (let j = 0; j < Math.round(3200 * q); j++) {
-    const z = R() * 2 - 1,
-      a = R() * Math.PI * 2,
-      s = Math.sqrt(1 - z * z);
-    const pos: V3 = [7000 * s * Math.cos(a), 7000 * z, 7000 * s * Math.sin(a)];
-    const r = R();
-    const c: V3 = r < 0.08 ? [1, 0.75, 0.5] : r < 0.18 ? [0.65, 0.78, 1] : [0.9, 0.92, 1];
-    const v = 0.3 + R() ** 2 * 0.8;
-    SK.push(pos, mul(c, v), 9 + R() ** 4 * 26, R());
-  }
-  // 河面
-  const rv: number[] = [];
-  for (const line of rail.lines) {
-    const L = line.track.total;
-    const step = 6;
-    const at = (u: number) => {
-      const { p, t } = trackAt(line.track, u);
-      const side = sideOf(t);
-      const c = add(add(p, mul(side, RIVER)), [0, -3.6, 0]);
-      const w = 44 + Math.max(0, u) * 0.012;
-      const f = Math.max(0, Math.min(1, (u + 60) / 140, (L + 100 - u) / 220));
-      return { l: add(c, mul(side, -w)), r: add(c, mul(side, w)), f };
-    };
-    for (let u = -60; u < L + 100; u += step) {
-      const A = at(u),
-        Bq = at(u + step);
-      const v = (P: V3, x: number, uu: number, f: number) => rv.push(P[0], P[1], P[2], x, uu, f);
-      v(A.l, -1, u, A.f);
-      v(A.r, 1, u, A.f);
-      v(Bq.l, -1, u + step, Bq.f);
-      v(A.r, 1, u, A.f);
-      v(Bq.r, 1, u + step, Bq.f);
-      v(Bq.l, -1, u + step, Bq.f);
-    }
-  }
-  return { world: W.done(), sky: SK.done(), streak: ST.done(), river: { data: new Float32Array(rv), n: rv.length / RSTRIDE } };
+  return new Float32Array(a);
+}
+
+// ---------- 鏡頭的矩陣（給疊在上面的字用，和 three.js 的鏡頭一致） ----------
+export type Mat = Float32Array;
+export function perspective(fovy: number, aspect: number, near: number, far: number): Mat {
+  const f = 1 / Math.tan(fovy / 2),
+    m = new Float32Array(16);
+  m[0] = f / aspect;
+  m[5] = f;
+  m[10] = (far + near) / (near - far);
+  m[11] = -1;
+  m[14] = (2 * far * near) / (near - far);
+  return m;
+}
+export function lookAt(eye: V3, target: V3): Mat {
+  const z = norm(sub(eye, target));
+  const up: V3 = Math.abs(z[1]) > 0.995 ? [0, 0, -1] : [0, 1, 0];
+  const x = norm(cross(up, z));
+  const y = cross(z, x);
+  const m = new Float32Array(16);
+  m[0] = x[0];
+  m[4] = x[1];
+  m[8] = x[2];
+  m[12] = -dot(x, eye);
+  m[1] = y[0];
+  m[5] = y[1];
+  m[9] = y[2];
+  m[13] = -dot(y, eye);
+  m[2] = z[0];
+  m[6] = z[1];
+  m[10] = z[2];
+  m[14] = -dot(z, eye);
+  m[15] = 1;
+  return m;
+}
+export function mulMat(a: Mat, b: Mat): Mat {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  return o;
+}
+// 世界座標 → 螢幕（CSS 像素）；在鏡頭後面就回傳 null
+export function project(m: Mat, p: V3, W: number, H: number): [number, number, number] | null {
+  const x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12];
+  const y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13];
+  const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+  if (w < 0.5) return null;
+  return [((x / w) * 0.5 + 0.5) * W, (1 - ((y / w) * 0.5 + 0.5)) * H, w];
 }

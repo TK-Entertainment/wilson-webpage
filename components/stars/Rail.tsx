@@ -2,11 +2,12 @@
 
 // 知識星圖：銀河鐵道。點進來先穿過網站的雜訊，拿到一張綠色車票，上車就到銀河車站。
 // 四條路線＝四門課，一站＝一篇筆記，站旁天空的三角標＝那一頁的名詞；跨科連線可以轉乘。
-// 靈感與細節出自宮澤賢治《銀河鐵道之夜》（公有領域）：銀河車站的閃光、三角標、水晶的河沙、綠色車票、玻璃的呼子。
+// 靈感與細節出自宮澤賢治《銀河鐵道之夜》（公有領域）：銀河車站的閃光、三角標、綠色車票、玻璃的呼子。
+// 畫面照 D′ 定稿：黃昏的雲海上出發，越往後的站越高，天色越暗，最後整條銀河拱在頭上；電車只遠看；轉乘是一道白光。
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { STRIDE, UP, add, buildParticles, buildRail, cross, dot, len, lerp3, mul, norm, sideOf, sub, trackAt, type RailData, type Station, type TermStar, type V3 } from "./rail-world";
-import { lookAt, makeRenderer, mulMat, perspective, project, type Mat, type Renderer } from "./rail-gl";
+import { HUB, HUB_Y, STRIDE, SUN, UP, add, buildRail, cross, dot, lerp3, lookAt, mul, mulMat, nightAt, norm, perspective, project, sideOf, sub, trackAt, type Mat, type RailData, type Station, type TermStar, type V3 } from "./rail-world";
+import type { Renderer } from "./rail-three";
 import { makeSfx, type Sfx } from "./sfx";
 import { RailTicket } from "./RailTicket";
 import { ASSETS } from "./rail-assets";
@@ -17,8 +18,10 @@ const SND = "ks-sound";
 const HINT = "ks-rail-hint"; // 看過「點星看解釋」的提示就不再出現
 
 type Mode = "gate" | "hero" | "ticket" | "hub" | "ride" | "station" | "map";
-type Pose = { eye: V3; dir: V3 };
-type Ride = { line: number; s0: number; s1: number; bez?: V3[]; t0: number; dur: number; to: Station | null; pick?: string };
+type Pose = { eye: V3; dir: V3; fov?: number };
+// 車：s0、s1 是電車中心在路線上的位置
+type Ride = { line: number; s0: number; s1: number; t0: number; dur: number; to: Station | null };
+const PARK = 40; // 在銀河車站等車時，電車中心離路線起點多遠
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
@@ -37,14 +40,6 @@ const profD = (x: number) => {
   if (x > 1 - AC) return (v * (1 - x)) / AC;
   return v;
 };
-const bez = (p: V3[], t: number): V3 => {
-  const u = 1 - t;
-  return add(add(mul(p[0], u * u * u), mul(p[1], 3 * u * u * t)), add(mul(p[2], 3 * u * t * t), mul(p[3], t * t * t)));
-};
-const bezD = (p: V3[], t: number): V3 => {
-  const u = 1 - t;
-  return add(add(mul(sub(p[1], p[0]), 3 * u * u), mul(sub(p[2], p[1]), 6 * u * t)), mul(sub(p[3], p[2]), 3 * t * t));
-};
 const slerp = (a: V3, b: V3, t: number): V3 => {
   const d = clamp(dot(a, b), -1, 1);
   const th = Math.acos(d);
@@ -57,9 +52,9 @@ const slerp = (a: V3, b: V3, t: number): V3 => {
 export default function Rail({ data }: { data: RailData }) {
   const rail = useMemo(() => buildRail(data), [data]);
   const box = useRef<HTMLDivElement>(null);
-  const signEl = useRef<HTMLDivElement>(null);
+  const trEl = useRef<HTMLDivElement>(null);
   const cardEl = useRef<HTMLDivElement>(null);
-  const ctlEl = useRef<HTMLElement>(null);
+  const ctlEl = useRef<HTMLDivElement>(null);
   const glc = useRef<HTMLCanvasElement>(null);
   const ovc = useRef<HTMLCanvasElement>(null);
   const R = useRef<Renderer | null>(null);
@@ -72,9 +67,11 @@ export default function Rail({ data }: { data: RailData }) {
     blend: null as { from: Pose; t0: number; dur: number } | null,
     ride: null as Ride | null,
     eye: [0, 170, 380] as V3,
+    fov: 1, // 這一格實際用的視角（到站時可能換廣角）
     dir: norm([0, -0.35, -1]) as V3,
     vp: new Float32Array(16) as Mat,
-    hist: [] as { t: number; vp: Mat }[],
+    tr: { line: 0, c: PARK, dir: 1 }, // 電車停在哪（中心）、面向哪
+    hold: false, // 轉乘的白光裡：鏡頭先不動
     t: 0,
     clack: 0,
     fade: 0,
@@ -90,6 +87,8 @@ export default function Rail({ data }: { data: RailData }) {
     W: 1,
     H: 1,
     dpr: 1,
+    dpr3: 1, // 3D 畫面的解析度（字另外畫，保持清楚）；跑不動就自動往下調
+    perf: { t0: 0, n: 0, acc: 0 },
     fovy: 1,
     reduce: false,
     snd: false,
@@ -125,7 +124,7 @@ export default function Rail({ data }: { data: RailData }) {
   };
   const startBlend = (dur: number) => {
     const l = L.current;
-    l.blend = { from: { eye: [...l.eye] as V3, dir: [...l.dir] as V3 }, t0: now(), dur: Math.max(0.05, dur * (l.reduce ? 0.3 : 1)) };
+    l.blend = { from: { eye: [...l.eye] as V3, dir: [...l.dir] as V3, fov: l.fov }, t0: now(), dur: Math.max(0.05, dur * (l.reduce ? 0.3 : 1)) };
   };
   const writeUrl = (st: Station | null, t?: TermStar | null) => {
     try {
@@ -154,7 +153,7 @@ export default function Rail({ data }: { data: RailData }) {
       d[o + 5] = c[2] * k;
       d[o + 6] = isSel ? 4 : here ? 3 : 1.9;
       d[o + 7] = (t.k * 0.618) % 1;
-      d[o + 8] = -1;
+      d[o + 8] = 1; // 三角形
     }
     r.setTerms();
   };
@@ -193,6 +192,8 @@ export default function Rail({ data }: { data: RailData }) {
   const arrive = (st: Station, dur = 1.5, pick?: string) => {
     const l = L.current;
     l.ride = null;
+    l.hold = false;
+    if (l.tr.line !== st.line || Math.abs(l.tr.c - st.s) > 1) l.tr = { line: st.line, c: st.s, dir: l.tr.line === st.line ? l.tr.dir : 1 };
     l.cur = st;
     setCur(st);
     setRideTo(null);
@@ -221,6 +222,8 @@ export default function Rail({ data }: { data: RailData }) {
   const goHub = (dur = 1.6) => {
     const l = L.current;
     l.ride = null;
+    l.hold = false;
+    l.tr = { line: l.tr.line, c: PARK, dir: 1 };
     l.cur = null;
     l.sel = null;
     setCur(null);
@@ -236,6 +239,7 @@ export default function Rail({ data }: { data: RailData }) {
     const dur = clamp(1.6 + Math.abs(s1 - s0) / 95, 2.4, 9) * (l.reduce ? 0.25 : 1);
     startBlend(blendDur);
     l.ride = { line: k, s0, s1, t0: now(), dur, to };
+    l.tr = { line: k, c: s0, dir: s1 >= s0 ? 1 : -1 };
     l.sel = null;
     setSel(null);
     setMode("ride");
@@ -243,50 +247,46 @@ export default function Rail({ data }: { data: RailData }) {
     paintTerms();
     play((s) => s.whistle());
   };
+  // 轉乘：一道白光（小說裡的「銀河ステーション」），光散開時已經在另一條線的站上
   const bridge = (to: Station, pick?: string) => {
     const l = L.current;
-    const a = l.cur;
-    if (!a) return;
-    const p0 = add(a.pos, [0, 15, 0]),
-      p3 = add(to.pos, [0, 15, 0]);
-    const ch = len(sub(p3, p0));
-    const h = Math.min(170, ch * 0.2) + 40,
-      k = Math.min(240, ch * 0.38);
-    const p = [p0, add(add(p0, mul(a.tan, k)), [0, h, 0]), add(sub(p3, mul(to.tan, k)), [0, h, 0]), p3];
-    const dur = clamp(2.4 + ch / 170, 3, 8) * (l.reduce ? 0.25 : 1);
-    startBlend(1.1);
-    l.ride = { line: to.line, s0: 0, s1: 0, bez: p, t0: now(), dur, to, pick };
+    if (!l.cur || l.hold) return;
+    l.hold = true;
+    l.flashT = now();
     l.sel = null;
     setSel(null);
     setMode("ride");
-    setRideTo({ st: to, bridge: true, dur });
+    setRideTo({ st: to, bridge: true, dur: 0.9 });
     paintTerms();
-    play((s) => {
-      s.whistle();
-      s.comet(dur * 0.8);
-    });
+    play((s) => s.flash());
+    setTimeout(() => {
+      l.tr = { line: to.line, c: to.s, dir: 1 };
+      arrive(to, 0.01, pick);
+      l.blend = null;
+    }, l.reduce ? 60 : 230);
   };
   const next = () => {
     const c = L.current.cur;
     if (!c || L.current.mode !== "station") return;
     const ln = rail.lines[c.line];
     const n = ln.stations[c.idx + 1];
-    if (n) rideLine(c.line, c.s, n.s, n);
+    if (n) rideLine(c.line, L.current.tr.c, n.s, n);
   };
   const prev = () => {
     const c = L.current.cur;
     if (!c || L.current.mode !== "station") return;
     const p = rail.lines[c.line].stations[c.idx - 1];
-    if (p) rideLine(c.line, c.s, p.s, p);
-    else rideLine(c.line, c.s, -30, null);
+    if (p) rideLine(c.line, L.current.tr.c, p.s, p);
+    else rideLine(c.line, L.current.tr.c, PARK, null);
   };
   const depart = (k: number) => {
     const first = rail.lines[k].stations[0];
-    rideLine(k, -30, first.s, first, 2.2);
+    rideLine(k, PARK, first.s, first, 2.2);
     play((s) => s.depart());
   };
   const dive = (st: Station, pick?: string) => {
     play((s) => s.comet(2.2));
+    L.current.tr = { line: st.line, c: st.s, dir: 1 };
     arrive(st, 2.8, pick);
   };
   const openMap = () => {
@@ -299,9 +299,11 @@ export default function Rail({ data }: { data: RailData }) {
       l.ride = null;
       setRideTo(null);
       if (to) {
+        l.tr = { line: to.line, c: to.s, dir: l.tr.dir };
         l.cur = to;
         setCur(to);
       } else {
+        l.tr = { line: l.tr.line, c: PARK, dir: 1 };
         l.cur = null;
         setCur(null);
       }
@@ -342,16 +344,19 @@ export default function Rail({ data }: { data: RailData }) {
     if (l.snd) sfx.current.ready();
     l.flashT = now();
     play((s) => s.flash());
-    setAnnounce(true);
-    setTimeout(() => setAnnounce(false), 2800);
-    if (l.deep) {
-      const { st, pick } = l.deep;
-      l.deep = null;
-      setDeepSt(null);
-      setPending(true);
-      setMode("hub");
-      setTimeout(() => dive(st, pick), 1700);
-    } else setMode("hub");
+    // 白光最亮的那一刻才換到銀河車站，看不到鏡頭跳
+    setTimeout(() => {
+      setAnnounce(true);
+      setTimeout(() => setAnnounce(false), 2800);
+      if (l.deep) {
+        const { st, pick } = l.deep;
+        l.deep = null;
+        setDeepSt(null);
+        setPending(true);
+        setMode("hub");
+        setTimeout(() => dive(st, pick), 1500);
+      } else setMode("hub");
+    }, l.reduce ? 0 : 170);
   };
   // 剪票再上車
   const punchBoard = () => {
@@ -411,21 +416,9 @@ export default function Rail({ data }: { data: RailData }) {
       ov = ovc.current!,
       el = box.current!;
     const small = l.touch || Math.min(innerWidth, innerHeight) < 700;
+    // three.js 很大，等到這一頁才載入；載入的時候網站標題正在故障撕開，看不出來
     let r: Renderer | null = null;
-    try {
-      r = makeRenderer(cv, buildParticles(rail, small ? 0.5 : 1), rail.terms.length);
-    } catch (e) {
-      console.error(e);
-    }
-    if (!r) {
-      setNoGL(true);
-      return () => {
-        clearTimeout(t2);
-        document.documentElement.classList.remove("rl-lock");
-      };
-    }
-    R.current = r;
-    paintTerms();
+    let dead = false;
     const ctx = ov.getContext("2d")!;
     const size = () => {
       const W = el.clientWidth,
@@ -434,8 +427,9 @@ export default function Rail({ data }: { data: RailData }) {
       l.W = W;
       l.H = H;
       l.dpr = dpr;
+      if (!r) l.dpr3 = Math.min(devicePixelRatio || 1, 1.5);
       l.fovy = ((W / H < 0.8 ? 70 : 56) * Math.PI) / 180;
-      r!.resize(Math.round(W * dpr), Math.round(H * dpr));
+      r?.resize(W, H, l.dpr3);
       ov.width = Math.round(W * dpr);
       ov.height = Math.round(H * dpr);
     };
@@ -445,50 +439,72 @@ export default function Rail({ data }: { data: RailData }) {
 
     // ---- 鏡頭 ----
     const hfov = () => 2 * Math.atan(Math.tan(l.fovy / 2) * (l.W / l.H));
-    const poseHub = (): Pose => {
-      const k = (l.W / l.H < 0.8 ? 1.55 : 1) * (l.mode === "hero" || l.mode === "ticket" || l.mode === "gate" ? 1.9 : 1);
-      const a = l.reduce ? 0.3 : 0.3 + l.t * 0.022;
-      const eye: V3 = [Math.sin(a) * 340 * k, 125 * k, Math.cos(a) * 340 * k];
-      return { eye, dir: norm(sub([0, -18, 0], eye)) };
+    const sunN = norm([SUN[0], 0, SUN[2]]);
+    const yaw = (v: V3, a: number): V3 => [v[0] * Math.cos(a) - v[2] * Math.sin(a), v[1], v[0] * Math.sin(a) + v[2] * Math.cos(a)];
+    // 首屏和車票：低低地貼著雲海，朝太陽看過去，銀河車站和出發的路線小小的在畫面中間（D′ 第一張）
+    const poseHero = (): Pose => {
+      const portrait = l.W / l.H < 0.8;
+      const sway = l.reduce ? 0 : Math.sin(l.t * 0.035) * 0.05;
+      const F = yaw(sunN, (portrait ? -0.16 : -0.46) + sway);
+      const D = portrait ? 560 : 700;
+      const eye: V3 = [HUB[0] - F[0] * D, HUB_Y + 18, HUB[2] - F[2] * D];
+      // 抬頭：字標放在暗的天上，車站和雲海的金邊落在按鈕下面
+      return { eye, dir: norm([F[0], portrait ? 0.24 : 0.19, F[2]]) };
     };
-    const poseTrack = (k: number, s: number, sign: number, yaw: number): Pose => {
-      const { p, t } = trackAt(rail.lines[k].track, s);
-      const side = sideOf(t);
-      const f = mul(t, sign);
-      return { eye: add(add(p, [0, 15, 0]), mul(side, -4)), dir: norm(add(add(mul(f, Math.cos(yaw)), mul(side, Math.sin(yaw))), [0, -0.13, 0])) };
+    const poseHub = (): Pose => {
+      const k = l.W / l.H < 0.8 ? 1.55 : 1;
+      const a = l.reduce ? 0.3 : 0.3 + l.t * 0.022;
+      const eye: V3 = add(HUB, [Math.sin(a) * 340 * k, 125 * k, Math.cos(a) * 340 * k]);
+      return { eye, dir: norm(sub(add(HUB, [0, 30, 0]), eye)) };
+    };
+    // 坐車：鏡頭在電車後上方，電車小小的在前面（不拍近的）
+    const poseChase = (k: number, front: number, sign: number): Pose => {
+      const tr = rail.lines[k].track;
+      const bk = trackAt(tr, front - sign * 92);
+      const ah = trackAt(tr, front + sign * 80);
+      const eye = add(add(bk.p, [0, 22, 0]), mul(sideOf(bk.t), -12 * sign));
+      return { eye, dir: norm(sub(add(ah.p, [0, 9, 0]), eye)) };
     };
     const poseStation = (st: Station): Pose => {
-      // 站名牌在上、名詞卡在右下（手機在下）：星座放進剩下的空間正中間，名字往右長，所以橫向多留一點
-      const f = l.H / 2 / Math.tan(l.fovy / 2);
+      // 到站螢幕在下、名詞卡在右下（手機在下）：星座放進剩下的空間正中間，名字往右長，所以橫向多留一點
+      let f = l.H / 2 / Math.tan(l.fovy / 2);
       const availH = Math.max(120, l.H - l.fr.top - l.fr.bottom);
       const availW = Math.max(160, l.W - l.fr.right - 24);
-      const fit = Math.min(Math.atan(availH / 2 / f), Math.atan((availW / 2 / f) * (l.W < 560 ? 0.62 : 0.72)));
-      const dist = (st.ext * 0.5 + 6) / Math.tan(fit);
+      const room = Math.min(availH / 2, (availW / 2) * (l.W < 560 ? 0.62 : 0.72));
+      const half = st.ext * 0.5 + 6;
+      let dist = (half * f) / room;
+      // 鏡頭不能退到鐵道後面（不然鐵軌和電車會橫過星座）：退不夠就把鏡頭換廣角
+      const maxD = dot(sub(st.cpos, st.pos), st.cN) - 14;
+      let fov: number | undefined;
+      if (dist > maxD) {
+        dist = maxD;
+        f = (room * dist) / half;
+        fov = 2 * Math.atan(l.H / 2 / f);
+      }
       const cy = l.fr.top + availH / 2 - l.H / 2,
         cx = -l.fr.right / 2;
       const right = norm(cross(st.cN, UP)),
         up = cross(right, st.cN);
       const dir = norm(add(add(st.cN, mul(up, cy / f)), mul(right, -cx / f)));
-      return { eye: sub(st.cpos, mul(st.cN, dist)), dir };
+      return { eye: sub(st.cpos, mul(st.cN, dist)), dir, fov };
     };
+    // 路線圖：升到車站正上方，四條線從上面看是四條旋臂
     const poseMap = (): Pose => {
       const fit = Math.min(l.fovy, hfov());
       const D = (rail.radius * (l.W < 560 ? 0.98 : 1.12)) / Math.tan(fit / 2);
-      const eye: V3 = [0, D * 0.93, D * 0.36];
-      return { eye, dir: norm(mul(eye, -1)) };
+      const c: V3 = [0, HUB_Y + 260, 0];
+      const eye: V3 = add(c, [0, D * 0.93, D * 0.36]);
+      return { eye, dir: norm(sub(c, eye)) };
     };
     const rideState = (rd: Ride, t: number) => {
       const x = clamp((t - rd.t0) / rd.dur);
       const f = prof(x),
         fd = profD(x) / rd.dur;
-      if (rd.bez) {
-        const d = bezD(rd.bez, f);
-        // 轉乘：從旋臂上方飛過去，往下看得到底下的銀河
-        return { pose: { eye: bez(rd.bez, f), dir: norm(add(norm(d), [0, -0.32, 0])) }, speed: len(d) * fd, done: x >= 1 };
-      }
       const sign = rd.s1 >= rd.s0 ? 1 : -1;
-      return { pose: poseTrack(rd.line, rd.s0 + (rd.s1 - rd.s0) * f, sign, 0.3 * sign), speed: Math.abs(rd.s1 - rd.s0) * fd, done: x >= 1 };
+      const c = rd.s0 + (rd.s1 - rd.s0) * f;
+      return { c, sign, pose: poseChase(rd.line, c + (sign * trainLen) / 2, sign), speed: Math.abs(rd.s1 - rd.s0) * fd, done: x >= 1 };
     };
+    const trainLen = 34;
 
     // ---- 疊在上面的字和線 ----
     const MONO = (getComputedStyle(el).getPropertyValue("--font-mono").trim() || '"Space Mono"') + ",ui-monospace,monospace";
@@ -622,7 +638,7 @@ export default function Rail({ data }: { data: RailData }) {
         }
       }
       ctx.globalAlpha = a0;
-      const hp = project(vp, [0, 0, 0], W, H);
+      const hp = project(vp, HUB, W, H);
       if (hp) {
         ctx.font = font(13);
         ctx.textAlign = "center";
@@ -652,16 +668,35 @@ export default function Rail({ data }: { data: RailData }) {
     let raf = 0;
     const frame = () => {
       raf = requestAnimationFrame(frame);
+      if (!r) return;
       const t = now();
-      const dt = Math.min(0.05, t - (l.t || t - 0.016));
+      const raw = t - (l.t || t - 0.016);
+      const dt = Math.min(0.05, raw);
       l.t = t;
+      // 每 2 秒看一次：平均一格超過 22 ms（不到 45 fps）就把 3D 解析度降一階，最低 0.75
+      // （偶爾一格很久是編譯 shader 或切分頁，只算到 0.1 秒）
+      const pf = l.perf;
+      if (!pf.t0) pf.t0 = t + 1.5;
+      if (t > pf.t0) {
+        pf.n++;
+        pf.acc += Math.min(0.1, raw);
+      }
+      if (t - pf.t0 > 2 && pf.n > 0) {
+        if (pf.acc / pf.n > 0.022 && l.dpr3 > 0.8 && !document.hidden) {
+          l.dpr3 = Math.max(0.75, l.dpr3 - 0.25);
+          r.resize(l.W, l.H, l.dpr3);
+        }
+        pf.t0 = t;
+        pf.n = 0;
+        pf.acc = 0;
+      }
       if (l.mode === "station") {
         const bx = el.getBoundingClientRect();
-        const sg = signEl.current?.getBoundingClientRect();
         const cd = cardEl.current?.getBoundingClientRect();
-        const top = sg ? sg.bottom - bx.top + 14 : 270;
-        const cb = ctlEl.current?.getBoundingClientRect();
-        let bottom = cb ? bx.bottom - cb.top + (l.W < 760 ? 14 : 30) : 90,
+        const top = l.W < 760 ? 74 : 84;
+        // 下面被到站螢幕和轉乘列占掉的高度
+        const cb = (trEl.current ?? ctlEl.current)?.getBoundingClientRect();
+        let bottom = cb ? bx.bottom - cb.top + (l.W < 760 ? 12 : 26) : 110,
           rt = 0;
         if (cd) {
           if (l.W < 760) bottom = Math.max(bottom, bx.bottom - cd.top + 12);
@@ -674,54 +709,77 @@ export default function Rail({ data }: { data: RailData }) {
       }
       let target: Pose;
       let speed = 0;
+      const pre = l.mode === "gate" || l.mode === "hero" || l.mode === "ticket";
       if (l.ride) {
         const rs = rideState(l.ride, t);
         target = rs.pose;
         speed = rs.speed;
+        l.tr = { line: l.ride.line, c: rs.c, dir: rs.sign };
         if (rs.done) {
           const rd = l.ride;
           l.eye = rs.pose.eye;
           l.dir = rs.pose.dir;
           l.blend = null;
-          if (rd.to) arrive(rd.to, 1.4, rd.pick);
+          if (rd.to) arrive(rd.to, 1.4);
           else goHub(1.8);
         }
-      } else if (l.mode === "station" && l.cur) target = poseStation(l.cur);
+      } else if (l.hold) target = { eye: l.eye, dir: l.dir, fov: l.fov };
+      else if (l.mode === "station" && l.cur) target = poseStation(l.cur);
       else if (l.mode === "map") target = poseMap();
+      else if (pre) target = poseHero();
       else target = poseHub();
       let pose = target;
+      let fov = target.fov ?? l.fovy;
       if (l.blend) {
         const e = clamp((t - l.blend.t0) / l.blend.dur);
         const k = ease(e);
+        const f0 = l.blend.from.fov ?? l.fovy;
         pose = { eye: lerp3(l.blend.from.eye, target.eye, k), dir: slerp(l.blend.from.dir, target.dir, k) };
+        fov = f0 + (fov - f0) * k;
         if (e >= 1) l.blend = null;
       }
       l.eye = pose.eye;
       l.dir = pose.dir;
+      l.fov = fov;
       // 滑鼠或手指帶一點視差
       const lk = l.look;
       lk.x += (lk.tx - lk.x) * Math.min(1, dt * 5);
       lk.y += (lk.ty - lk.y) * Math.min(1, dt * 5);
       const right = norm(cross(pose.dir, UP));
-      const K = l.mode === "map" ? 0.05 : 0.12;
+      const K = l.mode === "map" ? 0.05 : pre ? 0.04 : 0.12;
       const dir = norm(add(add(pose.dir, mul(right, lk.x * K)), mul(UP, -lk.y * K)));
       const bob = l.reduce ? 0 : Math.sin(t * 11) * 0.06 * clamp(speed / 90);
       const eye = add(pose.eye, [0, bob, 0]);
       const asp = l.W / l.H;
-      const vp = mulMat(perspective(l.fovy, asp, 0.5, 20000), lookAt(eye, add(eye, dir)));
+      const vp = mulMat(perspective(fov, asp, 0.5, 20000), lookAt(eye, add(eye, dir)));
       l.vp = vp;
-      l.hist.push({ t, vp });
-      while (l.hist.length > 2 && l.hist[1].t < t - 0.075) l.hist.shift();
-      // 首屏：銀河在字標後面慢慢轉；看車票時暗下來；上車時一口氣亮起來
-      let fade = l.mode === "gate" ? 0 : l.mode === "hero" ? (ASSETS.heroVideoWide ? 0 : 0.85) : l.mode === "ticket" ? 0.28 : 1;
+      // 首屏一條線上有一班車慢慢開；車票畫面暗下來；上車是一道白光
+      const fadeT = l.mode === "gate" ? 0 : l.mode === "hero" ? (ASSETS.heroVideoWide ? 0 : 1) : l.mode === "ticket" ? 0.42 : 1;
+      l.fade += (fadeT - l.fade) * Math.min(1, dt * 2.5);
+      let flash = 0;
       if (l.flashT > 0) {
         const x = t - l.flashT;
-        fade = x < 0.14 ? (x / 0.14) * 2.8 : 1 + 1.8 * Math.exp(-(x - 0.14) * 2.1);
+        flash = x < 0.16 ? x / 0.16 : Math.exp(-(x - 0.16) * 1.9);
+        if (l.reduce) flash *= 0.5;
         if (x > 4) l.flashT = -1;
       }
-      l.fade += (fade - l.fade) * (l.flashT > 0 ? 1 : Math.min(1, dt * 3));
-      const sizeK = 1 + clamp((eye[1] - 260) / 1600) * 2.2 + Math.max(0, l.fade - 1) * 0.35;
-      r!.draw({ vp, vpOld: l.hist[0].vp, fovy: l.fovy, time: t, fade: l.fade, tw: l.reduce ? 0 : 0.38, streak: l.reduce ? 0 : clamp((speed - 30) / 140) * 0.6, dpr: l.dpr, sizeK, riverK: 1 + clamp((eye[1] - 260) / 1600) * 0.15, fogK: 1 - clamp((eye[1] - 200) / 900), bloom: 0.42, grain: l.reduce ? 0 : 0.045, bg: 1 });
+      // 首屏：一班車繞著銀河車站那一圈慢慢開
+      const tr = pre ? { line: 4, c: t * 8, dir: 1 } : l.tr;
+      r.draw({
+        eye,
+        dir,
+        fovy: fov,
+        time: t,
+        dt,
+        night: nightAt(eye[1]),
+        fade: l.fade,
+        flash,
+        sizeK: 1 + clamp((eye[1] - 900) / 1600) * 2.2,
+        tw: l.reduce ? 0 : 0.38,
+        grain: l.reduce ? 0 : 0.035,
+        rails: pre ? 0.4 : 1,
+        train: { line: tr.line, s: tr.c + (tr.dir * trainLen) / 2, dir: tr.dir, speed },
+      });
       if (speed > 8) {
         l.clack += (dt * speed) / 48;
         if (l.clack >= 1) {
@@ -734,6 +792,24 @@ export default function Rail({ data }: { data: RailData }) {
       if (l.mode === "map") drawMap(vp, t);
     };
     raf = requestAnimationFrame(frame);
+    import("./rail-three")
+      .then(({ makeRenderer }) => {
+        if (dead) return;
+        try {
+          r = makeRenderer(cv, rail, { quality: small ? 0.5 : 1 });
+        } catch (e) {
+          console.error(e);
+          setNoGL(true);
+          return;
+        }
+        R.current = r;
+        paintTerms();
+        size();
+      })
+      .catch((e) => {
+        console.error(e);
+        if (!dead) setNoGL(true);
+      });
 
     // ---- 指標 ----
     const near = (x: number, y: number) => {
@@ -766,7 +842,7 @@ export default function Rail({ data }: { data: RailData }) {
             best = st;
           }
         }
-        const hp = project(l.vp, [0, 0, 0], l.W, l.H);
+        const hp = project(l.vp, HUB, l.W, l.H);
         const hub = !best && !!hp && Math.hypot(hp[0] - x, hp[1] - y) < 40;
         return { station: best, hub };
       }
@@ -838,6 +914,7 @@ export default function Rail({ data }: { data: RailData }) {
     window.addEventListener("keydown", onKey);
     if (process.env.NODE_ENV !== "production") (window as unknown as { __rl: unknown }).__rl = { L, rail };
     return () => {
+      dead = true;
       cancelAnimationFrame(raf);
       clearTimeout(t2);
       ro.disconnect();
@@ -846,7 +923,7 @@ export default function Rail({ data }: { data: RailData }) {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("keydown", onKey);
-      r!.dispose();
+      r?.dispose();
       R.current = null;
       document.documentElement.classList.remove("rl-lock");
     };
@@ -881,7 +958,7 @@ export default function Rail({ data }: { data: RailData }) {
       <li>
         <b>01</b>
         <span>
-          <strong>一條路線是一門課，一站是一篇筆記。</strong>四門地科課排成銀河的四條旋臂。
+          <strong>一條路線是一門課，一站是一篇筆記。</strong>四條路線從雲海上的銀河車站出發，越後面的章節越高，最後開進銀河。
         </span>
       </li>
       <li>
@@ -982,93 +1059,38 @@ export default function Rail({ data }: { data: RailData }) {
       )}
       {announce && <div className="rl-announce">銀河ステーション、銀河ステーション</div>}
 
-      {/* ---------- 上方：回去、說明、聲音 ---------- */}
+      {/* ---------- 上方：只留回去和四個小圖示，畫面空出來 ---------- */}
       {inWorld && (
         <div className="rl-top">
           <Link href={back.href} className="rl-chip">
             ← {back.label}
           </Link>
           <div className="rl-top-r">
-            <button className="rl-chip sq" onClick={() => setHelp(true)} aria-label="怎麼玩">
+            <button className={`rl-chip sq${mode === "map" ? " on" : ""}`} onClick={openMap} aria-label={mode === "map" ? "回到列車" : "路線圖"} title={mode === "map" ? "回到列車" : "路線圖"}>
+              ◎
+            </button>
+            <button className={`rl-chip sq${panel ? " on" : ""}`} onClick={() => setPanel((v) => !v)} aria-label="車票與站章" title="車票與站章">
+              ▤{stamps > 0 && <em>{stamps}</em>}
+            </button>
+            <button className="rl-chip sq" onClick={() => setHelp(true)} aria-label="怎麼玩" title="怎麼玩">
               ?
             </button>
-            <button className={`rl-chip sq${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound} aria-label="聲音">
+            <button className={`rl-chip sq${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound} aria-label="聲音" title="聲音">
               ♪
             </button>
           </div>
         </div>
       )}
 
-      {/* ---------- 銀河車站 ---------- */}
-      {mode === "hub" && !pending && !announce && (
-        <>
-          <header className="rl-title">
-            <p className="rl-k">GINGA STATION · 銀河車站</p>
-            <h2>選一條路線出發</h2>
-            <p className="rl-meta">四門課是銀河的四條旋臂，一站是一篇筆記。</p>
-          </header>
-          <ul className="rl-plats">
-            {rail.lines.map((ln, k) => (
-              <li key={ln.id}>
-                <button onClick={() => depart(k)} style={{ "--lc": ln.css } as CSSProperties}>
-                  <span className="no">{String(k + 1).padStart(2, "0")}</span>
-                  <b>{ln.name}</b>
-                  <span className="sub">
-                    {ln.subject.name} · {ln.stations.length} 站{ln.stations.some((s) => visited.has(s.key)) ? ` · 到過 ${ln.stations.filter((s) => visited.has(s.key)).length}` : ""}
-                  </span>
-                  <span className="go">往 {ln.stations[0].title} →</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      {/* ---------- 行駛中 ---------- */}
-      {mode === "ride" && rideTo && (
-        <header className="rl-title ride" style={lc(rideTo.st)} key={`${rideTo.st?.key}-${rideTo.bridge}`}>
-          <p className="rl-k">{rideTo.bridge ? "TRANSFER · 轉乘中" : "NEXT STATION · 下一站"}</p>
-          <h2>
-            {rideTo.st ? (
-              <>
-                <span className="code">{rideTo.st.code}</span>
-                {rideTo.st.title}
-              </>
-            ) : (
-              "銀河車站"
-            )}
-          </h2>
-          <div className="rl-prog">
-            <i style={{ animationDuration: `${rideTo.dur}s` }} />
-          </div>
-        </header>
-      )}
-
-      {/* ---------- 到站 ---------- */}
-      {mode === "station" && cur && line && (
-        <header ref={signEl} className={`rl-title st${sel ? " has-card" : ""}`} style={lc(cur)} key={cur.key}>
-          <p className="rl-k">
-            STATION {cur.code} · {line.name} · {line.subject.name} {cur.chCode}
-          </p>
-          <h2>
-            <span className="code">{cur.code}</span>
-            {cur.title}
-          </h2>
-          <p className="rl-meta">
-            {cur.terms.length} 座三角標 · 讀過 {read}
-            {read === cur.terms.length && " · 已蓋章"}
-            <a href={cur.url}>讀這一站的筆記 →</a>
-          </p>
-          {transfers.length > 0 && (
-            <div className="rl-tr">
-              {transfers.map((x) => (
-                <button key={x.st.key} onClick={() => bridge(x.st, x.pick)} style={{ "--tc": rail.lines[x.st.line].css } as CSSProperties} title={`從「${x.from}」轉乘`}>
-                  ⇄ 轉乘 {x.st.code} {x.st.title}
-                </button>
-              ))}
-            </div>
-          )}
-        </header>
+      {/* 到站：可以轉乘的站，放在到站螢幕上面 */}
+      {mode === "station" && cur && transfers.length > 0 && !sel && (
+        <div ref={trEl} className="rl-tr" key={`tr-${cur.key}`}>
+          {transfers.map((x) => (
+            <button key={x.st.key} onClick={() => bridge(x.st, x.pick)} style={{ "--tc": rail.lines[x.st.line].css } as CSSProperties} title={`從「${x.from}」轉乘`}>
+              ⇄ 轉乘 {x.st.code} {x.st.title}
+            </button>
+          ))}
+        </div>
       )}
       {mode === "station" && cur && !sel && !hinted && (
         <div className="rl-hint">
@@ -1107,45 +1129,72 @@ export default function Rail({ data }: { data: RailData }) {
         </aside>
       )}
 
-      {/* ---------- 下方操作列 ---------- */}
-      {inWorld && (
-        <nav ref={ctlEl} className={`rl-ctl${mode === "station" ? " st" : ""}`} aria-label="操作">
-          {mode === "station" && cur && (
-            <button className="rl-btn prev" onClick={prev} aria-label="上一站">
-              <span className="ic">←</span>
-              <span className="tx">
-                <small>上一站</small>
-                {prevSt ? `${prevSt.code} ${prevSt.title}` : "銀河車站"}
-              </span>
-            </button>
+      {/* ---------- 車內到站螢幕：唯一常駐的介面，內容跟著狀態換（參考《銀河列車》MV 車廂裡的到站螢幕） ---------- */}
+      {inWorld && !pending && !announce && (
+        <div ref={ctlEl} className={`rl-board b-${mode}`} style={lc(mode === "station" ? cur : mode === "ride" ? rideTo?.st : null)}>
+          {mode === "hub" && (
+            <>
+              <div className="bd-head">
+                <span className="rl-k">DEPARTURES · 發車</span>
+                <b>銀河車站</b>
+              </div>
+              <ul className="bd-rows">
+                {rail.lines.map((ln, k) => (
+                  <li key={ln.id}>
+                    <button onClick={() => depart(k)} style={{ "--lc": ln.css } as CSSProperties}>
+                      <span className="pl">{k + 1}</span>
+                      <i />
+                      <b>{ln.name}</b>
+                      <span className="dest">往 {ln.stations[ln.stations.length - 1].title}</span>
+                      <span className="n">{ln.stations.length} 站</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
-          <button className={`rl-btn${mode === "map" ? " on" : ""}`} onClick={openMap}>
-            <span className="ic">◎</span>
-            <span className="tx">{mode === "map" ? "回到列車" : "路線圖"}</span>
-          </button>
-          <button className={`rl-btn${panel ? " on" : ""}`} onClick={() => setPanel((v) => !v)}>
-            <span className="ic">▤</span>
-            <span className="tx">
-              車票 <em>{stamps}／{rail.stations.length}</em>
-            </span>
-          </button>
-          {mode === "station" && cur && (
-            <button className="rl-btn pri next" onClick={next} disabled={!nextSt} style={lc(cur)} aria-label="下一站">
-              <span className="tx">
-                <small>{nextSt ? "下一站" : "終點站"}</small>
-                {nextSt ? `${nextSt.code} ${nextSt.title}` : "這條線到底了"}
-              </span>
-              <span className="ic">→</span>
-            </button>
+          {mode === "ride" && rideTo && (
+            <div className="bd-one" key={`${rideTo.st?.key}-${rideTo.bridge}`}>
+              <span className="rl-k">{rideTo.bridge ? "TRANSFER · 轉乘至" : "NEXT · 下一站"}</span>
+              <b>
+                {rideTo.st && <em>{rideTo.st.code}</em>}
+                {rideTo.st ? rideTo.st.title : "銀河車站"}
+              </b>
+              <div className="rl-prog">
+                <i style={{ animationDuration: `${rideTo.dur}s` }} />
+              </div>
+            </div>
           )}
-        </nav>
-      )}
-      {mode === "map" && (
-        <header className="rl-title">
-          <p className="rl-k">ROUTE MAP · 路線圖</p>
-          <h2>點一站，直接飛過去</h2>
-          <p className="rl-meta">點中間的「銀河車站」回到起點。紅圈是已經蓋章的站。</p>
-        </header>
+          {mode === "station" && cur && line && (
+            <div className="bd-st" key={cur.key}>
+              <button className="nav" onClick={prev} aria-label={`上一站 ${prevSt ? prevSt.title : "銀河車站"}`}>
+                <span>←</span>
+                <small>{prevSt ? prevSt.code : "起點"}</small>
+              </button>
+              <div className="mid">
+                <span className="rl-k">
+                  {line.name} · {cur.code}
+                </span>
+                <b>{cur.title}</b>
+                <span className="meta">
+                  讀過 {read}／{cur.terms.length}
+                  {read === cur.terms.length && " · 已蓋章"}
+                  <a href={cur.url}>筆記 →</a>
+                </span>
+              </div>
+              <button className="nav next" onClick={next} disabled={!nextSt} aria-label={nextSt ? `下一站 ${nextSt.title}` : "終點站"}>
+                <span>→</span>
+                <small>{nextSt ? nextSt.code : "終點"}</small>
+              </button>
+            </div>
+          )}
+          {mode === "map" && (
+            <div className="bd-one">
+              <span className="rl-k">ROUTE MAP · 路線圖</span>
+              <b>點一站，直接飛過去</b>
+            </div>
+          )}
+        </div>
       )}
 
       {/* ---------- 車票與站章 ---------- */}
@@ -1189,7 +1238,7 @@ export default function Rail({ data }: { data: RailData }) {
             ))}
             <p className="fine">○ 還沒去過　● 到過　紅章＝一站的名詞全部讀完。紀錄只存在這台裝置的瀏覽器裡。</p>
             <p className="fine">
-              三角標的排法取自 1677 年保井春海〈天文分野之圖〉（京都大學藏）上的星位；銀河車站、三角標、水晶的河沙和綠色車票出自宮澤賢治《銀河鐵道之夜》。
+              三角標的排法取自 1677 年保井春海〈天文分野之圖〉（京都大學藏）上的星位；銀河車站、三角標、綠色車票和上車的白光出自宮澤賢治《銀河鐵道之夜》。
             </p>
           </div>
         </div>

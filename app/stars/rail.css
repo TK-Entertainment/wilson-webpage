@@ -524,69 +524,19 @@ html.rl-lock body {
   gap: 8px;
 }
 
-/* ---------- 標題：像電影片名，直接壓在畫面上 ---------- */
-.rl-title {
-  position: absolute;
-  left: clamp(18px, 4vw, 56px);
-  top: calc(max(14px, env(safe-area-inset-top)) + 66px);
-  z-index: 8;
-  max-width: min(640px, calc(100% - 36px));
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
-  animation: rl-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.rl-title::before {
-  content: "";
-  position: absolute;
-  inset: -80px -140px -60px -120px;
-  z-index: -1;
-  background: radial-gradient(closest-side, rgba(3, 5, 12, 0.62), transparent);
-  pointer-events: none;
-}
-.rl-title.st {
-  animation-delay: 0.6s;
-}
-.rl-title h2 {
-  margin: 10px 0 0;
-  font-size: clamp(30px, 4.4vw, 58px);
-  font-weight: 900;
-  line-height: 1.12;
-  letter-spacing: 0.02em;
-}
-.rl-title h2 .code {
-  display: inline-block;
-  margin-right: 0.45em;
-  padding: 0.12em 0.42em;
-  border-radius: 0.4em;
-  vertical-align: 0.38em;
-  font-family: var(--mono);
-  font-size: 0.32em;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #0a0e1a;
-  background: var(--lc, #ffe6b0);
-  text-shadow: none;
-}
-.rl-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin: 12px 0 0;
-  font-size: 13.5px;
-  color: var(--dim);
-}
-.rl-meta a {
-  color: var(--lc, var(--ink));
-  text-decoration: none;
-  white-space: nowrap;
-}
-.rl-meta a:hover {
-  text-decoration: underline;
-}
+/* ---------- 轉乘：到站螢幕上方一排 ---------- */
 .rl-tr {
+  position: absolute;
+  left: 50%;
+  bottom: calc(126px + var(--safe-b));
+  z-index: 9;
+  transform: translateX(-50%);
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
-  margin-top: 14px;
+  width: min(640px, calc(100% - 20px));
+  animation: rl-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.8s both;
 }
 .rl-tr button {
   min-height: 40px;
@@ -594,8 +544,8 @@ html.rl-lock body {
   border-radius: 999px;
   font-size: 13px;
   color: var(--tc);
-  background: rgba(8, 11, 21, 0.55);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent);
+  background: rgba(8, 11, 21, 0.6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 50%, transparent);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition: background 0.2s;
@@ -604,16 +554,16 @@ html.rl-lock body {
   background: color-mix(in srgb, var(--tc) 18%, rgba(8, 11, 21, 0.6));
 }
 .rl-prog {
-  width: min(360px, 70vw);
-  height: 2px;
-  margin-top: 18px;
-  background: var(--rule);
+  height: 3px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: rgba(11, 15, 25, 0.1);
   overflow: hidden;
 }
 .rl-prog i {
   display: block;
   height: 100%;
-  background: var(--lc);
+  background: var(--lcd, #0b0f19);
   transform-origin: left;
   animation: rl-prog linear both;
 }
@@ -622,146 +572,208 @@ html.rl-lock body {
     transform: scaleX(0);
   }
 }
+.rl-chip.sq em {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 16px;
+  color: #fff;
+  background: #d9473f;
+}
+.rl-chip.sq {
+  position: relative;
+}
 
-/* ---------- 銀河車站：四個月台 ---------- */
-.rl-plats {
+/* ---------- 車內到站螢幕 ---------- */
+.rl-board {
+  --lcd: color-mix(in srgb, var(--lc, #8a7a5a) 62%, #000);
   position: absolute;
   left: 50%;
-  bottom: calc(92px + var(--safe-b));
-  z-index: 8;
-  width: min(1040px, calc(100% - 32px));
+  bottom: calc(16px + var(--safe-b));
+  z-index: 10;
   transform: translateX(-50%);
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  width: min(640px, calc(100% - 20px));
+  overflow: hidden;
+  border-radius: 18px;
+  color: #0b0f19;
+  background: rgba(247, 246, 241, 0.96);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+  animation: rl-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rl-board::before {
+  content: "";
+  display: block;
+  height: 5px;
+  background: var(--lc, #c8b89a);
+  transition: background 0.4s;
+}
+.rl-board .rl-k {
+  color: rgba(11, 15, 25, 0.48);
+  letter-spacing: 0.2em;
+}
+.bd-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 20px 10px;
+}
+.bd-head b {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+}
+.bd-rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.rl-plats li {
-  animation: rl-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.rl-plats li:nth-child(2) {
-  animation-delay: 0.08s;
-}
-.rl-plats li:nth-child(3) {
-  animation-delay: 0.16s;
-}
-.rl-plats li:nth-child(4) {
-  animation-delay: 0.24s;
-}
-.rl-plats button {
-  position: relative;
+.bd-rows button {
   display: grid;
-  gap: 4px;
+  grid-template-columns: 20px 5px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
   width: 100%;
-  height: 100%;
-  padding: 18px 18px 16px;
+  min-height: 54px;
+  padding: 0 20px;
   text-align: left;
-  border-radius: 16px;
-  background: var(--plate);
-  box-shadow: inset 0 0 0 1px var(--rule);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  overflow: hidden;
-  transition:
-    transform 0.25s,
-    box-shadow 0.25s;
+  border-top: 1px solid rgba(11, 15, 25, 0.08) !important;
+  transition: background 0.2s;
 }
-.rl-plats button::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
+.bd-rows button:hover {
+  background: rgba(11, 15, 25, 0.05);
+}
+.bd-rows .pl {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: rgba(11, 15, 25, 0.45);
+}
+.bd-rows i {
+  width: 5px;
+  height: 26px;
+  border-radius: 3px;
   background: var(--lc);
 }
-.rl-plats button:hover {
-  transform: translateY(-3px);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 60%, transparent);
-}
-.rl-plats .no {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--faint);
-}
-.rl-plats b {
-  font-size: 26px;
+.bd-rows b {
+  font-size: 18px;
   font-weight: 900;
-  letter-spacing: 0.06em;
-  color: var(--lc);
+  letter-spacing: 0.08em;
 }
-.rl-plats .sub {
-  font-size: 12.5px;
-  color: var(--dim);
-}
-.rl-plats .go {
-  margin-top: 6px;
-  font-size: 13px;
-}
-
-/* ---------- 下方操作列 ---------- */
-.rl-ctl {
-  position: absolute;
-  left: 50%;
-  bottom: calc(18px + var(--safe-b));
-  z-index: 10;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-  max-width: calc(100% - 24px);
-}
-.rl-ctl .rl-btn {
-  min-height: 52px;
+.bd-rows .dest {
+  overflow: hidden;
   white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: rgba(11, 15, 25, 0.58);
 }
-.rl-ctl .ic {
-  font-size: 16px;
-  opacity: 0.8;
-}
-.rl-ctl .tx {
-  display: grid;
-  text-align: left;
-  font-size: 14px;
-  line-height: 1.2;
-}
-.rl-ctl .tx small {
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  font-weight: 400;
-  opacity: 0.7;
-}
-.rl-ctl .tx em {
-  font-style: normal;
+.bd-rows .n {
   font-family: var(--mono);
   font-size: 12px;
-  opacity: 0.75;
+  color: rgba(11, 15, 25, 0.5);
 }
-.rl-ctl .prev .tx,
-.rl-ctl .next .tx {
-  max-width: 15em;
+.bd-one {
+  padding: 14px 22px 16px;
+  animation: rl-fade 0.4s ease-out both;
+}
+.bd-one b {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 4px;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
 }
-.rl-ctl .next {
-  background: var(--lc);
-  color: #08101e;
-  box-shadow: 0 10px 34px color-mix(in srgb, var(--lc) 35%, transparent);
+.bd-one em,
+.bd-st em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lcd);
 }
-.rl-ctl .next:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--lc) 80%, #fff);
+.bd-st {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+  align-items: stretch;
+  min-height: 84px;
+  animation: rl-fade 0.4s ease-out both;
 }
-.rl-ctl .next .tx {
-  text-align: right;
+.bd-st .nav {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  color: #0b0f19;
+  transition: background 0.2s;
+}
+.bd-st .nav span {
+  font-size: 22px;
+  line-height: 1;
+}
+.bd-st .nav small {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: rgba(11, 15, 25, 0.5);
+}
+.bd-st .nav:hover:not(:disabled) {
+  background: rgba(11, 15, 25, 0.05);
+}
+.bd-st .next {
+  color: #0b0f19;
+  background: var(--lc, #c8b89a);
+}
+.bd-st .next small {
+  color: rgba(11, 15, 25, 0.62);
+}
+.bd-st .next:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--lc) 82%, #fff);
+}
+.bd-st .mid {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  padding: 10px 6px;
+  text-align: center;
+}
+.bd-st .mid b {
+  max-width: 100%;
+  margin: 2px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.bd-st .meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: rgba(11, 15, 25, 0.55);
+}
+.bd-st .meta a {
+  color: var(--lcd);
+  font-weight: 900;
+  text-decoration: none;
 }
 
 .rl-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(86px + var(--safe-b));
+  top: calc(max(14px, env(safe-area-inset-top)) + 62px);
   z-index: 9;
   transform: translateX(-50%);
   display: flex;
@@ -795,7 +807,7 @@ html.rl-lock body {
 .rl-card {
   position: absolute;
   right: clamp(16px, 3vw, 32px);
-  bottom: calc(92px + var(--safe-b));
+  bottom: calc(118px + var(--safe-b));
   z-index: 9;
   width: min(400px, calc(100% - 32px));
   max-height: calc(100% - 200px);
@@ -1120,81 +1132,51 @@ html.rl-lock body {
   }
 }
 @media (max-width: 760px) {
-  .rl-plats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    bottom: calc(84px + var(--safe-b));
-  }
-  .rl-plats button {
-    padding: 14px 14px 12px;
-  }
-  .rl-plats b {
-    font-size: 21px;
-  }
-  .rl-plats .go {
-    display: none;
-  }
-  /* 手機：操作列貼底，四格；下一站最寬 */
-  .rl-ctl {
-    left: 10px;
-    right: 10px;
+  .rl-board {
     bottom: calc(10px + var(--safe-b));
-    max-width: none;
-    transform: none;
-    gap: 6px;
-  }
-  .rl-ctl .rl-btn {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 56px;
-    padding: 0 10px;
-    gap: 4px;
     border-radius: 16px;
-    flex-direction: column;
   }
-  .rl-ctl .rl-btn .tx {
-    text-align: center;
-    font-size: 12px;
+  .bd-rows button {
+    grid-template-columns: 16px 5px auto minmax(0, 1fr);
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 14px;
   }
-  .rl-ctl .prev .tx,
-  .rl-ctl .next .tx {
-    max-width: 100%;
-  }
-  .rl-ctl.st .next {
-    flex: 1.7 1 0;
-    flex-direction: row;
-    gap: 8px;
-  }
-  .rl-ctl.st .next .tx {
-    text-align: left;
-    font-size: 12.5px;
-  }
-  .rl-ctl .tx small {
+  .bd-rows .n {
     display: none;
   }
-  .rl-ctl.st .next .tx small {
-    display: block;
+  .bd-rows b {
+    font-size: 16px;
   }
-  .rl-ctl.st .prev .tx {
-    font-size: 0;
+  .bd-head {
+    padding: 12px 14px 8px;
   }
-  .rl-ctl.st .prev .tx::after {
-    content: "上一站";
+  .bd-st {
+    grid-template-columns: 60px minmax(0, 1fr) 64px;
+    min-height: 78px;
+  }
+  .bd-st .mid b,
+  .bd-one b {
+    font-size: 19px;
+  }
+  .rl-tr {
+    bottom: calc(100px + var(--safe-b));
+  }
+  .rl-tr button {
     font-size: 12px;
-  }
-  .rl-ctl .rl-btn .ic {
-    font-size: 15px;
+    padding: 0 12px;
   }
   .rl-hint {
-    bottom: calc(76px + var(--safe-b));
-    font-size: 12.5px;
+    top: calc(max(10px, env(safe-area-inset-top)) + 60px);
+    font-size: 12px;
+    padding: 8px 14px;
   }
   .rl-card {
     left: 10px;
     right: 10px;
-    bottom: calc(76px + var(--safe-b));
+    bottom: calc(98px + var(--safe-b));
     width: auto;
-    max-height: 48%;
+    max-height: 46%;
     padding: 18px 18px 14px;
     border-radius: 18px;
   }
@@ -1204,24 +1186,8 @@ html.rl-lock body {
   .rl-card .desc {
     font-size: 15px;
   }
-  .rl-title {
-    left: 16px;
-    top: calc(max(10px, env(safe-area-inset-top)) + 58px);
-  }
-  .rl-title h2 {
-    font-size: clamp(24px, 7.4vw, 34px);
-  }
-  .rl-meta {
-    font-size: 12.5px;
-  }
-  /* 名詞卡打開時，標題只留站名 */
-  .rl-title.has-card .rl-meta,
-  .rl-title.has-card .rl-tr,
-  .rl-title.has-card .rl-k {
-    display: none;
-  }
-  .rl-title.has-card h2 {
-    font-size: 20px;
+  .rl-top-r {
+    gap: 6px;
   }
   .rl-steps li {
     font-size: 14px;
