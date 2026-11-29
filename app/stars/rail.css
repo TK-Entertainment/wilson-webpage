@@ -1,31 +1,35 @@
 /* 知識星圖：銀河鐵道（components/stars/Rail.tsx）
-   這一頁是「另一個地方」：整個畫面蓋住網站，網站的雜訊風只留在入口那一下；
-   裡面用明朝體、光和夜色，顏色只用在路線的細線上。 */
+   這一頁是「另一個地方」：整個畫面蓋住網站，網站的雜訊風只留在入口那一下。
+   排版參考影視颶風：畫面是主角、介面退到最少；每一區都是「英文小標＋中文標題」；字只用思源黑體的細和最粗兩種。
+   按鈕最小 48px，手機上的操作列貼在底部、避開 iPhone 的安全區。 */
 html.rl-lock,
 html.rl-lock body {
   overflow: hidden;
   overscroll-behavior: none;
 }
 .rl {
-  --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "Source Han Serif TC", serif;
-  --ink: #e6ecff;
-  --dim: rgba(220, 230, 255, 0.58);
-  --line: rgba(220, 230, 255, 0.16);
-  --glass: rgba(5, 9, 20, 0.6);
+  --sans: var(--font-noto), "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  --mono: var(--font-mono), "Space Mono", ui-monospace, monospace;
+  --serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif TC", "Songti TC", serif;
+  --ink: #eef2fb;
+  --dim: rgba(226, 232, 246, 0.66);
+  --faint: rgba(226, 232, 246, 0.4);
+  --rule: rgba(226, 232, 246, 0.16);
+  --plate: rgba(8, 11, 21, 0.86);
+  --safe-b: env(safe-area-inset-bottom, 0px);
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
   color: var(--ink);
-  font-family: var(--serif);
-  background:
-    radial-gradient(120% 80% at 50% 64%, rgba(28, 44, 84, 0.55) 0%, transparent 60%),
-    radial-gradient(90% 60% at 50% 100%, rgba(40, 30, 70, 0.35) 0%, transparent 70%),
-    #03050c;
+  font-family: var(--sans);
+  font-weight: 400;
+  background: #03050c;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
 }
 .rl canvas {
   position: absolute;
@@ -37,7 +41,7 @@ html.rl-lock body {
 .rl-ov {
   pointer-events: none;
 }
-.rl button {
+:where(.rl) button {
   font: inherit;
   color: inherit;
   background: none;
@@ -45,32 +49,95 @@ html.rl-lock body {
   padding: 0;
   cursor: pointer;
 }
-.rl a {
+.rl button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+:where(.rl) a {
   color: inherit;
 }
-.rl-chip,
-.rl-bar button {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--dim);
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: rgba(4, 8, 18, 0.42);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  text-decoration: none;
+.rl :focus-visible {
+  outline: 2px solid #ffe6b0;
+  outline-offset: 3px;
+}
+
+/* 小標：英文大寫、等寬、拉開字距 */
+.rl-k {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* 按鈕 */
+.rl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: rgba(10, 14, 26, 0.55);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   transition:
-    color 0.2s,
-    border-color 0.2s;
+    background 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+.rl-btn:hover:not(:disabled) {
+  background: rgba(22, 28, 46, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(226, 232, 246, 0.32);
+}
+.rl-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.rl-btn.on {
+  box-shadow: inset 0 0 0 1px rgba(255, 230, 176, 0.6);
+  color: #ffe6b0;
+}
+.rl-btn.pri {
+  background: #f3f5fb;
+  color: #0a0e1a;
+  font-weight: 900;
+  box-shadow: 0 10px 40px rgba(150, 180, 255, 0.22);
+}
+.rl-btn.pri:hover:not(:disabled) {
+  background: #fff;
+}
+.rl-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--dim);
+  background: rgba(8, 11, 21, 0.5);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.rl-chip.sq {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  font-size: 16px;
 }
 .rl-chip:hover,
-.rl-bar button:hover,
-.rl-chip.on,
-.rl-bar button.on {
+.rl-chip.on {
   color: #ffe6b0;
-  border-color: rgba(255, 230, 176, 0.45);
 }
 
 /* ---------- 入口：網站的雜訊被撕開 ---------- */
@@ -83,7 +150,7 @@ html.rl-lock body {
   justify-items: center;
   gap: 14px;
   background: #03050c;
-  animation: rl-tear 0.42s cubic-bezier(0.6, 0, 0.9, 0.4) 0.62s forwards;
+  animation: rl-tear 0.42s cubic-bezier(0.6, 0, 0.9, 0.4) 0.5s forwards;
 }
 .rl-gate::after {
   content: "";
@@ -94,7 +161,6 @@ html.rl-lock body {
 }
 .rl-gate-t {
   position: relative;
-  font-family: var(--font-noto), sans-serif;
   font-weight: 900;
   font-size: clamp(24px, 4.4vw, 44px);
   letter-spacing: 0.14em;
@@ -116,7 +182,7 @@ html.rl-lock body {
   animation: rl-g2 0.44s steps(2) infinite;
 }
 .rl-gate-m {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.12em;
   color: rgba(233, 237, 246, 0.5);
@@ -150,13 +216,9 @@ html.rl-lock body {
   }
 }
 @keyframes rl-tear {
-  0% {
-    opacity: 1;
-  }
   40% {
     opacity: 1;
     transform: skewX(10deg) scaleX(1.04);
-    filter: blur(0.5px);
   }
   100% {
     opacity: 0;
@@ -164,160 +226,251 @@ html.rl-lock body {
   }
 }
 
-/* 天氣輪的柱子變成一座三角標，像螢火蟲一樣一亮一暗，然後定住 */
-.rl-tenki {
+/* ---------- 首屏 ---------- */
+.rl-hero {
   position: absolute;
-  left: 50%;
-  top: 19%;
+  inset: 0;
   z-index: 12;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 0 5px #a8c8ff) drop-shadow(0 0 18px #5f8fff);
-  animation: rl-peka 1.7s steps(1) forwards;
+  display: grid;
+  place-items: center;
+  padding: 24px 20px calc(88px + var(--safe-b));
+  text-align: center;
+  background: radial-gradient(70% 55% at 50% 48%, rgba(3, 5, 12, 0.55), transparent 75%);
+}
+.rl-hero-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.rl-hero-in {
+  display: grid;
+  justify-items: center;
+  max-width: 760px;
+}
+.rl-hero-in > * {
+  animation: rl-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rl-hero-in > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.rl-hero-in > :nth-child(3) {
+  animation-delay: 0.22s;
+  animation-name: rl-wipe;
+  animation-duration: 1.2s;
+}
+.rl-hero-in > :nth-child(4) {
+  animation-delay: 0.5s;
+}
+.rl-hero-in > :nth-child(5) {
+  animation-delay: 0.7s;
+}
+.rl-hero-in > :nth-child(6) {
+  animation-delay: 0.9s;
+}
+.rl-logo {
+  margin: 14px 0 4px;
+  padding: 0 0.12em 0.04em 0;
+  font-size: clamp(68px, 13.5vw, 184px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  transform: skewX(-10deg);
+  background: linear-gradient(180deg, #ffffff 30%, #b9c9ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 34px rgba(120, 160, 255, 0.35));
+}
+.rl-logo-en {
+  letter-spacing: 0.62em;
+  text-indent: 0.62em;
+  color: var(--dim);
+}
+.rl-lead {
+  margin: 26px 0 0;
+  max-width: 28em;
+  font-size: clamp(15px, 1.6vw, 18px);
+  line-height: 1.8;
+  color: var(--dim);
+}
+.rl-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+.rl-hero-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(18px + var(--safe-b));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0 clamp(16px, 4vw, 48px);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+.rl-mini {
+  min-height: 44px;
+  padding: 0 14px !important;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--dim) !important;
+}
+.rl-mini.on {
+  color: #ffe6b0 !important;
+}
+@keyframes rl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes rl-wipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -10% 0 -10%);
+  }
+}
+.rl-tenki {
+  filter: drop-shadow(0 0 5px #a8c8ff) drop-shadow(0 0 16px #5f8fff);
 }
 .rl-tenki i {
   display: block;
-  width: 18px;
-  height: 16px;
+  width: 16px;
+  height: 14px;
   background: #d8e6ff;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%, 50% 0, 50% 22%, 16% 88%, 84% 88%, 50% 22%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%, 50% 0, 50% 24%, 17% 88%, 83% 88%, 50% 24%);
+  animation: rl-peka 2.2s steps(1) infinite;
 }
 @keyframes rl-peka {
-  0% {
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  16% {
-    opacity: 0.08;
-  }
-  28% {
-    opacity: 1;
-  }
-  36% {
-    opacity: 0.15;
-  }
-  50% {
-    opacity: 0.9;
-  }
-  56% {
-    opacity: 0.3;
-  }
-  68%,
+  0%,
   100% {
     opacity: 1;
   }
-}
-
-/* ---------- 綠色的車票：黑色唐草花紋，印著奇怪的字 ---------- */
-.rl-ticket {
-  position: absolute;
-  left: 50%;
-  top: 54%;
-  z-index: 12;
-  width: min(430px, calc(100% - 40px));
-  transform: translate(-50%, -50%) rotate(-1.4deg);
-  padding: 9px;
-  color: #eaf4e6;
-  border-radius: 3px;
-  background:
-    radial-gradient(circle at 25% 25%, rgba(0, 20, 10, 0.5) 0 1.2px, transparent 1.6px) 0 0 / 11px 11px,
-    radial-gradient(circle at 75% 75%, rgba(0, 20, 10, 0.4) 0 1px, transparent 1.4px) 0 0 / 11px 11px,
-    repeating-radial-gradient(circle at 0 0, transparent 0 9px, rgba(0, 18, 10, 0.22) 9px 10px),
-    linear-gradient(155deg, #2f7a5c, #1c4f3c 60%, #163f31);
-  box-shadow:
-    0 40px 90px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
-  animation: rl-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.rl-ticket-in {
-  border: 1px dashed rgba(234, 244, 230, 0.4);
-  padding: 18px 20px 16px;
-  background: rgba(10, 34, 24, 0.55);
-}
-.rl-ticket .hd,
-.rl-panel .hd {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 15px;
-  letter-spacing: 0.3em;
-  font-weight: 600;
-}
-.rl-ticket .no {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  opacity: 0.6;
-}
-.rl-ticket .route {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin: 20px 0 14px;
-  font-size: 24px;
-  letter-spacing: 0.12em;
-}
-.rl-ticket .route i {
-  font-style: normal;
-  opacity: 0.55;
-}
-.rl-ticket .q {
-  margin: 0 0 10px;
-  text-align: center;
-  font-size: 14px;
-}
-.rl-ticket .q small {
-  display: block;
-  margin-top: 3px;
-  font-size: 11px;
-  opacity: 0.6;
-}
-.rl-ticket .d {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.8;
-  opacity: 0.85;
-}
-.rl-ticket .act {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16px;
-}
-.rl-ticket .board {
-  padding: 10px 30px;
-  background: #eaf4e6;
-  color: #12352a;
-  font-size: 16px;
-  letter-spacing: 0.4em;
-  text-indent: 0.4em;
-  border-radius: 2px;
-  box-shadow: 0 0 0 4px rgba(234, 244, 230, 0.12);
-  transition:
-    box-shadow 0.2s,
-    transform 0.2s;
-}
-.rl-ticket .board:hover,
-.rl-ticket .board:focus-visible {
-  box-shadow: 0 0 0 6px rgba(234, 244, 230, 0.22);
-  outline: none;
-}
-.rl-ticket .snd {
-  font-size: 12px;
-  opacity: 0.7;
-}
-.rl-ticket .snd.on {
-  opacity: 1;
-}
-@keyframes rl-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -44%) rotate(2deg);
+  12% {
+    opacity: 0.15;
+  }
+  20% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0.3;
+  }
+  34% {
+    opacity: 1;
   }
 }
 
+/* ---------- 車票 ---------- */
+.rl-tk {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding: 40px clamp(20px, 6vw, 96px) calc(40px + var(--safe-b));
+  background: radial-gradient(80% 70% at 35% 50%, rgba(3, 5, 12, 0.2), rgba(3, 5, 12, 0.75));
+  overflow: auto;
+  touch-action: pan-y;
+}
+.rl-tk-card {
+  filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.6));
+  transform: rotate(-2deg);
+  animation: rl-ticket 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rl-tk-card.punched {
+  animation: rl-ticket-go 0.7s cubic-bezier(0.5, 0, 0.8, 0.2) 0.25s forwards;
+}
+.rl-ticket-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rl-ticket-svg .tk-sans {
+  font-family: var(--sans);
+  fill: #edf8f1;
+}
+.rl-ticket-svg .tk-strong {
+  font-weight: 900;
+}
+.rl-ticket-svg .tk-mono {
+  font-family: var(--mono);
+  fill: rgba(237, 248, 241, 0.72);
+}
+.rl-ticket-svg .tk-serif {
+  font-family: var(--serif);
+  fill: #edf8f1;
+}
+.rl-ticket-svg .tk-ink text {
+  fill: #7b4fc0;
+  opacity: 0.88;
+}
+.rl-punch {
+  transform-origin: 876px 0;
+  transform: scale(0);
+  transition: transform 0.18s cubic-bezier(0.5, 1.8, 0.6, 1);
+}
+.rl-punch.on {
+  transform: scale(1);
+}
+@keyframes rl-ticket {
+  from {
+    opacity: 0;
+    transform: translateY(40px) rotate(4deg);
+  }
+}
+@keyframes rl-ticket-go {
+  to {
+    opacity: 0;
+    transform: translateY(-30px) rotate(-6deg) scale(0.92);
+  }
+}
+.rl-tk-side {
+  animation: rl-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+}
+.rl-tk-side .rl-cta {
+  justify-content: flex-start;
+}
+.rl-steps {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rl-steps li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--dim);
+}
+.rl-steps b {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 2.2;
+  color: var(--faint);
+}
+.rl-steps strong {
+  font-weight: 900;
+  color: var(--ink);
+}
 .rl-announce {
   position: absolute;
   left: 0;
@@ -325,6 +478,7 @@ html.rl-lock body {
   top: 30%;
   z-index: 12;
   text-align: center;
+  font-family: var(--serif);
   font-size: clamp(16px, 2.6vw, 24px);
   letter-spacing: 0.32em;
   color: rgba(236, 242, 255, 0.95);
@@ -349,7 +503,7 @@ html.rl-lock body {
   }
 }
 
-/* ---------- 上下的按鈕 ---------- */
+/* ---------- 上方 ---------- */
 .rl-top {
   position: absolute;
   top: 0;
@@ -358,440 +512,558 @@ html.rl-lock body {
   z-index: 10;
   display: flex;
   justify-content: space-between;
-  padding: 14px 16px;
+  padding: max(14px, env(safe-area-inset-top)) clamp(12px, 3vw, 28px) 0;
   pointer-events: none;
 }
-.rl-top > * {
+.rl-top > *,
+.rl-top-r > * {
   pointer-events: auto;
 }
-.rl-bar {
-  position: absolute;
-  left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  z-index: 10;
-  transform: translateX(-50%);
+.rl-top-r {
   display: flex;
   gap: 8px;
-  white-space: nowrap;
-}
-.rl-maphint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 56px;
-  z-index: 9;
-  text-align: center;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  color: var(--dim);
-  pointer-events: none;
 }
 
-/* ---------- 銀河車站 ---------- */
-.rl-hub {
+/* ---------- 標題：像電影片名，直接壓在畫面上 ---------- */
+.rl-title {
+  position: absolute;
+  left: clamp(18px, 4vw, 56px);
+  top: calc(max(14px, env(safe-area-inset-top)) + 66px);
+  z-index: 8;
+  max-width: min(640px, calc(100% - 36px));
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+  animation: rl-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rl-title::before {
+  content: "";
+  position: absolute;
+  inset: -80px -140px -60px -120px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(3, 5, 12, 0.62), transparent);
+  pointer-events: none;
+}
+.rl-title.st {
+  animation-delay: 0.6s;
+}
+.rl-title h2 {
+  margin: 10px 0 0;
+  font-size: clamp(30px, 4.4vw, 58px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+}
+.rl-title h2 .code {
+  display: inline-block;
+  margin-right: 0.45em;
+  padding: 0.12em 0.42em;
+  border-radius: 0.4em;
+  vertical-align: 0.38em;
+  font-family: var(--mono);
+  font-size: 0.32em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #0a0e1a;
+  background: var(--lc, #ffe6b0);
+  text-shadow: none;
+}
+.rl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  color: var(--dim);
+}
+.rl-meta a {
+  color: var(--lc, var(--ink));
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rl-meta a:hover {
+  text-decoration: underline;
+}
+.rl-tr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.rl-tr button {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--tc);
+  background: rgba(8, 11, 21, 0.55);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 55%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.2s;
+}
+.rl-tr button:hover {
+  background: color-mix(in srgb, var(--tc) 18%, rgba(8, 11, 21, 0.6));
+}
+.rl-prog {
+  width: min(360px, 70vw);
+  height: 2px;
+  margin-top: 18px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.rl-prog i {
+  display: block;
+  height: 100%;
+  background: var(--lc);
+  transform-origin: left;
+  animation: rl-prog linear both;
+}
+@keyframes rl-prog {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- 銀河車站：四個月台 ---------- */
+.rl-plats {
   position: absolute;
   left: 50%;
-  bottom: 70px;
+  bottom: calc(92px + var(--safe-b));
   z-index: 8;
-  width: min(760px, calc(100% - 32px));
+  width: min(1040px, calc(100% - 32px));
   transform: translateX(-50%);
-  text-align: center;
-  animation: rl-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.rl-hub .kana {
-  font-size: 12px;
-  letter-spacing: 0.5em;
-  color: var(--dim);
-}
-.rl-hub h2 {
-  margin: 4px 0 6px;
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
-  text-shadow: 0 0 24px rgba(255, 220, 160, 0.35);
-}
-.rl-hub p {
-  margin: 0 auto 16px;
-  max-width: 34em;
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--dim);
-}
-.rl-hub ul {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.rl-hub li button {
+.rl-plats li {
+  animation: rl-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rl-plats li:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.rl-plats li:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.rl-plats li:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.rl-plats button {
+  position: relative;
   display: grid;
-  gap: 3px;
+  gap: 4px;
   width: 100%;
   height: 100%;
-  padding: 12px 12px 11px;
+  padding: 18px 18px 16px;
   text-align: left;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--lc);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  border-radius: 16px;
+  background: var(--plate);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
   transition:
-    background 0.2s,
-    transform 0.2s;
+    transform 0.25s,
+    box-shadow 0.25s;
 }
-.rl-hub li button:hover,
-.rl-hub li button:focus-visible {
-  background: rgba(12, 18, 36, 0.8);
-  transform: translateY(-2px);
-  outline: none;
-}
-.rl-hub .pl {
-  font-size: 11px;
-  color: var(--dim);
-}
-.rl-hub b {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: var(--lc);
-}
-.rl-hub .sub {
-  font-size: 11.5px;
-  color: var(--dim);
-}
-.rl-hub .first {
-  margin-top: 4px;
-  font-size: 12.5px;
-}
-@keyframes rl-up {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 16px);
-  }
-}
-
-/* ---------- 下一站（車廂裡的跑馬燈） ---------- */
-.rl-next {
+.rl-plats button::before {
+  content: "";
   position: absolute;
-  left: 50%;
-  top: 58px;
-  z-index: 8;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 8px 16px;
-  white-space: nowrap;
-  max-width: calc(100% - 32px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--lc);
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  animation: rl-down 0.5s ease-out both;
-}
-.rl-next .lab {
-  font-size: 11px;
-  color: var(--dim);
-}
-.rl-next b {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  color: var(--lc);
-}
-@keyframes rl-down {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -8px);
-  }
-}
-
-/* ---------- 站名牌：中間大字是這一站，兩邊是上一站和下一站 ---------- */
-.rl-sign {
-  position: absolute;
-  left: 50%;
-  top: 56px;
-  z-index: 8;
-  width: min(620px, calc(100% - 32px));
-  transform: translateX(-50%);
-  padding: 12px 18px 10px;
-  background: var(--glass);
-  border: 1px solid var(--line);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: rl-down 0.7s ease-out 0.5s both;
-}
-.rl-sign .top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--dim);
-}
-.rl-sign .code {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border: 1.5px solid var(--lc);
-  border-radius: 50px;
-  color: var(--lc);
-}
-.rl-sign h2 {
-  margin: 6px 0 0;
-  text-align: center;
-  font-size: clamp(20px, 3vw, 30px);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  line-height: 1.3;
-}
-.rl-sign .band {
-  height: 3px;
-  margin: 10px -18px 8px;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
   background: var(--lc);
-  opacity: 0.85;
 }
-.rl-sign .nb {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 12.5px;
+.rl-plats button:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lc) 60%, transparent);
 }
-.rl-sign .nb button,
-.rl-sign .nb .end {
-  max-width: 48%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--dim);
-  transition: color 0.2s;
+.rl-plats .no {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--faint);
 }
-.rl-sign .nb button:hover {
-  color: var(--ink);
-}
-.rl-sign .tr {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 9px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-}
-.rl-sign .tr > span {
-  color: var(--dim);
-}
-.rl-sign .tr button {
-  padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent);
-  color: var(--tc);
-  border-radius: 2px;
-  transition: background 0.2s;
-}
-.rl-sign .tr button:hover {
-  background: color-mix(in srgb, var(--tc) 16%, transparent);
-}
-.rl-sign .meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 8px;
-  font-size: 11.5px;
-  color: var(--dim);
-}
-.rl-sign .meta a {
+.rl-plats b {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
   color: var(--lc);
-  text-decoration: none;
+}
+.rl-plats .sub {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.rl-plats .go {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+/* ---------- 下方操作列 ---------- */
+.rl-ctl {
+  position: absolute;
+  left: 50%;
+  bottom: calc(18px + var(--safe-b));
+  z-index: 10;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+}
+.rl-ctl .rl-btn {
+  min-height: 52px;
   white-space: nowrap;
+}
+.rl-ctl .ic {
+  font-size: 16px;
+  opacity: 0.8;
+}
+.rl-ctl .tx {
+  display: grid;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.rl-ctl .tx small {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.rl-ctl .tx em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 12px;
+  opacity: 0.75;
+}
+.rl-ctl .prev .tx,
+.rl-ctl .next .tx {
+  max-width: 15em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rl-ctl .next {
+  background: var(--lc);
+  color: #08101e;
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--lc) 35%, transparent);
+}
+.rl-ctl .next:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--lc) 80%, #fff);
+}
+.rl-ctl .next .tx {
+  text-align: right;
+}
+
+.rl-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(86px + var(--safe-b));
+  z-index: 9;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(8, 11, 21, 0.72);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  animation: rl-rise 0.6s ease-out 1.6s both;
+  pointer-events: none;
+}
+.rl-hint i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffe6b0;
+  box-shadow: 0 0 0 0 rgba(255, 230, 176, 0.6);
+  animation: rl-pulse 1.4s ease-out infinite;
+}
+@keyframes rl-pulse {
+  to {
+    box-shadow: 0 0 0 10px rgba(255, 230, 176, 0);
+  }
 }
 
 /* ---------- 名詞卡 ---------- */
 .rl-card {
   position: absolute;
-  right: 20px;
-  bottom: 70px;
+  right: clamp(16px, 3vw, 32px);
+  bottom: calc(92px + var(--safe-b));
   z-index: 9;
-  width: min(360px, calc(100% - 32px));
-  padding: 14px 18px 14px;
-  background: rgba(5, 9, 20, 0.78);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--lc);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  animation: rl-card 0.35s ease-out both;
-}
-.rl-card .x,
-.rl-panel .x {
-  position: absolute;
-  top: 6px;
-  right: 10px;
-  font-size: 20px;
-  color: var(--dim);
-}
-.rl-card .hd {
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 11px;
-  color: var(--lc);
-}
-.rl-card h3 {
-  margin: 6px 0 6px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.35;
-}
-.rl-card p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.85;
-  color: rgba(230, 236, 255, 0.86);
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100% - 200px);
+  overflow: auto;
+  padding: 22px 24px 20px;
+  border-radius: 20px;
+  background: var(--plate);
+  box-shadow:
+    inset 0 0 0 1px var(--rule),
+    0 30px 80px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: rl-card 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  touch-action: pan-y;
   user-select: text;
   -webkit-user-select: text;
 }
+.rl-card .x,
+.rl-panel .x,
+.rl-help .x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--dim);
+}
+.rl-card .x:hover,
+.rl-panel .x:hover,
+.rl-help .x:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+.rl-card > .rl-k {
+  color: var(--lc);
+  opacity: 0.85;
+}
+.rl-card h3 {
+  margin: 10px 40px 0 0;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+.rl-card .en {
+  margin: 4px 0 0;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+.rl-card .desc {
+  margin: 14px 0 0;
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: rgba(238, 242, 251, 0.9);
+}
 .rl-card .hop {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   width: 100%;
-  margin-top: 10px;
-  padding: 8px 10px;
+  margin-top: 14px;
+  padding: 14px 16px;
   text-align: left;
-  font-size: 12.5px;
+  border-radius: 14px;
+  font-size: 14px;
   line-height: 1.6;
-  border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent);
-  color: var(--tc);
+  background: color-mix(in srgb, var(--tc) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc) 45%, transparent);
   transition: background 0.2s;
 }
+.rl-card .hop .rl-k {
+  color: var(--tc);
+}
 .rl-card .hop small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--dim);
 }
 .rl-card .hop b {
-  font-weight: 600;
+  margin-top: 4px;
+  font-weight: 900;
+  color: var(--tc);
 }
 .rl-card .hop:hover {
-  background: color-mix(in srgb, var(--tc) 12%, transparent);
+  background: color-mix(in srgb, var(--tc) 18%, transparent);
 }
 .rl-card .note {
-  display: inline-block;
-  margin-top: 10px;
-  font-size: 12.5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 14px;
   color: var(--lc);
   text-decoration: none;
 }
 @keyframes rl-card {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
 }
 
-/* ---------- 車票與站章 ---------- */
-.rl-panel {
+/* ---------- 車票與站章、說明：浮出來的一張紙 ---------- */
+.rl-sheet {
   position: absolute;
-  left: 50%;
-  bottom: 66px;
-  z-index: 11;
-  width: min(560px, calc(100% - 24px));
-  max-height: calc(100% - 140px);
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px calc(20px + var(--safe-b));
+  background: rgba(2, 4, 10, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: rl-fade 0.25s ease-out both;
+  touch-action: pan-y;
+}
+@keyframes rl-fade {
+  from {
+    opacity: 0;
+  }
+}
+.rl-panel,
+.rl-help {
+  position: relative;
+  width: min(600px, 100%);
+  max-height: 100%;
   overflow: auto;
-  transform: translateX(-50%);
-  padding: 16px 18px 12px;
-  color: #eaf4e6;
+  padding: 26px 26px 22px;
+  border-radius: 22px;
+  animation: rl-card 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rl-panel {
+  color: #edf8f1;
   background:
-    radial-gradient(circle at 25% 25%, rgba(0, 20, 10, 0.45) 0 1.2px, transparent 1.6px) 0 0 / 11px 11px,
-    linear-gradient(155deg, #2a6c52, #173f31);
-  border: 1px solid rgba(234, 244, 230, 0.25);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
-  animation: rl-card 0.3s ease-out both;
+    repeating-linear-gradient(115deg, rgba(214, 255, 232, 0.05) 0 1px, transparent 1px 9px),
+    linear-gradient(155deg, #2c7457, #1a4a39);
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+}
+.rl-panel .rl-k {
+  color: rgba(237, 248, 241, 0.6);
+}
+.rl-panel h3,
+.rl-help h3 {
+  margin: 10px 40px 0 0;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.rl-panel h3 small {
+  font-size: 16px;
+  font-weight: 400;
+  opacity: 0.6;
 }
 .rl-panel .sum {
-  margin: 6px 0 12px;
-  font-size: 12px;
+  margin: 6px 0 18px;
+  font-size: 13.5px;
   opacity: 0.8;
 }
 .rl-panel .row {
   display: grid;
-  grid-template-columns: 4.5em 1fr;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0;
+  grid-template-columns: 4.8em 1fr;
+  align-items: start;
+  gap: 10px;
+  margin: 12px 0;
 }
 .rl-panel .nm {
-  font-size: 13px;
-  letter-spacing: 0.1em;
+  padding-top: 9px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--lc);
+  filter: brightness(1.25);
 }
 .rl-panel .holes {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 .rl-panel .holes button {
-  width: 24px;
-  height: 24px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: 10px;
-  color: rgba(234, 244, 230, 0.55);
-  border: 1px dashed rgba(234, 244, 230, 0.4);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: rgba(237, 248, 241, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(237, 248, 241, 0.35);
+  transition: transform 0.15s;
+}
+.rl-panel .holes button:hover {
+  transform: scale(1.08);
 }
 /* 到過：剪票剪出的洞 */
 .rl-panel .holes button.v {
-  border: 0;
-  color: rgba(234, 244, 230, 0.7);
-  background: #03060c;
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.8);
+  color: rgba(237, 248, 241, 0.75);
+  background: #04070d;
+  box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.9);
 }
 /* 讀完：紅色站章 */
 .rl-panel .holes button.s {
-  color: #ff8a7d;
-  background: rgba(200, 50, 40, 0.18);
-  border: 1.5px solid #e0574b;
-  box-shadow: none;
+  color: #ffd2cb;
+  background: rgba(205, 55, 45, 0.4);
+  box-shadow: inset 0 0 0 2px #e0574b;
   transform: rotate(-8deg);
 }
-.rl-panel .fine {
-  margin: 8px 0 0;
-  font-size: 11px;
+.rl-panel .holes button.here {
+  outline: 2px solid #ffe6b0;
+  outline-offset: 2px;
+}
+.rl-panel .fine,
+.rl-help .fine {
+  margin: 10px 0 0;
+  font-size: 12px;
   line-height: 1.7;
-  opacity: 0.65;
+  opacity: 0.62;
+}
+.rl-help {
+  background: var(--plate);
+  box-shadow:
+    inset 0 0 0 1px var(--rule),
+    0 40px 100px rgba(0, 0, 0, 0.6);
+}
+.rl-help .rl-btn {
+  margin-top: 20px;
 }
 
 /* 蓋章 */
 .rl-stamp {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 46%;
   z-index: 14;
   display: grid;
   place-content: center;
   justify-items: center;
   gap: 2px;
-  width: 168px;
-  height: 168px;
+  width: 176px;
+  height: 176px;
   border-radius: 50%;
   border: 4px double #e0574b;
   color: #ff8678;
   text-align: center;
-  background: radial-gradient(circle, rgba(200, 50, 40, 0.16), rgba(200, 50, 40, 0.04));
+  background: radial-gradient(circle, rgba(200, 50, 40, 0.18), rgba(200, 50, 40, 0.05));
   text-shadow: 0 0 10px rgba(255, 80, 60, 0.5);
   transform: translate(-50%, -50%) rotate(-12deg);
   animation: rl-stamp 2.4s ease-out forwards;
   pointer-events: none;
 }
+.rl-stamp img {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
 .rl-stamp .c {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: 22px;
   font-weight: 700;
 }
 .rl-stamp b {
-  max-width: 130px;
+  max-width: 132px;
   font-size: 15px;
+  font-weight: 900;
   line-height: 1.3;
 }
 .rl-stamp i {
@@ -827,87 +1099,144 @@ html.rl-lock body {
   padding: 70px 24px 40px;
   background: #03050c;
   user-select: text;
+  touch-action: pan-y;
 }
 .rl-nogl h3 {
   margin: 18px 0 6px;
 }
 
-/* ---------- 手機 ---------- */
-@media (max-width: 760px) {
-  .rl-hub {
-    bottom: 64px;
+/* ---------- 平板以下 ---------- */
+@media (max-width: 900px) {
+  .rl-tk {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 22px;
+    padding-top: 56px;
   }
-  .rl-hub ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .rl-hub p {
-    font-size: 12px;
-  }
-  .rl-hub .first {
-    display: none;
+  .rl-tk-card {
+    max-width: 560px;
+    width: 100%;
+    justify-self: center;
   }
 }
-@media (max-width: 560px) {
-  .rl-sign {
-    top: 50px;
-    padding: 10px 14px 8px;
+@media (max-width: 760px) {
+  .rl-plats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    bottom: calc(84px + var(--safe-b));
   }
-  .rl-sign .band {
-    margin: 8px -14px 6px;
+  .rl-plats button {
+    padding: 14px 14px 12px;
   }
-  .rl-sign .nb {
-    font-size: 11.5px;
+  .rl-plats b {
+    font-size: 21px;
   }
-  .rl-sign .meta {
-    font-size: 11px;
-  }
-  /* 名詞卡打開時站名牌收成一行，讓出中間給星座 */
-  .rl-sign.has-card .nb,
-  .rl-sign.has-card .tr,
-  .rl-sign.has-card .meta,
-  .rl-sign.has-card .band {
+  .rl-plats .go {
     display: none;
   }
-  .rl-sign.has-card h2 {
-    font-size: 17px;
-    margin-top: 2px;
+  /* 手機：操作列貼底，四格；下一站最寬 */
+  .rl-ctl {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + var(--safe-b));
+    max-width: none;
+    transform: none;
+    gap: 6px;
   }
-  .rl-card {
-    left: 12px;
-    right: 12px;
-    bottom: 62px;
-    width: auto;
-    max-height: 46%;
-    overflow: auto;
+  .rl-ctl .rl-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 56px;
+    padding: 0 10px;
+    gap: 4px;
+    border-radius: 16px;
+    flex-direction: column;
   }
-  .rl-card p {
-    font-size: 13.5px;
-  }
-  .rl-next {
-    top: 52px;
-    font-size: 14px;
-  }
-  .rl-maphint {
-    top: 52px;
+  .rl-ctl .rl-btn .tx {
+    text-align: center;
     font-size: 12px;
   }
-  .rl-top {
-    padding: 10px 12px;
+  .rl-ctl .prev .tx,
+  .rl-ctl .next .tx {
+    max-width: 100%;
+  }
+  .rl-ctl.st .next {
+    flex: 1.7 1 0;
+    flex-direction: row;
+    gap: 8px;
+  }
+  .rl-ctl.st .next .tx {
+    text-align: left;
+    font-size: 12.5px;
+  }
+  .rl-ctl .tx small {
+    display: none;
+  }
+  .rl-ctl.st .next .tx small {
+    display: block;
+  }
+  .rl-ctl.st .prev .tx {
+    font-size: 0;
+  }
+  .rl-ctl.st .prev .tx::after {
+    content: "上一站";
+    font-size: 12px;
+  }
+  .rl-ctl .rl-btn .ic {
+    font-size: 15px;
+  }
+  .rl-hint {
+    bottom: calc(76px + var(--safe-b));
+    font-size: 12.5px;
+  }
+  .rl-card {
+    left: 10px;
+    right: 10px;
+    bottom: calc(76px + var(--safe-b));
+    width: auto;
+    max-height: 48%;
+    padding: 18px 18px 14px;
+    border-radius: 18px;
+  }
+  .rl-card h3 {
+    font-size: 23px;
+  }
+  .rl-card .desc {
+    font-size: 15px;
+  }
+  .rl-title {
+    left: 16px;
+    top: calc(max(10px, env(safe-area-inset-top)) + 58px);
+  }
+  .rl-title h2 {
+    font-size: clamp(24px, 7.4vw, 34px);
+  }
+  .rl-meta {
+    font-size: 12.5px;
+  }
+  /* 名詞卡打開時，標題只留站名 */
+  .rl-title.has-card .rl-meta,
+  .rl-title.has-card .rl-tr,
+  .rl-title.has-card .rl-k {
+    display: none;
+  }
+  .rl-title.has-card h2 {
+    font-size: 20px;
+  }
+  .rl-steps li {
+    font-size: 14px;
+  }
+  .rl-hero-foot {
+    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rl-gate,
-  .rl-gate-t::before,
-  .rl-gate-t::after,
-  .rl-tenki,
-  .rl-ticket,
-  .rl-announce,
-  .rl-hub,
-  .rl-next,
-  .rl-sign,
-  .rl-card,
-  .rl-panel {
+  .rl *,
+  .rl *::before,
+  .rl *::after {
     animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01s !important;
   }
 }

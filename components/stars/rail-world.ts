@@ -136,7 +136,7 @@ export function buildRail(data: RailData): Rail {
         key: `${subject.id}/${ch.page}`,
         line: k,
         idx,
-        code: `${def.letter}${idx + 1}`,
+        code: `${def.letter}${String(idx + 1).padStart(2, "0")}`, // 站號照日本的駅ナンバリング：路線字母＋兩位數
         title: ch.title,
         chCode: ch.code,
         url: ch.url,

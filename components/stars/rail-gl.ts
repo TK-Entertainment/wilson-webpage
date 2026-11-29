@@ -138,8 +138,72 @@ void main() {
   float core = exp(-vX * vX * 6.0) * edge;
   float glow = exp(-vX * vX * 2.2) * edge * 0.42;
   float wave = 0.72 + 0.22 * sin(vU * 0.022 - uTime * 0.9) + 0.12 * sin(vU * 0.083 + vX * 2.0 - uTime * 1.7);
-  vec3 c = (vec3(0.30, 0.46, 0.95) * glow + vec3(0.55, 0.68, 1.0) * core * 0.55) * wave * vF * uK;
+  vec3 c = (vec3(0.22, 0.36, 0.85) * glow + vec3(0.5, 0.64, 1.0) * core * 0.42) * wave * vF * uK * 0.7;
   gl_FragColor = vec4(c, min(1.0, max(c.r, max(c.g, c.b))));
+}`;
+
+// ---------- 後製：光暈（dual filter）、調色、暗角、顆粒、色散 ----------
+const PVS = `
+attribute vec2 aP;
+varying vec2 vUv;
+void main() { vUv = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.0, 1.0); }`;
+const DOWN = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uTex; uniform vec2 uTexel; uniform float uTh;
+void main() {
+  vec3 s = texture2D(uTex, vUv).rgb * 4.0;
+  s += texture2D(uTex, vUv + vec2(-1.0, -1.0) * uTexel).rgb;
+  s += texture2D(uTex, vUv + vec2(1.0, -1.0) * uTexel).rgb;
+  s += texture2D(uTex, vUv + vec2(-1.0, 1.0) * uTexel).rgb;
+  s += texture2D(uTex, vUv + vec2(1.0, 1.0) * uTexel).rgb;
+  s /= 8.0;
+  if (uTh > 0.0) {
+    float br = max(s.r, max(s.g, s.b));
+    s *= smoothstep(uTh, uTh + 0.35, br);
+  }
+  gl_FragColor = vec4(s, 1.0);
+}`;
+const UPS = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uTex; uniform vec2 uTexel;
+void main() {
+  vec3 s = texture2D(uTex, vUv + vec2(-2.0, 0.0) * uTexel).rgb;
+  s += texture2D(uTex, vUv + vec2(-1.0, 1.0) * uTexel).rgb * 2.0;
+  s += texture2D(uTex, vUv + vec2(0.0, 2.0) * uTexel).rgb;
+  s += texture2D(uTex, vUv + vec2(1.0, 1.0) * uTexel).rgb * 2.0;
+  s += texture2D(uTex, vUv + vec2(2.0, 0.0) * uTexel).rgb;
+  s += texture2D(uTex, vUv + vec2(1.0, -1.0) * uTexel).rgb * 2.0;
+  s += texture2D(uTex, vUv + vec2(0.0, -2.0) * uTexel).rgb;
+  s += texture2D(uTex, vUv + vec2(-1.0, -1.0) * uTexel).rgb * 2.0;
+  gl_FragColor = vec4(s / 12.0, 1.0);
+}`;
+const COMP = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uScene; uniform sampler2D uBloom;
+uniform float uBloomK; uniform float uTime; uniform float uGrain; uniform float uVig; uniform float uCA; uniform float uExpo; uniform float uBg;
+uniform vec2 uRes;
+vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main() {
+  vec2 d = vUv - 0.5;
+  float r2 = dot(d, d);
+  vec2 off = d * uCA * r2;
+  vec3 c = vec3(texture2D(uScene, vUv + off).r, texture2D(uScene, vUv).g, texture2D(uScene, vUv - off).b);
+  vec3 b = texture2D(uBloom, vUv).rgb;
+  // 夜空的底色：中間偏下一團很淡的藍
+  vec2 q = d * vec2(uRes.x / uRes.y, 1.0);
+  vec3 bg = vec3(0.006, 0.009, 0.022) + vec3(0.022, 0.034, 0.075) * exp(-dot(q - vec2(0.0, -0.12), q - vec2(0.0, -0.12)) * 3.2);
+  vec3 col = (bg * uBg + c + b * uBloomK) * uExpo;
+  col = aces(col);
+  // 調色：暗部偏青藍、亮部偏暖
+  float l = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(col * vec3(0.93, 0.98, 1.07), col * vec3(1.05, 1.0, 0.93), smoothstep(0.3, 0.85, l));
+  col *= 1.0 - uVig * smoothstep(0.08, 0.5, r2);
+  col += (hash(vUv * uRes + fract(uTime * 7.13) * 91.7) - 0.5) * uGrain;
+  gl_FragColor = vec4(col, 1.0);
 }`;
 
 export type DrawArgs = {
@@ -154,11 +218,16 @@ export type DrawArgs = {
   sizeK: number; // 從遠處看（路線圖）把星放大，旋臂才看得出來
   riverK: number; // 河面亮度
   fogK: number; // 遠處淡出的程度（路線圖從高處看時關掉）
+  bloom: number; // 光暈強度
+  grain: number; // 底片顆粒
+  bg: number; // 夜空底色（0 = 透明，給首屏影片用）
 };
 
 export function makeRenderer(canvas: HTMLCanvasElement, P: Particles, nTerms: number) {
-  const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
+  const opts = { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" } as const;
+  const gl = (canvas.getContext("webgl2", opts) ?? canvas.getContext("webgl", opts)) as WebGLRenderingContext | null;
   if (!gl || gl.isContextLost()) return null;
+  const gl2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? gl : null;
   const sh = (type: number, src: string) => {
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);
@@ -236,6 +305,70 @@ export function makeRenderer(canvas: HTMLCanvasElement, P: Particles, nTerms: nu
   };
   const unbind = (locs: number[]) => locs.forEach((l) => l >= 0 && gl.disableVertexAttribArray(l));
 
+  // ---- 後製用的畫布 ----
+  const dp = prog(PVS, DOWN),
+    up = prog(PVS, UPS),
+    cp = prog(PVS, COMP);
+  const tri = mk(new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const du = { tex: U(dp, "uTex"), texel: U(dp, "uTexel"), th: U(dp, "uTh"), a: gl.getAttribLocation(dp, "aP") };
+  const uu = { tex: U(up, "uTex"), texel: U(up, "uTexel"), a: gl.getAttribLocation(up, "aP") };
+  const cu = {
+    scene: U(cp, "uScene"),
+    bloom: U(cp, "uBloom"),
+    k: U(cp, "uBloomK"),
+    time: U(cp, "uTime"),
+    grain: U(cp, "uGrain"),
+    vig: U(cp, "uVig"),
+    ca: U(cp, "uCA"),
+    expo: U(cp, "uExpo"),
+    bg: U(cp, "uBg"),
+    res: U(cp, "uRes"),
+    a: gl.getAttribLocation(cp, "aP"),
+  };
+  // 能用半精度浮點就用（亮的地方不會被截掉，光暈比較自然），不行就退回 8 位元
+  const hdr = !!gl2 && !!gl.getExtension("EXT_color_buffer_float");
+  type Target = { tex: WebGLTexture; fb: WebGLFramebuffer; w: number; h: number };
+  const target = (w: number, h: number): Target | null => {
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    if (hdr && gl2) gl2.texImage2D(gl.TEXTURE_2D, 0, gl2.RGBA16F, w, h, 0, gl.RGBA, gl2.HALF_FLOAT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!ok) {
+      gl.deleteTexture(tex);
+      gl.deleteFramebuffer(fb);
+      return null;
+    }
+    return { tex, fb, w, h };
+  };
+  let scene: Target | null = null;
+  let levels: Target[] = [];
+  let post = true;
+  const freeTargets = () => {
+    for (const t of [scene, ...levels]) {
+      if (!t) continue;
+      gl.deleteTexture(t.tex);
+      gl.deleteFramebuffer(t.fb);
+    }
+    scene = null;
+    levels = [];
+  };
+  const quad = (a: number) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, tri);
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disableVertexAttribArray(a);
+  };
+
   gl.disable(gl.DEPTH_TEST);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
@@ -244,6 +377,10 @@ export function makeRenderer(canvas: HTMLCanvasElement, P: Particles, nTerms: nu
   return {
     termData,
     maxPt,
+    get post() {
+      return post;
+    },
+    hdr,
     setTerms() {
       gl.bindBuffer(gl.ARRAY_BUFFER, terms);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, termData);
@@ -252,8 +389,29 @@ export function makeRenderer(canvas: HTMLCanvasElement, P: Particles, nTerms: nu
       canvas.width = w;
       canvas.height = h;
       gl.viewport(0, 0, w, h);
+      freeTargets();
+      if (!post) return;
+      scene = target(w, h);
+      let lw = w,
+        lh = h;
+      for (let i = 0; i < 5 && scene; i++) {
+        lw = Math.max(1, lw >> 1);
+        lh = Math.max(1, lh >> 1);
+        const t = target(lw, lh);
+        if (!t) break;
+        levels.push(t);
+      }
+      if (!scene || levels.length < 3) {
+        freeTargets();
+        post = false;
+      }
     },
     draw(d: DrawArgs) {
+      const on = post && !!scene;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, on ? scene!.fb : null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
       gl.clear(gl.COLOR_BUFFER_BIT);
       const scale = canvas.height / (2 * Math.tan(d.fovy / 2));
       gl.useProgram(pp);
@@ -321,12 +479,66 @@ export function makeRenderer(canvas: HTMLCanvasElement, P: Particles, nTerms: nu
         gl.drawArrays(gl.LINES, 0, sn * 2);
         unbind(LA);
       }
+      if (!on) return;
+      // 光暈：一路縮小（第一次只留亮的地方），再一路放大疊回去
+      gl.disable(gl.BLEND);
+      gl.useProgram(dp);
+      gl.uniform1i(du.tex, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      let src: Target = scene!;
+      levels.forEach((t, i) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+        gl.viewport(0, 0, t.w, t.h);
+        gl.bindTexture(gl.TEXTURE_2D, src.tex);
+        gl.uniform2f(du.texel, 1 / src.w, 1 / src.h);
+        gl.uniform1f(du.th, i === 0 ? 0.55 : 0);
+        quad(du.a);
+        src = t;
+      });
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.useProgram(up);
+      gl.uniform1i(uu.tex, 0);
+      for (let i = levels.length - 2; i >= 0; i--) {
+        const t = levels[i],
+          lo = levels[i + 1];
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb);
+        gl.viewport(0, 0, t.w, t.h);
+        gl.bindTexture(gl.TEXTURE_2D, lo.tex);
+        gl.uniform2f(uu.texel, 0.5 / lo.w, 0.5 / lo.h);
+        quad(uu.a);
+      }
+      // 合成到畫面
+      gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(cp);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, scene!.tex);
+      gl.uniform1i(cu.scene, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, levels[0].tex);
+      gl.uniform1i(cu.bloom, 1);
+      gl.uniform1f(cu.k, d.bloom);
+      gl.uniform1f(cu.time, d.time);
+      gl.uniform1f(cu.grain, d.grain);
+      gl.uniform1f(cu.vig, 0.55);
+      gl.uniform1f(cu.ca, 0.018);
+      gl.uniform1f(cu.expo, hdr ? 0.95 : 1.05);
+      gl.uniform1f(cu.bg, d.bg);
+      gl.uniform2f(cu.res, canvas.width, canvas.height);
+      quad(cu.a);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.enable(gl.BLEND);
     },
     dispose() {
       [world, sky, terms, streak, river].forEach((b) => gl.deleteBuffer(b));
       gl.deleteProgram(pp);
       gl.deleteProgram(rp);
       gl.deleteProgram(lp);
+      [dp, up, cp].forEach((x) => gl.deleteProgram(x));
+      gl.deleteBuffer(tri);
+      freeTargets();
       // 不呼叫 loseContext：開發模式會在同一個 canvas 上掛兩次，丟掉的 context 拿不回來
     },
   };

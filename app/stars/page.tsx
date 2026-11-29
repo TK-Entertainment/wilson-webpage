@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Rail from "@/components/stars/Rail";
 import type { RailData } from "@/components/stars/rail-world";
 import data from "@/components/stars/starData.json";
@@ -11,6 +11,9 @@ export const metadata: Metadata = pageMetadata({
   path: "/stars",
   image: "stars",
 });
+
+// 整頁蓋住螢幕：內容延伸到 iPhone 的瀏海和底部安全區，按鈕再用 env(safe-area-inset-*) 讓開
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#03050c" };
 
 export default function StarsPage() {
   return (

@@ -8,13 +8,15 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { STRIDE, UP, add, buildParticles, buildRail, cross, dot, len, lerp3, mul, norm, sideOf, sub, trackAt, type RailData, type Station, type TermStar, type V3 } from "./rail-world";
 import { lookAt, makeRenderer, mulMat, perspective, project, type Mat, type Renderer } from "./rail-gl";
 import { makeSfx, type Sfx } from "./sfx";
+import { RailTicket } from "./RailTicket";
+import { ASSETS } from "./rail-assets";
 
 const SEEN = "ks-seen-v1"; // 和舊版星圖共用：讀過的名詞
 const RAIL = "ks-rail-v1"; // 到過的站
 const SND = "ks-sound";
-const SERIF = '"Hiragino Mincho ProN","Yu Mincho","Noto Serif TC","Noto Serif CJK TC","Songti TC","Source Han Serif TC",serif';
+const HINT = "ks-rail-hint"; // 看過「點星看解釋」的提示就不再出現
 
-type Mode = "gate" | "ticket" | "hub" | "ride" | "station" | "map";
+type Mode = "gate" | "hero" | "ticket" | "hub" | "ride" | "station" | "map";
 type Pose = { eye: V3; dir: V3 };
 type Ride = { line: number; s0: number; s1: number; bez?: V3[]; t0: number; dur: number; to: Station | null; pick?: string };
 
@@ -57,6 +59,7 @@ export default function Rail({ data }: { data: RailData }) {
   const box = useRef<HTMLDivElement>(null);
   const signEl = useRef<HTMLDivElement>(null);
   const cardEl = useRef<HTMLDivElement>(null);
+  const ctlEl = useRef<HTMLElement>(null);
   const glc = useRef<HTMLCanvasElement>(null);
   const ovc = useRef<HTMLCanvasElement>(null);
   const R = useRef<Renderer | null>(null);
@@ -82,6 +85,7 @@ export default function Rail({ data }: { data: RailData }) {
     hover: null as Station | null,
     hoverT: null as TermStar | null,
     hubHover: false,
+    lbl: [] as { b: number[]; q: TermStar }[], // 名字的位置（點名字也算點到那顆星）
     fr: { top: 260, bottom: 64, right: 0 }, // 站名牌和名詞卡占掉的地方（慢慢跟上），星座放在剩下的區域正中間
     W: 1,
     H: 1,
@@ -93,19 +97,24 @@ export default function Rail({ data }: { data: RailData }) {
     touch: false,
   });
   const [mode, setModeS] = useState<Mode>("gate");
-  const [gate, setGate] = useState(0); // 0 雜訊、1 三角標在閃、2 車票
   const [cur, setCur] = useState<Station | null>(null);
   const [sel, setSel] = useState<TermStar | null>(null);
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [visited, setVisited] = useState<Set<string>>(new Set());
   const [sound, setSound] = useState(false);
-  const [rideTo, setRideTo] = useState<{ st: Station | null; bridge: boolean } | null>(null);
+  const [rideTo, setRideTo] = useState<{ st: Station | null; bridge: boolean; dur: number } | null>(null);
   const [stamp, setStamp] = useState<Station | null>(null);
   const [panel, setPanel] = useState(false);
   const [announce, setAnnounce] = useState(false);
   const [pending, setPending] = useState(false);
   const [noGL, setNoGL] = useState(false);
   const [back, setBack] = useState<{ href: string; label: string }>({ href: "/", label: "回到札記" });
+  const [last, setLast] = useState<Station | null>(null); // 上次停在哪一站
+  const [deepSt, setDeepSt] = useState<Station | null>(null); // 從筆記頁連過來要去的站
+  const [punch, setPunch] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [hinted, setHinted] = useState(true);
+  const [date, setDate] = useState("");
 
   const play = (f: (s: Sfx) => void) => {
     if (L.current.snd && sfx.current) f(sfx.current);
@@ -170,6 +179,10 @@ export default function Rail({ data }: { data: RailData }) {
     l.sel = t;
     setSel(t);
     if (t) {
+      setHinted(true);
+      try {
+        localStorage.setItem(HINT, "1");
+      } catch {}
       markSeen(t);
       play((s) => s.star(1 - t.st.idx / Math.max(1, rail.lines[t.st.line].stations.length - 1)));
     }
@@ -188,13 +201,13 @@ export default function Rail({ data }: { data: RailData }) {
     setMode("station");
     l.drawT0 = now() + dur * 0.5;
     setVisited((v) => {
-      if (v.has(st.key)) return v;
-      const n = new Set(v).add(st.key);
+      const n = v.has(st.key) ? v : new Set(v).add(st.key);
       try {
-        localStorage.setItem(RAIL, JSON.stringify({ v: [...n] }));
+        localStorage.setItem(RAIL, JSON.stringify({ v: [...n], last: st.key }));
       } catch {}
       return n;
     });
+    setLast(st);
     play((s) => s.arrive());
     const t = pick ? rail.byId.get(pick) : undefined;
     if (t && t.st === st) setTimeout(() => L.current.cur === st && pickTerm(t), dur * 1000);
@@ -226,7 +239,7 @@ export default function Rail({ data }: { data: RailData }) {
     l.sel = null;
     setSel(null);
     setMode("ride");
-    setRideTo({ st: to, bridge: false });
+    setRideTo({ st: to, bridge: false, dur });
     paintTerms();
     play((s) => s.whistle());
   };
@@ -246,7 +259,7 @@ export default function Rail({ data }: { data: RailData }) {
     l.sel = null;
     setSel(null);
     setMode("ride");
-    setRideTo({ st: to, bridge: true });
+    setRideTo({ st: to, bridge: true, dur });
     paintTerms();
     play((s) => {
       s.whistle();
@@ -278,7 +291,7 @@ export default function Rail({ data }: { data: RailData }) {
   };
   const openMap = () => {
     const l = L.current;
-    if (l.mode === "gate" || l.mode === "ticket") return;
+    if (l.mode === "gate" || l.mode === "hero" || l.mode === "ticket") return;
     if (l.mode === "map") return closeMap();
     if (l.ride) {
       // 車開到一半打開地圖：當作已經到了目的地
@@ -334,10 +347,24 @@ export default function Rail({ data }: { data: RailData }) {
     if (l.deep) {
       const { st, pick } = l.deep;
       l.deep = null;
+      setDeepSt(null);
       setPending(true);
       setMode("hub");
       setTimeout(() => dive(st, pick), 1700);
     } else setMode("hub");
+  };
+  // 剪票再上車
+  const punchBoard = () => {
+    sfx.current ??= makeSfx();
+    if (L.current.snd) sfx.current.ready();
+    setPunch(true);
+    play((s) => s.punch());
+    setTimeout(board, L.current.reduce ? 80 : 650);
+  };
+  // 回到上次停的站（不用再看車票）
+  const resume = (st: Station) => {
+    L.current.deep = { st };
+    board();
   };
 
   // ---------- 掛上去：讀紀錄、建 WebGL、開始畫 ----------
@@ -358,6 +385,8 @@ export default function Rail({ data }: { data: RailData }) {
         vis = new Set(r.v);
         setVisited(vis);
       }
+      if (r && typeof r.last === "string" && rail.byKey.get(r.last)) setLast(rail.byKey.get(r.last)!);
+      setHinted(localStorage.getItem(HINT) === "1");
       l.snd = localStorage.getItem(SND) === "1";
       setSound(l.snd);
     } catch {}
@@ -369,17 +398,14 @@ export default function Rail({ data }: { data: RailData }) {
         l.deep = { st, pick: t != null && st.terms[+t] ? st.terms[+t].id : undefined };
         // 從筆記頁連過來的，左上角回到那篇筆記
         setBack({ href: st.url, label: "回到筆記" });
+        setDeepSt(st);
       }
     } catch {}
+    try {
+      setDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date()).replace(/-/g, "."));
+    } catch {}
     const back = vis.size > 0 || !!l.deep;
-    const t1 = setTimeout(() => setGate(1), back ? 450 : 1000);
-    const t2 = setTimeout(
-      () => {
-        setGate(2);
-        setMode("ticket");
-      },
-      back ? 700 : 2700,
-    );
+    const t2 = setTimeout(() => setMode("hero"), back ? 450 : 950);
 
     const cv = glc.current!,
       ov = ovc.current!,
@@ -394,7 +420,6 @@ export default function Rail({ data }: { data: RailData }) {
     if (!r) {
       setNoGL(true);
       return () => {
-        clearTimeout(t1);
         clearTimeout(t2);
         document.documentElement.classList.remove("rl-lock");
       };
@@ -421,7 +446,7 @@ export default function Rail({ data }: { data: RailData }) {
     // ---- 鏡頭 ----
     const hfov = () => 2 * Math.atan(Math.tan(l.fovy / 2) * (l.W / l.H));
     const poseHub = (): Pose => {
-      const k = l.W / l.H < 0.8 ? 1.55 : 1;
+      const k = (l.W / l.H < 0.8 ? 1.55 : 1) * (l.mode === "hero" || l.mode === "ticket" || l.mode === "gate" ? 1.9 : 1);
       const a = l.reduce ? 0.3 : 0.3 + l.t * 0.022;
       const eye: V3 = [Math.sin(a) * 340 * k, 125 * k, Math.cos(a) * 340 * k];
       return { eye, dir: norm(sub([0, -18, 0], eye)) };
@@ -467,7 +492,8 @@ export default function Rail({ data }: { data: RailData }) {
 
     // ---- 疊在上面的字和線 ----
     const MONO = (getComputedStyle(el).getPropertyValue("--font-mono").trim() || '"Space Mono"') + ",ui-monospace,monospace";
-    const font = (px: number, mono = false) => `${px * l.dpr}px ${mono ? MONO : SERIF}`;
+    const SANS = (getComputedStyle(el).getPropertyValue("--font-noto").trim() || '"Noto Sans TC"') + ',"PingFang TC",system-ui,sans-serif';
+    const font = (px: number, mono = false) => `${px * l.dpr}px ${mono ? MONO : SANS}`;
     const drawStation = (vp: Mat, st: Station, t: number) => {
       const W = l.W,
         H = l.H,
@@ -497,6 +523,7 @@ export default function Rail({ data }: { data: RailData }) {
       const hit = (b: number[]) => boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
       const order = st.terms.map((_, i) => i).sort((i, j) => (P[i]?.[1] ?? 0) - (P[j]?.[1] ?? 0));
       const place: { x: number; y: number; right: boolean }[] = [];
+      l.lbl = [];
       for (const i of order) {
         const p = P[i];
         if (!p) continue;
@@ -514,6 +541,7 @@ export default function Rail({ data }: { data: RailData }) {
         boxes.push(r ? [x, y - fs * 0.7, x + w, y + fs * 0.7] : [x - w, y - fs * 0.7, x, y + fs * 0.7]);
         boxes.push([p[0] - 6, p[1] - 6, p[0] + 6, p[1] + 6]);
         place[i] = { x, y, right: !!r };
+        l.lbl.push({ b: r ? [p[0] - 14, y - fs, x + w + 8, y + fs] : [x - w - 8, y - fs, p[0] + 14, y + fs], q });
       }
       st.terms.forEach((q, i) => {
         const p = P[i];
@@ -632,7 +660,8 @@ export default function Rail({ data }: { data: RailData }) {
         const sg = signEl.current?.getBoundingClientRect();
         const cd = cardEl.current?.getBoundingClientRect();
         const top = sg ? sg.bottom - bx.top + 14 : 270;
-        let bottom = 66,
+        const cb = ctlEl.current?.getBoundingClientRect();
+        let bottom = cb ? bx.bottom - cb.top + (l.W < 760 ? 14 : 30) : 90,
           rt = 0;
         if (cd) {
           if (l.W < 760) bottom = Math.max(bottom, bx.bottom - cd.top + 12);
@@ -683,7 +712,8 @@ export default function Rail({ data }: { data: RailData }) {
       l.vp = vp;
       l.hist.push({ t, vp });
       while (l.hist.length > 2 && l.hist[1].t < t - 0.075) l.hist.shift();
-      let fade = l.mode === "gate" || l.mode === "ticket" ? 0 : 1;
+      // 首屏：銀河在字標後面慢慢轉；看車票時暗下來；上車時一口氣亮起來
+      let fade = l.mode === "gate" ? 0 : l.mode === "hero" ? (ASSETS.heroVideoWide ? 0 : 0.85) : l.mode === "ticket" ? 0.28 : 1;
       if (l.flashT > 0) {
         const x = t - l.flashT;
         fade = x < 0.14 ? (x / 0.14) * 2.8 : 1 + 1.8 * Math.exp(-(x - 0.14) * 2.1);
@@ -691,7 +721,7 @@ export default function Rail({ data }: { data: RailData }) {
       }
       l.fade += (fade - l.fade) * (l.flashT > 0 ? 1 : Math.min(1, dt * 3));
       const sizeK = 1 + clamp((eye[1] - 260) / 1600) * 2.2 + Math.max(0, l.fade - 1) * 0.35;
-      r!.draw({ vp, vpOld: l.hist[0].vp, fovy: l.fovy, time: t, fade: l.fade, tw: l.reduce ? 0 : 0.38, streak: l.reduce ? 0 : clamp((speed - 30) / 140) * 0.6, dpr: l.dpr, sizeK, riverK: 1 + clamp((eye[1] - 260) / 1600) * 0.5, fogK: 1 - clamp((eye[1] - 200) / 900) });
+      r!.draw({ vp, vpOld: l.hist[0].vp, fovy: l.fovy, time: t, fade: l.fade, tw: l.reduce ? 0 : 0.38, streak: l.reduce ? 0 : clamp((speed - 30) / 140) * 0.6, dpr: l.dpr, sizeK, riverK: 1 + clamp((eye[1] - 260) / 1600) * 0.15, fogK: 1 - clamp((eye[1] - 200) / 900), bloom: 0.42, grain: l.reduce ? 0 : 0.045, bg: 1 });
       if (speed > 8) {
         l.clack += (dt * speed) / 48;
         if (l.clack >= 1) {
@@ -707,8 +737,10 @@ export default function Rail({ data }: { data: RailData }) {
 
     // ---- 指標 ----
     const near = (x: number, y: number) => {
-      const r0 = l.touch ? 30 : 22;
+      const r0 = l.touch ? 36 : 24;
       if (l.mode === "station" && l.cur) {
+        const lb = l.lbl.find(({ b }) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
+        if (lb) return { term: lb.q };
         let best: TermStar | null = null,
           bd = r0;
         for (const q of l.cur.terms) {
@@ -797,14 +829,16 @@ export default function Rail({ data }: { data: RailData }) {
       else if (e.key === "Escape") {
         if (L.current.sel) pickTerm(null);
         else if (L.current.mode === "map") closeMap();
-        else setPanel(false);
+        else {
+          setPanel(false);
+          setHelp(false);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     if (process.env.NODE_ENV !== "production") (window as unknown as { __rl: unknown }).__rl = { L, rail };
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(t1);
       clearTimeout(t2);
       ro.disconnect();
       cv.removeEventListener("pointerdown", onDown);
@@ -838,14 +872,39 @@ export default function Rail({ data }: { data: RailData }) {
   }, [cur, rail]);
   const read = cur ? cur.terms.filter((q) => seen.has(q.id)).length : 0;
   const stamps = rail.stations.filter((st) => st.terms.every((q) => seen.has(q.id))).length;
-  const inWorld = mode !== "gate" && mode !== "ticket";
+  const inWorld = mode !== "gate" && mode !== "hero" && mode !== "ticket";
+  const lc = (st: Station | null | undefined) => ({ "--lc": st ? rail.lines[st.line].css : "#ffe6b0" }) as CSSProperties;
+  const en = (q: TermStar) => q.label.match(/[（(]([^）)]+)[）)]/)?.[1];
+
+  const steps = (
+    <ol className="rl-steps">
+      <li>
+        <b>01</b>
+        <span>
+          <strong>一條路線是一門課，一站是一篇筆記。</strong>四門地科課排成銀河的四條旋臂。
+        </span>
+      </li>
+      <li>
+        <b>02</b>
+        <span>
+          <strong>到站後，點天上的星或它旁邊的名字</strong>，就會看到這個名詞的意思。
+        </span>
+      </li>
+      <li>
+        <b>03</b>
+        <span>
+          <strong>讀完一站的名詞會蓋站章。</strong>看到「⇄ 轉乘」，表示別門課也講到同一件事，可以直接搭過去。
+        </span>
+      </li>
+    </ol>
+  );
 
   return (
     <div ref={box} className="rl" data-mode={mode}>
       <canvas ref={glc} className="rl-gl" />
       <canvas ref={ovc} className="rl-ov" aria-hidden />
 
-      {mode === "gate" && gate === 0 && (
+      {mode === "gate" && (
         <div className="rl-gate">
           <div className="rl-gate-t" data-text="威爾森的生活札記">
             威爾森的生活札記
@@ -853,202 +912,309 @@ export default function Rail({ data }: { data: RailData }) {
           <div className="rl-gate-m">{"// 知識星圖 ─ 轉乘 銀河鐵道"}</div>
         </div>
       )}
-      {(mode === "gate" || mode === "ticket") && gate >= 1 && (
-        <div className="rl-tenki" aria-hidden>
-          <i />
-        </div>
+
+      {/* ---------- 首屏 ---------- */}
+      {mode === "hero" && (
+        <section className="rl-hero">
+          {ASSETS.heroVideoWide && (
+            <video className="rl-hero-media" autoPlay muted loop playsInline poster={ASSETS.heroWide ?? undefined}>
+              {ASSETS.heroVideoTall && <source src={ASSETS.heroVideoTall} media="(max-aspect-ratio: 4/5)" />}
+              <source src={ASSETS.heroVideoWide} />
+            </video>
+          )}
+          <div className="rl-hero-in">
+            <div className="rl-tenki" aria-hidden>
+              <i />
+            </div>
+            <p className="rl-k">WILSON&apos;S NOTES · KNOWLEDGE STAR MAP</p>
+            <h1 className="rl-logo">銀河鐵道</h1>
+            <p className="rl-k rl-logo-en">GALACTIC RAILROAD</p>
+            <p className="rl-lead">把四門地科課的 {rail.terms.length} 個名詞，排成一座可以搭車旅行的銀河。</p>
+            <div className="rl-cta">
+              {deepSt ? (
+                <button className="rl-btn pri" onClick={board} style={lc(deepSt)}>
+                  前往 {deepSt.code} {deepSt.title} →
+                </button>
+              ) : last ? (
+                <>
+                  <button className="rl-btn pri" onClick={() => resume(last)}>
+                    繼續旅程 · {last.code} {last.title}
+                  </button>
+                  <button className="rl-btn" onClick={() => setMode("ticket")}>
+                    重新出發
+                  </button>
+                </>
+              ) : (
+                <button className="rl-btn pri" onClick={() => setMode("ticket")}>
+                  取得車票
+                </button>
+              )}
+            </div>
+          </div>
+          <p className="rl-hero-foot">
+            <span>靈感來自宮澤賢治《銀河鐵道之夜》</span>
+            <button className={`rl-mini${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
+              ♪ 聲音{sound ? "開" : "關"}
+            </button>
+          </p>
+        </section>
       )}
+
+      {/* ---------- 車票與乘車須知 ---------- */}
       {mode === "ticket" && (
-        <div className="rl-ticket" role="dialog" aria-label="車票">
-          <div className="rl-ticket-in">
-            <div className="hd">
-              <span>銀河鐵道　乘車券</span>
-              <span className="no">No. {String(rail.terms.length).padStart(4, "0")}</span>
-            </div>
-            <div className="route">
-              <b>銀河車站</b>
-              <i>→</i>
-              <b>任何地方</b>
-            </div>
-            <p className="q">
-              「有了這張，要到哪裡都可以。」<small>宮澤賢治《銀河鐵道之夜》</small>
-            </p>
-            <p className="d">
-              四門地科課的 {rail.terms.length} 個名詞，是沿著銀河立著的三角標。一篇筆記是一站；兩門課講到同一件事的地方，可以轉乘。
-            </p>
-            <div className="act">
-              <button className="board" onClick={board} autoFocus>
-                上車
+        <section className="rl-tk">
+          <div className={`rl-tk-card${punch ? " punched" : ""}`}>
+            <RailTicket punched={punch} serial={rail.terms.length} date={date} />
+          </div>
+          <div className="rl-tk-side">
+            <p className="rl-k">HOW TO RIDE · 乘車須知</p>
+            {steps}
+            <div className="rl-cta">
+              <button className="rl-btn pri" onClick={punchBoard} autoFocus>
+                剪票上車
               </button>
-              <button className={`snd${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
+              <button className={`rl-btn${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
                 ♪ 聲音{sound ? "開" : "關"}
               </button>
             </div>
           </div>
-        </div>
+        </section>
       )}
       {announce && <div className="rl-announce">銀河ステーション、銀河ステーション</div>}
 
+      {/* ---------- 上方：回去、說明、聲音 ---------- */}
       {inWorld && (
         <div className="rl-top">
           <Link href={back.href} className="rl-chip">
             ← {back.label}
           </Link>
-          <button className={`rl-chip${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound} aria-label="聲音">
-            ♪ {sound ? "ON" : "OFF"}
-          </button>
+          <div className="rl-top-r">
+            <button className="rl-chip sq" onClick={() => setHelp(true)} aria-label="怎麼玩">
+              ?
+            </button>
+            <button className={`rl-chip sq${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound} aria-label="聲音">
+              ♪
+            </button>
+          </div>
         </div>
       )}
 
+      {/* ---------- 銀河車站 ---------- */}
       {mode === "hub" && !pending && !announce && (
-        <div className="rl-hub">
-          <div className="kana">ぎんがステーション</div>
-          <h2>銀河車站</h2>
-          <p>四條路線從這裡出發。一站是一篇筆記，站旁的天空立著那一頁的名詞。</p>
-          <ul>
+        <>
+          <header className="rl-title">
+            <p className="rl-k">GINGA STATION · 銀河車站</p>
+            <h2>選一條路線出發</h2>
+            <p className="rl-meta">四門課是銀河的四條旋臂，一站是一篇筆記。</p>
+          </header>
+          <ul className="rl-plats">
             {rail.lines.map((ln, k) => (
               <li key={ln.id}>
                 <button onClick={() => depart(k)} style={{ "--lc": ln.css } as CSSProperties}>
-                  <span className="pl">{k + 1} 號月台</span>
+                  <span className="no">{String(k + 1).padStart(2, "0")}</span>
                   <b>{ln.name}</b>
                   <span className="sub">
-                    {ln.subject.name} · {ln.stations.length} 站 · 到過 {ln.stations.filter((s) => visited.has(s.key)).length}
+                    {ln.subject.name} · {ln.stations.length} 站{ln.stations.some((s) => visited.has(s.key)) ? ` · 到過 ${ln.stations.filter((s) => visited.has(s.key)).length}` : ""}
                   </span>
-                  <span className="first">往 {ln.stations[0].title} →</span>
+                  <span className="go">往 {ln.stations[0].title} →</span>
                 </button>
               </li>
             ))}
           </ul>
-        </div>
+        </>
       )}
 
+      {/* ---------- 行駛中 ---------- */}
       {mode === "ride" && rideTo && (
-        <div className="rl-next" style={{ "--lc": rideTo.st ? rail.lines[rideTo.st.line].css : "#ffe6b0" } as CSSProperties}>
-          <span className="lab">{rideTo.bridge ? "轉乘中" : "下一站"}</span>
-          {rideTo.st ? (
-            <>
-              <b>{rideTo.st.code}</b>
-              <span>{rideTo.st.title}</span>
-            </>
-          ) : (
-            <span>銀河車站</span>
-          )}
-        </div>
+        <header className="rl-title ride" style={lc(rideTo.st)} key={`${rideTo.st?.key}-${rideTo.bridge}`}>
+          <p className="rl-k">{rideTo.bridge ? "TRANSFER · 轉乘中" : "NEXT STATION · 下一站"}</p>
+          <h2>
+            {rideTo.st ? (
+              <>
+                <span className="code">{rideTo.st.code}</span>
+                {rideTo.st.title}
+              </>
+            ) : (
+              "銀河車站"
+            )}
+          </h2>
+          <div className="rl-prog">
+            <i style={{ animationDuration: `${rideTo.dur}s` }} />
+          </div>
+        </header>
       )}
 
+      {/* ---------- 到站 ---------- */}
       {mode === "station" && cur && line && (
-        <div ref={signEl} className={`rl-sign${sel ? " has-card" : ""}`} style={{ "--lc": line.css } as CSSProperties}>
-          <div className="top">
+        <header ref={signEl} className={`rl-title st${sel ? " has-card" : ""}`} style={lc(cur)} key={cur.key}>
+          <p className="rl-k">
+            STATION {cur.code} · {line.name} · {line.subject.name} {cur.chCode}
+          </p>
+          <h2>
             <span className="code">{cur.code}</span>
-            <span className="ln">
-              {line.name}　{line.subject.name} {cur.chCode}
-            </span>
-          </div>
-          <h2>{cur.title}</h2>
-          <div className="band" />
-          <div className="nb">
-            <button onClick={prev}>← {prevSt ? `${prevSt.code} ${prevSt.title}` : "銀河車站"}</button>
-            {nextSt ? <button onClick={next}>{`${nextSt.code} ${nextSt.title}`} →</button> : <span className="end">終點站</span>}
-          </div>
+            {cur.title}
+          </h2>
+          <p className="rl-meta">
+            {cur.terms.length} 座三角標 · 讀過 {read}
+            {read === cur.terms.length && " · 已蓋章"}
+            <a href={cur.url}>讀這一站的筆記 →</a>
+          </p>
           {transfers.length > 0 && (
-            <div className="tr">
-              <span>轉乘</span>
+            <div className="rl-tr">
               {transfers.map((x) => (
                 <button key={x.st.key} onClick={() => bridge(x.st, x.pick)} style={{ "--tc": rail.lines[x.st.line].css } as CSSProperties} title={`從「${x.from}」轉乘`}>
-                  ⇄ {x.st.code} {x.st.title}
+                  ⇄ 轉乘 {x.st.code} {x.st.title}
                 </button>
               ))}
             </div>
           )}
-          <div className="meta">
-            〔{cur.terms.length} 座三角標 · 讀過 {read}〕
-            <a href={cur.url}>讀這一站的筆記 →</a>
-          </div>
+        </header>
+      )}
+      {mode === "station" && cur && !sel && !hinted && (
+        <div className="rl-hint">
+          <i />
+          點天上的星，或它旁邊的名字，看名詞的意思
         </div>
       )}
 
       {mode === "station" && sel && (
-        <div ref={cardEl} className="rl-card" style={{ "--lc": rail.lines[sel.st.line].css } as CSSProperties}>
+        <aside ref={cardEl} className="rl-card" style={lc(sel.st)}>
           <button className="x" onClick={() => pickTerm(null)} aria-label="關閉">
             ×
           </button>
-          <div className="hd">
-            {sel.st.code}　{rail.lines[sel.st.line].name}
-          </div>
-          <h3>{sel.label}</h3>
-          <p>{sel.t.desc}</p>
+          <p className="rl-k">
+            TERM · {sel.st.code} · {sel.st.terms.indexOf(sel) + 1}／{sel.st.terms.length}
+          </p>
+          <h3>{sel.short}</h3>
+          {en(sel) && <p className="en">{en(sel)}</p>}
+          <p className="desc">{sel.t.desc}</p>
           {(rail.hops.get(sel.id) ?? []).map((h) => {
             const o = rail.byId.get(h.id)!;
             return (
               <button key={h.id} className="hop" onClick={() => bridge(o.st, o.id)} style={{ "--tc": rail.lines[o.st.line].css } as CSSProperties}>
+                <span className="rl-k">{h.kind === "same" ? "SAME TERM · 同一個名詞" : "RELATED · 相關的概念"}</span>
                 <span>
-                  ⇄ {h.kind === "same" ? "同一個名詞也在" : "相關的概念在"} {o.st.code}〈{o.st.title}〉：「{o.short}」
+                  {rail.lines[o.st.line].name} {o.st.code}〈{o.st.title}〉的「{o.short}」
                 </span>
                 {h.why && <small>{h.why}</small>}
-                <b>轉乘過去 →</b>
+                <b>⇄ 轉乘過去</b>
               </button>
             );
           })}
           <a className="note" href={sel.st.url}>
             讀這一站的筆記 →
           </a>
-        </div>
+        </aside>
       )}
 
+      {/* ---------- 下方操作列 ---------- */}
       {inWorld && (
-        <div className="rl-bar">
-          <button onClick={openMap} className={mode === "map" ? "on" : ""}>
-            {mode === "map" ? "× 收起地圖" : "◎ 路線圖"}
+        <nav ref={ctlEl} className={`rl-ctl${mode === "station" ? " st" : ""}`} aria-label="操作">
+          {mode === "station" && cur && (
+            <button className="rl-btn prev" onClick={prev} aria-label="上一站">
+              <span className="ic">←</span>
+              <span className="tx">
+                <small>上一站</small>
+                {prevSt ? `${prevSt.code} ${prevSt.title}` : "銀河車站"}
+              </span>
+            </button>
+          )}
+          <button className={`rl-btn${mode === "map" ? " on" : ""}`} onClick={openMap}>
+            <span className="ic">◎</span>
+            <span className="tx">{mode === "map" ? "回到列車" : "路線圖"}</span>
           </button>
-          <button onClick={() => setPanel((v) => !v)} className={panel ? "on" : ""}>
-            車票 · 站章 {stamps}／{rail.stations.length}
+          <button className={`rl-btn${panel ? " on" : ""}`} onClick={() => setPanel((v) => !v)}>
+            <span className="ic">▤</span>
+            <span className="tx">
+              車票 <em>{stamps}／{rail.stations.length}</em>
+            </span>
           </button>
+          {mode === "station" && cur && (
+            <button className="rl-btn pri next" onClick={next} disabled={!nextSt} style={lc(cur)} aria-label="下一站">
+              <span className="tx">
+                <small>{nextSt ? "下一站" : "終點站"}</small>
+                {nextSt ? `${nextSt.code} ${nextSt.title}` : "這條線到底了"}
+              </span>
+              <span className="ic">→</span>
+            </button>
+          )}
+        </nav>
+      )}
+      {mode === "map" && (
+        <header className="rl-title">
+          <p className="rl-k">ROUTE MAP · 路線圖</p>
+          <h2>點一站，直接飛過去</h2>
+          <p className="rl-meta">點中間的「銀河車站」回到起點。紅圈是已經蓋章的站。</p>
+        </header>
+      )}
+
+      {/* ---------- 車票與站章 ---------- */}
+      {panel && inWorld && (
+        <div className="rl-sheet" role="dialog" aria-label="車票與站章" onClick={(e) => e.target === e.currentTarget && setPanel(false)}>
+          <div className="rl-panel">
+            <button className="x" onClick={() => setPanel(false)} aria-label="關閉">
+              ×
+            </button>
+            <p className="rl-k">TICKET · 車票與站章</p>
+            <h3>
+              站章 {stamps}
+              <small>／{rail.stations.length}</small>
+            </h3>
+            <p className="sum">
+              到過 {visited.size} 站 · 讀過 {seen.size}／{rail.terms.length} 座三角標。點一格直接飛到那一站。
+            </p>
+            {rail.lines.map((ln) => (
+              <div className="row" key={ln.id} style={{ "--lc": ln.css } as CSSProperties}>
+                <span className="nm">{ln.name}</span>
+                <div className="holes">
+                  {ln.stations.map((st) => {
+                    const done = st.terms.every((q) => seen.has(q.id));
+                    return (
+                      <button
+                        key={st.key}
+                        className={`${visited.has(st.key) ? "v" : ""}${done ? " s" : ""}${cur === st ? " here" : ""}`}
+                        title={`${st.code} ${st.title}`}
+                        onClick={() => {
+                          setPanel(false);
+                          if (L.current.mode === "ride") return;
+                          dive(st);
+                        }}
+                      >
+                        {st.idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            <p className="fine">○ 還沒去過　● 到過　紅章＝一站的名詞全部讀完。紀錄只存在這台裝置的瀏覽器裡。</p>
+            <p className="fine">
+              三角標的排法取自 1677 年保井春海〈天文分野之圖〉（京都大學藏）上的星位；銀河車站、三角標、水晶的河沙和綠色車票出自宮澤賢治《銀河鐵道之夜》。
+            </p>
+          </div>
         </div>
       )}
-      {mode === "map" && <div className="rl-maphint">點一站，直接飛過去。點中間的銀河車站回到起點。</div>}
 
-      {panel && inWorld && (
-        <div className="rl-panel" role="dialog" aria-label="車票與站章">
-          <button className="x" onClick={() => setPanel(false)} aria-label="關閉">
-            ×
-          </button>
-          <div className="hd">銀河鐵道　乘車券</div>
-          <p className="sum">
-            站章 {stamps}／{rail.stations.length}　·　到過 {visited.size}／{rail.stations.length} 站　·　讀過 {seen.size}／{rail.terms.length} 座三角標
-          </p>
-          {rail.lines.map((ln) => (
-            <div className="row" key={ln.id} style={{ "--lc": ln.css } as CSSProperties}>
-              <span className="nm">{ln.name}</span>
-              <div className="holes">
-                {ln.stations.map((st) => {
-                  const done = st.terms.every((q) => seen.has(q.id));
-                  return (
-                    <button
-                      key={st.key}
-                      className={`${visited.has(st.key) ? "v" : ""}${done ? " s" : ""}`}
-                      title={`${st.code} ${st.title}`}
-                      onClick={() => {
-                        setPanel(false);
-                        if (L.current.mode === "ride") return;
-                        dive(st);
-                      }}
-                    >
-                      {st.idx + 1}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-          <p className="fine">每讀完一站的全部名詞，就蓋上那一站的站章；紀錄只存在這台裝置的瀏覽器裡。</p>
-          <p className="fine">
-            三角標的排法取自 1677 年保井春海〈天文分野之圖〉（京都大學藏）上的星位；銀河車站、三角標、水晶的河沙和綠色車票出自宮澤賢治《銀河鐵道之夜》。
-          </p>
+      {help && (
+        <div className="rl-sheet" role="dialog" aria-label="怎麼玩" onClick={(e) => e.target === e.currentTarget && setHelp(false)}>
+          <div className="rl-help">
+            <button className="x" onClick={() => setHelp(false)} aria-label="關閉">
+              ×
+            </button>
+            <p className="rl-k">HOW TO RIDE · 乘車須知</p>
+            <h3>這是一座用課堂名詞排成的銀河</h3>
+            {steps}
+            <p className="fine">鍵盤：← → 上一站／下一站，M 路線圖，Esc 關閉。</p>
+            <button className="rl-btn pri" onClick={() => setHelp(false)}>
+              知道了
+            </button>
+          </div>
         </div>
       )}
 
       {stamp && (
-        <div className="rl-stamp" style={{ "--lc": rail.lines[stamp.line].css } as CSSProperties} aria-live="polite">
+        <div className="rl-stamp" style={lc(stamp)} aria-live="polite">
+          {ASSETS.stamp && <img src={ASSETS.stamp} alt="" />}
           <span className="c">{stamp.code}</span>
           <b>{stamp.title}</b>
           <i>全部讀完</i>

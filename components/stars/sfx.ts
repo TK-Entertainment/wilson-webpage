@@ -177,6 +177,25 @@ export function makeSfx() {
         lfo.stop(t + 0.85);
       }
     },
+    // 剪票：鋏子喀一聲
+    punch: () => {
+      const a = ready();
+      if (!a) return;
+      const t = a.currentTime;
+      const src = a.createBufferSource(), hp = a.createBiquadFilter(), g = a.createGain();
+      src.buffer = noise;
+      hp.type = "highpass";
+      hp.frequency.value = 2500;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.18, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      src.connect(hp);
+      hp.connect(g);
+      g.connect(dry);
+      src.start(t);
+      src.stop(t + 0.06);
+      bell(14, 0.06, 0.04, 1.2);
+    },
     // 發車旋律
     depart: () => [7, 9, 10, 12, 10, 14].forEach((n, k) => bell(n, 0.9 + k * 0.17, 0.05, 1.6)),
     // 進站
