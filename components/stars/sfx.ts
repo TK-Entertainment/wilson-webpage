@@ -5,9 +5,31 @@ const IN = [0, 1, 5, 7, 8];
 
 export type Sfx = ReturnType<typeof makeSfx>;
 
+// 火車的聲音用真的錄音（見 public/sounds/rail/CREDITS.txt）：C57 180 的汽笛、Garratt 406 起步的噴氣聲（6 聲排在一個檔，每 0.5 秒一聲）
+const STEAM = { chuffs: "/sounds/rail/rail-chuffs.mp3", whistle: "/sounds/rail/rail-whistle-c57.mp3" };
+
 export function makeSfx() {
   let ac: AudioContext | null = null;
   let dry: GainNode, wet: GainNode, noise: AudioBuffer;
+  let steam: { chuffs: AudioBuffer; whistle: AudioBuffer } | null = null;
+  let steamLoading = false,
+    lastChuff = -1,
+    chuffN = 0;
+  const loadSteam = (a: AudioContext) => {
+    if (steam || steamLoading) return;
+    steamLoading = true;
+    const get = (u: string) =>
+      fetch(u)
+        .then((r) => r.arrayBuffer())
+        .then((b) => a.decodeAudioData(b));
+    Promise.all([get(STEAM.chuffs), get(STEAM.whistle)])
+      .then(([chuffs, whistle]) => {
+        steam = { chuffs, whistle };
+      })
+      .catch(() => {
+        steamLoading = false;
+      });
+  };
   const ready = () => {
     if (!ac) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -36,6 +58,7 @@ export function makeSfx() {
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     if (ac.state === "suspended") void ac.resume();
+    loadSteam(ac);
     return ac;
   };
   const out = (g: AudioNode) => {
@@ -86,7 +109,7 @@ export function makeSfx() {
     src.start(t);
     src.stop(t + dur + 0.05);
   };
-  return {
+  const self = {
     ready,
     // 點一顆星
     star: (rho: number) => bell(pitch(rho), 0, 0.11),
@@ -149,6 +172,41 @@ export function makeSfx() {
         o.start(t);
         o.stop(t + 0.12);
       }
+    },
+    // 蒸汽火車的噴氣聲（氣洽氣洽）：v＝車速（0–1）；錄音還沒載好就先用合成的車輪聲
+    chuff: (v: number) => {
+      const a = ready();
+      if (!a || v < 0.05) return;
+      if (!steam) return;
+      let k = Math.floor(Math.random() * 6);
+      if (k === lastChuff) k = (k + 1) % 6;
+      lastChuff = k;
+      const t = a.currentTime;
+      const src = a.createBufferSource(),
+        g = a.createGain(),
+        lp = a.createBiquadFilter();
+      src.buffer = steam.chuffs;
+      src.playbackRate.value = 0.92 + Math.random() * 0.16;
+      lp.type = "lowpass";
+      lp.frequency.value = 3800 + 2400 * v;
+      g.gain.value = (chuffN++ % 2 ? 0.2 : 0.3) * (0.55 + 0.45 * v);
+      src.connect(lp);
+      lp.connect(g);
+      g.connect(dry);
+      src.start(t, k * 0.5 + 0.03, 0.44);
+    },
+    // 蒸汽機關車的汽笛（真的錄音）；錄音還沒載好就用玻璃呼子
+    steamWhistle: () => {
+      const a = ready();
+      if (!a) return;
+      if (!steam) return;
+      const src = a.createBufferSource(),
+        g = a.createGain();
+      src.buffer = steam.whistle;
+      g.gain.value = 0.26;
+      src.connect(g);
+      out(g);
+      src.start(a.currentTime + 0.05);
     },
     // 玻璃的呼子（發車的哨聲）
     whistle: () => {
@@ -255,4 +313,5 @@ export function makeSfx() {
       [7, 9, 11].forEach((n, k) => bell(n, dur - 0.2 + k * 0.08, 0.06, 2.6));
     },
   };
+  return self;
 }

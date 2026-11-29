@@ -112,6 +112,8 @@ export default function Rail({ data }: { data: RailData }) {
   const [deepSt, setDeepSt] = useState<Station | null>(null); // 從筆記頁連過來要去的站
   const [punch, setPunch] = useState(false);
   const [help, setHelp] = useState(false);
+  const [sndPanel, setSndPanel] = useState(false); // ♪：聲音面板
+  const [radio, setRadio] = useState(false); // 車內廣播的播放器第一次打開才載入，之後一直留著（關掉面板音樂也繼續）
   const [hinted, setHinted] = useState(true);
   const [date, setDate] = useState("");
 
@@ -245,7 +247,7 @@ export default function Rail({ data }: { data: RailData }) {
     setMode("ride");
     setRideTo({ st: to, bridge: false, dur });
     paintTerms();
-    play((s) => s.whistle());
+    play((s) => s.steamWhistle());
   };
   // 轉乘：一道白光（小說裡的「銀河ステーション」），光散開時已經在另一條線的站上
   const bridge = (to: Station, pick?: string) => {
@@ -781,11 +783,12 @@ export default function Rail({ data }: { data: RailData }) {
         rails: pre ? 0.4 : l.mode === "station" ? 0.45 : 1,
         train: { line: tr.line, s: tr.c + (tr.dir * trainLen) / 2, dir: tr.dir, speed },
       });
+      // 蒸汽火車的噴氣聲（氣洽氣洽）：走一段距離噴一次，所以發車時慢、跑起來快
       if (speed > 8) {
-        l.clack += (dt * speed) / 48;
+        l.clack += (dt * speed) / 18;
         if (l.clack >= 1) {
           l.clack -= 1;
-          play((s) => s.clack(clamp(speed / 100, 0.25, 1)));
+          play((s) => s.chuff(clamp(speed / 90, 0.3, 1)));
         }
       }
       ctx.clearRect(0, 0, ov.width, ov.height);
@@ -909,6 +912,7 @@ export default function Rail({ data }: { data: RailData }) {
         else {
           setPanel(false);
           setHelp(false);
+          setSndPanel(false);
         }
       }
     };
@@ -1076,10 +1080,39 @@ export default function Rail({ data }: { data: RailData }) {
             <button className="rl-chip sq" onClick={() => setHelp(true)} aria-label="怎麼玩" title="怎麼玩">
               ?
             </button>
-            <button className={`rl-chip sq${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound} aria-label="聲音" title="聲音">
+            <button
+              className={`rl-chip sq${sound || sndPanel ? " on" : ""}`}
+              onClick={() => {
+                setSndPanel((v) => !v);
+                setRadio(true);
+              }}
+              aria-expanded={sndPanel}
+              aria-label="聲音與車內廣播"
+              title="聲音與車內廣播"
+            >
               ♪
             </button>
           </div>
+        </div>
+      )}
+
+      {/* ---------- 聲音：火車音效、車內廣播（深海呼吸〈銀河列車〉，StreetVoice 官方播放器） ---------- */}
+      {inWorld && (radio || sndPanel) && (
+        <div className={`rl-snd${sndPanel ? " on" : ""}`} role="dialog" aria-label="聲音" aria-hidden={!sndPanel}>
+          <p className="rl-k">SOUND · 聲音</p>
+          <button className={`rl-snd-row${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
+            <span>
+              <b>火車音效</b>
+              <small>蒸汽噴氣聲、C57 的汽笛、點星的鐘聲</small>
+            </span>
+            <i>{sound ? "開" : "關"}</i>
+          </button>
+          <div className="rl-snd-radio">
+            <b>車內廣播</b>
+            <small>深海呼吸〈銀河列車〉——這一頁的靈感</small>
+            {radio && <iframe src="https://streetvoice.com/music/embed/?id=697174&s=s" title="深海呼吸〈銀河列車〉（StreetVoice）" allow="autoplay; encrypted-media" />}
+          </div>
+          <p className="fine">汽笛：C57 180（SL Story&apos;s，CC BY-SA 4.0）・噴氣聲：Garratt 406（SCHolar44，CC0）・歌曲由 StreetVoice 官方播放器播放</p>
         </div>
       )}
 
@@ -1239,7 +1272,7 @@ export default function Rail({ data }: { data: RailData }) {
             ))}
             <p className="fine">○ 還沒去過　● 到過　紅章＝一站的名詞全部讀完。紀錄只存在這台裝置的瀏覽器裡。</p>
             <p className="fine">
-              三角標的排法取自 1677 年保井春海〈天文分野之圖〉（京都大學藏）上的星位；銀河車站、三角標、綠色車票和上車的白光出自宮澤賢治《銀河鐵道之夜》。
+              三角標的排法取自 1677 年保井春海〈天文分野之圖〉（京都大學藏）上的星位；銀河車站、三角標、綠色車票和上車的白光出自宮澤賢治《銀河鐵道之夜》。畫面參考影視颶風為深海呼吸拍的 MV〈銀河列車〉。汽笛是 C57 180 的錄音（SL Story&apos;s，CC BY-SA 4.0），噴氣聲是 Garratt 406 起步的錄音（SCHolar44，CC0）。
             </p>
           </div>
         </div>
