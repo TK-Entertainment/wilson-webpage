@@ -777,7 +777,8 @@ export default function Rail({ data }: { data: RailData }) {
         sizeK: 1 + clamp((eye[1] - 900) / 1600) * 2.2,
         tw: l.reduce ? 0 : 0.38,
         grain: l.reduce ? 0 : 0.035,
-        rails: pre ? 0.4 : 1,
+        // 首屏和到站時鐵軌壓暗：別條線從頭上盤過去，不要劃過字和星座
+        rails: pre ? 0.4 : l.mode === "station" ? 0.45 : 1,
         train: { line: tr.line, s: tr.c + (tr.dir * trainLen) / 2, dir: tr.dir, speed },
       });
       if (speed > 8) {
