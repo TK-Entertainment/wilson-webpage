@@ -23,6 +23,8 @@ import * as FigsFab from "@/components/notes/FigsFab";
 import * as FigsRes from "@/components/notes/FigsRes";
 import * as FigsIso from "@/components/notes/FigsIso";
 import * as FigsShear from "@/components/notes/FigsShear";
+import * as FigsIgn from "@/components/notes/FigsIgn";
+import * as FigsStable from "@/components/notes/FigsStable";
 import { DailyReview } from "@/components/notes/DailyReview";
 import { StateFunctionDemo, MeltingGDemo, GraphiteDiamondDemo } from "@/components/notes/Thermo";
 import { StarLink } from "@/components/stars/StarLink";
@@ -62,6 +64,8 @@ const components = {
   ...FigsRes,
   ...FigsIso,
   ...FigsShear,
+  ...FigsIgn,
+  ...FigsStable,
   DailyReview,
   StateFunctionDemo,
   MeltingGDemo,
