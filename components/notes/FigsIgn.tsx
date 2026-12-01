@@ -6,7 +6,7 @@ import "./notes.css";
 
 // 地球物質 岩石學 3–5（火成岩分類、中洋脊、板塊內部）的自繪圖與互動圖
 const INK = "currentColor";
-const C = { orange: "var(--orange)", teal: "var(--teal)", gold: "var(--gold)", navy: "var(--navy)", rose: "#d0567a", violet: "#8a6fd1", blue: "#5b8bd9", sage: "var(--sage)" };
+const C = { orange: "var(--orange)", teal: "var(--teal)", gold: "var(--gold)", navy: "#7384c4", rose: "#d0567a", violet: "#8a6fd1", blue: "#5b8bd9", sage: "var(--sage)" };
 const fmt = (x: number, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const halo = { paintOrder: "stroke" as const, stroke: "hsl(var(--card))", strokeWidth: 3 };
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -448,7 +448,7 @@ export function TasDemo() {
           {TAS.map((f) => (
             <text key={f.en} x={X(f.lab[0])} y={Y(f.lab[1])} textAnchor="middle" style={{ fontSize: f.size ?? 9, ...halo }}>{f.name}</text>
           ))}
-          <text x={X(38)} y={Y(0.9)} style={{ fontSize: 9, fill: C.rose, fontWeight: 800 }}>虛線上方＝鹼性</text>
+          <text x={X(37.6)} y={Y(14.6)} style={{ fontSize: 9.5, fill: C.rose, fontWeight: 800 }}>粉紅虛線上方＝鹼性</text>
           <circle cx={X(x)} cy={Y(y)} r={7} fill={C.orange} stroke={INK} strokeWidth={1.6} />
           <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke={INK} strokeWidth={1.5} />
           <line x1={L} x2={L} y1={T} y2={H - B} stroke={INK} strokeWidth={1.5} />
@@ -542,8 +542,8 @@ export function UltramaficFig() {
         <text x={40} y={328} textAnchor="middle" style={{ fontSize: 14, fontWeight: 900 }}>Opx</text>
         <text x={360} y={328} textAnchor="middle" style={{ fontSize: 14, fontWeight: 900 }}>Cpx</text>
         <text x={215} y={52} style={{ fontSize: 11 }}>純橄欖岩 dunite</text>
-        <text x={200} y={150} textAnchor="middle" style={{ fontSize: 13, fontWeight: 800 }}>二輝橄欖岩</text>
-        <text x={200} y={167} textAnchor="middle" style={{ fontSize: 10.5 }}>lherzolite</text>
+        <text x={218} y={158} textAnchor="middle" style={{ fontSize: 13, fontWeight: 800 }}>二輝橄欖岩</text>
+        <text x={218} y={174} textAnchor="middle" style={{ fontSize: 10.5 }}>lherzolite</text>
         <text x={118} y={124} textAnchor="end" style={{ fontSize: 11 }}>方輝橄欖岩</text>
         <text x={118} y={138} textAnchor="end" style={{ fontSize: 9.5, opacity: 0.8 }}>harzburgite</text>
         <text x={284} y={124} style={{ fontSize: 11 }}>單輝橄欖岩</text>
@@ -597,7 +597,8 @@ export function MeltRegimeDemo() {
   const top = Math.max(lid, 0);
   const halfW = melts ? ((Math.min(z0, zmax) - top) / 110) * 90 : 0;
   const cx = 316;
-  const kind = !melts ? "沒有熔融" : F < 0.06 ? "低程度熔融 → 鹼性玄武岩" : F < 0.2 ? "中等程度 → 矽質玄武岩" : "高程度 → 矽質玄武岩到苦橄岩";
+  const Fm = F / 2;
+  const kind = !melts ? "沒有熔融" : Fm < 0.03 ? "低程度熔融 → 鹼性玄武岩" : Fm < 0.15 ? "中等程度 → 矽質玄武岩" : "高程度 → 矽質玄武岩到苦橄岩";
   const presets: [string, number, number][] = [
     ["一般中洋脊", 1280, 0],
     ["冷的中洋脊", 1240, 0],
@@ -641,7 +642,7 @@ export function MeltRegimeDemo() {
             </g>
           )}
           {[-34, -12, 12, 34].map((d) => (
-            <path key={d} d={`M${cx + d},${Y(166)} L${cx + d},${Y(Math.max(top + 20, 60 + Math.abs(d)))} q0,-14 ${d > 0 ? 18 : -18},-18`} fill="none" stroke={INK} strokeOpacity={0.45} strokeWidth={1.4} markerEnd="url(#mr-k)" />
+            <path key={d} d={`M${cx + d},${Y(167)} L${cx + d},${Y(Math.min(160, Math.max(melts ? z0 + 22 : top + 12, top + 12) + Math.abs(d) * 0.4))} q0,-10 ${d > 0 ? 16 : -16},-12`} fill="none" stroke={INK} strokeOpacity={0.45} strokeWidth={1.4} markerEnd="url(#mr-k)" />
           ))}
           <line x1={44} x2={44} y1={T} y2={H - B} stroke={INK} strokeWidth={1.4} />
           <line x1={44} x2={W - 6} y1={T} y2={T} stroke={INK} strokeWidth={1.4} />
@@ -779,8 +780,7 @@ export function OceanCrustFig() {
           <text x={234} y={Y(9.4) + 5}>地函：葉理狀方輝橄欖岩、純橄欖岩、二輝橄欖岩</text>
           <text x={586} y={Y(6.8) - 6} textAnchor="end" style={{ fontWeight: 800, fill: C.rose }}>震測莫霍面</text>
           <text x={586} y={Y(8.2) - 6} textAnchor="end" style={{ fontWeight: 800, fill: C.blue }}>岩石學莫霍面</text>
-          <text x={234} y={Y(6.2) + 5} style={{ fontSize: 11, opacity: 0.8 }}>波速往下：沉積物約 2 → 玄武岩約 5 → 輝長岩約 7</text>
-          <text x={234} y={Y(10.2) + 5} style={{ fontSize: 11, opacity: 0.8 }}>→ 橄欖岩 8 km/s 以上</text>
+          <text x={234} y={Y(10.2) + 5} style={{ fontSize: 11, opacity: 0.8 }}>波速（km/s）：沉積物約 2 → 玄武岩約 5 → 輝長岩約 7 → 橄欖岩 8 以上</text>
         </g>
       </svg>
     </Fig>
@@ -910,14 +910,14 @@ export function PlumeFig() {
               <rect x={x} y={50} width={180} height={34} fill={INK} fillOpacity={0.14} />
               <rect x={x} y={50} width={180} height={190} fill="none" stroke={INK} strokeOpacity={0.5} />
               <rect x={x} y={232} width={180} height={8} fill={C.gold} />
-              <text x={x + 90} y={24} textAnchor="middle" style={{ fontSize: 13, fontWeight: 900 }}>{["① 上升", "② 柱頭攤平：LIP", "③ 只剩尾巴：熱點鏈"][i]}</text>
+              <text x={x + 90} y={13} textAnchor="middle" style={{ fontSize: 13, fontWeight: 900 }}>{["① 上升", "② 柱頭攤平：LIP", "③ 只剩尾巴：熱點鏈"][i]}</text>
             </g>
           );
         })}
         <path d="M105,232 L105,170 Q70,168 72,140 Q76,112 110,112 Q144,112 148,140 Q150,168 115,170 L115,232 z" fill={C.orange} fillOpacity={0.6} stroke={C.orange} />
         <path d="M305,232 L305,110 Q246,106 238,94 Q260,86 310,86 Q360,86 382,94 Q374,106 315,110 L315,232 z" fill={C.orange} fillOpacity={0.6} stroke={C.orange} />
         <path d="M240,50 L258,40 L362,40 L380,50 z" fill={C.rose} fillOpacity={0.8} />
-        <text x={310} y={36} textAnchor="middle" style={{ fontSize: 11, fontWeight: 800, fill: C.rose }}>洪流玄武岩</text>
+        <text x={310} y={34} textAnchor="middle" style={{ fontSize: 11, fontWeight: 800, fill: C.rose }}>洪流玄武岩</text>
         {[282, 296, 310, 324, 338].map((x) => <line key={x} x1={x} x2={x} y1={84} y2={50} stroke={C.rose} strokeWidth={2} />)}
         <path d="M548,232 L548,104 Q534,98 534,90 Q542,86 552,86 Q566,86 570,90 Q568,98 556,104 L556,232 z" fill={C.orange} fillOpacity={0.6} stroke={C.orange} />
         <path d="M420,50 L434,42 L470,42 L482,50 z" fill={C.rose} fillOpacity={0.5} />
@@ -949,7 +949,7 @@ export function ColumnarFig() {
         {[95, 225].map((c) => (
           <g key={c}>
             <line x1={c} x2={c} y1={46} y2={160} stroke={C.blue} strokeWidth={3} />
-            {Array.from({ length: 9 }, (_, k) => (
+            {Array.from({ length: 7 }, (_, k) => (
               <g key={k} stroke={INK} strokeOpacity={0.6} fill="none">
                 <path d={`M${c},${92 + k * 9} q20,${2 + k} 60,${22 + k * 2}`} />
                 <path d={`M${c},${92 + k * 9} q-20,${2 + k} -60,${22 + k * 2}`} />
@@ -1028,11 +1028,12 @@ export function SilicaSatFig() {
         <text x={ab[0]} y={ab[1] - 12} textAnchor="middle" style={{ fontSize: 12.5, fontWeight: 800 }}>鈉長石 ab</text>
         <circle cx={en[0]} cy={en[1]} r={5} fill={C.gold} stroke={INK} />
         <text x={en[0] + 12} y={en[1] + 12} style={{ fontSize: 12.5, fontWeight: 800 }}>頑火輝石 en</text>
-        <text x={142} y={118} textAnchor="middle" style={{ fontSize: 12, fontWeight: 800 }}>矽不飽和</text>
-        <text x={142} y={136} textAnchor="middle" style={{ fontSize: 11 }}>鹼性玄武岩</text>
-        <text x={224} y={176} textAnchor="middle" style={{ fontSize: 11.5, fontWeight: 800 }}>矽飽和</text>
-        <text x={224} y={193} textAnchor="middle" style={{ fontSize: 10 }}>橄欖石矽質</text>
-        <text x={224} y={206} textAnchor="middle" style={{ fontSize: 10 }}>玄武岩</text>
+        <text x={156} y={96} textAnchor="middle" style={{ fontSize: 12, fontWeight: 800 }}>矽不飽和</text>
+        <text x={158} y={114} textAnchor="middle" style={{ fontSize: 11 }}>鹼性玄武岩</text>
+        <line x1={236} y1={212} x2={300} y2={272} stroke={INK} strokeOpacity={0.7} />
+        <circle cx={236} cy={212} r={3} fill="currentColor" />
+        <text x={304} y={278} style={{ fontSize: 12, fontWeight: 800 }}>矽飽和</text>
+        <text x={304} y={295} style={{ fontSize: 11 }}>橄欖石矽質玄武岩</text>
         <text x={290} y={92} textAnchor="middle" style={{ fontSize: 12, fontWeight: 800 }}>矽過飽和</text>
         <text x={290} y={110} textAnchor="middle" style={{ fontSize: 11 }}>石英矽質玄武岩</text>
         <g style={{ fontSize: 12.5 }}>

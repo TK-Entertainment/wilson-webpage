@@ -49,14 +49,12 @@ description: IUGS 分類的順序、深成岩 QAPF 與輝長岩、超基性岩�
     [
       { id: "plut", label: "粗粒：看礦物", sub: "QAPF；M ≥ 90% 用 Ol–Opx–Cpx", to: "2.", tone: 0 },
       { id: "volc", label: "細粒：看不到礦物", sub: "火山岩 QAPF；TAS", to: "4.", tone: 2 },
+      { id: "pyro", label: "被打碎的：火山碎屑", sub: "64、2、1/16 mm；凝灰岩", to: "7.", tone: 5 },
     ],
     [
-      { id: "gab", label: "輝長岩、超基性岩細分", sub: "An₅₀、M < 10%；troctolite、norite", to: "3.", tone: 1 },
+      { id: "gab", label: "輝長岩、超基性岩", sub: "An₅₀、M < 10%；norite、troctolite", to: "3.", tone: 1 },
       { id: "norm", label: "成分怎麼變回礦物？", sub: "CIPW norm；mode vs norm", to: "5.", tone: 3 },
-    ],
-    [
-      { id: "glass", label: "連晶體都沒有：玻璃", sub: "黑曜岩、松脂岩、珍珠岩、似曜岩", to: "6.", tone: 4 },
-      { id: "pyro", label: "被打碎的：火山碎屑", sub: "64、2、1/16 mm；凝灰岩、沉凝灰岩", to: "7.", tone: 5 },
+      { id: "glass", label: "連晶體都沒有：玻璃", sub: "黑曜岩、珍珠岩；似曜岩不是火山", to: "6.", tone: 4 },
     ],
   ]}
   links={[
@@ -64,9 +62,9 @@ description: IUGS 分類的順序、深成岩 QAPF 與輝長岩、超基性岩�
     { from: "rule", to: "plut", label: "> 3 mm" },
     { from: "rule", to: "volc", label: "< 1 mm" },
     { from: "plut", to: "gab", label: "A、P 角落再細分" },
+    { from: "rule", to: "pyro", label: "最先排除" },
     { from: "volc", to: "norm", label: "只有化學資料" },
     { from: "volc", to: "glass", label: "冷得更快" },
-    { from: "volc", to: "pyro", label: "噴得更碎" },
   ]}
   note="讀法：左邊是冷得慢的（看得到礦物），右邊是冷得快的（看不到礦物，要靠化學）。CIPW norm 是兩邊的橋：把化學成分翻譯成礦物，火山岩就能跟深成岩用同一套語言比較。"
 />
@@ -235,7 +233,7 @@ $$
 - **(a) 成核和生長速率不同**：斜長石和輝石同時開始結晶，斜長石成核很容易（到處都是小晶核），輝石成核很難但長得快（只有一顆）。結果一顆大輝石把很多小斜長石包起來。
 - **(b) 結晶順序**：斜長石先長出來，輝石後來才在縫隙裡成核、把它們包住。
 
-兩種過程會做出一樣的組織，所以**「被包住的先結晶」不一定對**。
+兩種過程會做出一樣的組織，所以<strong>「被包住的先結晶」不一定對</strong>。
 
 ### 超基性岩（M ≥ 90%）
 

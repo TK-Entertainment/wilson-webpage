@@ -54,11 +54,11 @@ description: 岩漿的三種大地構造環境、減壓部分熔融與熔融區�
       { id: "rate", label: "快慢差在哪？", sub: "溫度與擴張速率；Na₈.₀；AML、OCC", to: "3.", tone: 1 },
     ],
     [
-      { id: "know", label: "怎麼知道地殼長什麼樣？", sub: "震測、拖網、潛艇、岩芯、蛇綠岩", to: "4.", tone: 2 },
-      { id: "layer", label: "一層一層是什麼？", sub: "沉積物、熔岩、席狀岩脈、輝長岩", to: "5.", tone: 3 },
+      { id: "layer", label: "往上：地殼一層一層", sub: "沉積物、熔岩、席狀岩脈、輝長岩", to: "5.", tone: 3 },
+      { id: "mantle", label: "留在下面：殘留地函", sub: "lherzolite → harzburgite → dunite；震波非均向", to: "6.", tone: 4 },
     ],
     [
-      { id: "mantle", label: "下面的地函剩什麼？", sub: "lherzolite → harzburgite → dunite；震波非均向", to: "6.", tone: 4 },
+      { id: "know", label: "怎麼知道長這樣？", sub: "震測、拖網、潛艇、岩芯、蛇綠岩", to: "4.", tone: 2 },
       { id: "oph", label: "蛇綠岩真的是中洋脊嗎？", sub: "SSZ、隱沒帶起始、仰衝難易", to: "7.", tone: 5 },
     ],
   ]}
@@ -68,10 +68,10 @@ description: 岩漿的三種大地構造環境、減壓部分熔融與熔融區�
     { from: "melt", to: "rate", label: "熔多少" },
     { from: "melt", to: "layer", label: "岩漿往上堆" },
     { from: "melt", to: "mantle", label: "殘留留在下面" },
-    { from: "know", to: "layer", label: "證據" },
+    { from: "layer", to: "know", label: "憑什麼這樣說" },
     { from: "know", to: "oph", label: "陸上標本" },
   ]}
-  note="讀法：左邊問「岩漿怎麼來」，中間問「堆成什麼」，右邊問「憑什麼這樣說」。熔融產生兩個產物：往上的玄武岩漿（地殼）和留在下面的殘留橄欖岩（地函），兩邊的成分要能加回原本的地函，這是檢查模型最好的方法。"
+  note="讀法：由上往下：岩漿怎麼來 → 堆成什麼、留下什麼 → 憑什麼這樣說。熔融產生兩個產物：往上的玄武岩漿（地殼）和留在下面的殘留橄欖岩（地函），兩邊的成分要能加回原本的地函，這是檢查模型最好的方法。"
 />
 
 ★ = 考試重點。每一節最後有「自我檢測」，先自己回答再打開。標「補充」的內容不在投影片上。
@@ -139,7 +139,7 @@ $$
 h = \frac{0.06\,P_0^2}{\rho_{\text{crust}}\,g}
 $$
 
-代入 $T_p = 1280$ °C：$P_0 \approx 1.84$ GPa（約 57 km），頂端 $F \approx 22\%$、平均約 11%，$h = 0.06\times 1.84^2\ \mathrm{GPa} \div (2900\times 9.8) \approx$ **7.1 km**。和震測量到的海洋地殼 7.1 km（投影片 p.18）一致，也和實驗說的「MORB 是 50–85 km、熔 10–20%」（投影片 p.30）一致。
+代入 $T_p = 1280$ °C：$P_0 \approx 1.84$ GPa（約 57 km），頂端 $F \approx 22\%$、平均約 11%，$h = 0.06\times 1.84^2\ \mathrm{GPa} \div (2900\times 9.8) \approx$ **7.2 km**。和震測量到的海洋地殼 7.1 km（投影片 p.18）幾乎一樣，也和實驗說的「MORB 是 50–85 km、熔 10–20%」（投影片 p.30）一致。
 
 <MeltRegimeDemo />
 

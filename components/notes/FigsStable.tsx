@@ -6,7 +6,7 @@ import "./notes.css";
 
 // 地化 L11（Nov 25：穩定同位素、團簇同位素）的自繪圖與互動圖
 const INK = "currentColor";
-const C = { orange: "var(--orange)", teal: "var(--teal)", gold: "var(--gold)", navy: "var(--navy)", rose: "#d0567a", violet: "#8a6fd1", blue: "#5b8bd9", sage: "var(--sage)" };
+const C = { orange: "var(--orange)", teal: "var(--teal)", gold: "var(--gold)", navy: "#7384c4", rose: "#d0567a", violet: "#8a6fd1", blue: "#5b8bd9", sage: "var(--sage)" };
 const fmt = (x: number, d = 0) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sgn = (x: number, d = 1) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), d);
 const halo = { paintOrder: "stroke" as const, stroke: "hsl(var(--card))", strokeWidth: 3 };
@@ -32,13 +32,13 @@ function Marks({ p }: { p: string }) {
 /* ═════════════ 零點能：重同位素為什麼偏好強鍵 ═════════════ */
 
 export function ZpeFig() {
-  const well = (cx: number, k: number, depth: number) =>
+  const well = (cx: number, k: number) =>
     Array.from({ length: 61 }, (_, i) => {
       const x = -60 + i * 2;
-      const y = 230 - depth + k * x * x * 0.02;
+      const y = 230 - k * x * x * 0.02;
       return [cx + x, y] as [number, number];
     })
-      .filter((p) => p[1] > 40 && p[1] < 235)
+      .filter((p) => p[1] > 60 && p[1] < 235)
       .map((p) => p.join(","))
       .join(" ");
   const lvl = (cx: number, yb: number, e: number, k: number, c: string, s: string, right: boolean) => {
@@ -57,16 +57,16 @@ export function ZpeFig() {
     >
       <svg viewBox="0 0 600 270" className="fg-svg" role="img" aria-label="強鍵與弱鍵的零點能差">
         <Marks p="zp" />
-        <polyline points={well(150, 5.5, 0)} fill="none" stroke={INK} strokeWidth={2} />
-        <polyline points={well(430, 1.6, 0)} fill="none" stroke={INK} strokeWidth={2} />
+        <polyline points={well(150, 5.5)} fill="none" stroke={INK} strokeWidth={2} />
+        <polyline points={well(430, 1.6)} fill="none" stroke={INK} strokeWidth={2} />
         {lvl(150, 230, 92, 5.5, C.orange, "輕", true)}
         {lvl(150, 230, 64, 5.5, C.navy, "重", true)}
         {lvl(430, 230, 44, 1.6, C.orange, "輕", true)}
-        {lvl(430, 230, 33, 1.6, C.navy, "重", true)}
+        {lvl(430, 230, 33, 1.6, C.navy, "重", false)}
         <line x1={96} x2={96} y1={140} y2={164} stroke={C.rose} strokeWidth={2.4} markerStart="url(#zp-r)" markerEnd="url(#zp-r)" />
         <text x={88} y={156} textAnchor="end" style={{ fontSize: 12, fontWeight: 800, fill: C.rose }}>省很多</text>
-        <line x1={362} x2={362} y1={184} y2={199} stroke={C.rose} strokeWidth={2.4} />
-        <text x={354} y={196} textAnchor="end" style={{ fontSize: 12, fontWeight: 800, fill: C.rose }}>省一點</text>
+        <line x1={356} x2={356} y1={184} y2={199} stroke={C.rose} strokeWidth={2.4} />
+        <text x={348} y={196} textAnchor="end" style={{ fontSize: 12, fontWeight: 800, fill: C.rose }}>省一點</text>
         <text x={150} y={254} textAnchor="middle" style={{ fontSize: 13, fontWeight: 900 }}>強鍵（CO₂、方解石的 C–O）</text>
         <text x={430} y={254} textAnchor="middle" style={{ fontSize: 13, fontWeight: 900 }}>弱鍵（水、水氣）</text>
         <text x={20} y={30} style={{ fontSize: 11.5 }}>能量 ↑</text>
@@ -115,8 +115,8 @@ export function RayleighDemo() {
           <circle cx={X(f)} cy={Y(Math.max(-50, vap(f)))} r={5.5} fill={C.blue} stroke={INK} />
           <circle cx={X(f)} cy={Y(Math.max(-50, liq(f)))} r={5.5} fill={C.teal} stroke={INK} />
           <text x={X(0.82)} y={Y(vap(0.82)) + 18} style={{ fontSize: 11, fontWeight: 800, fill: C.blue, ...halo }}>剩下的水氣</text>
-          <text x={X(0.52)} y={Y(liq(0.52)) - 8} style={{ fontSize: 11, fontWeight: 800, fill: C.teal, ...halo }}>這一刻的雨</text>
-          {mode === "open" && <text x={X(0.2)} y={Y(cum(0.2)) - 7} textAnchor="middle" style={{ fontSize: 11, fontWeight: 800, fill: C.orange, ...halo }}>全部雨的平均</text>}
+          <text x={X(0.42)} y={Y((liq(0.42) + vap(0.42)) / 2) + 3} textAnchor="middle" style={{ fontSize: 11, fontWeight: 800, fill: C.teal, ...halo }}>這一刻的雨</text>
+          {mode === "open" && <text x={X(0.2)} y={Y(cum(0.2)) - 8} textAnchor="middle" style={{ fontSize: 11, fontWeight: 800, fill: C.orange, ...halo }}>全部雨的平均</text>}
           <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke={INK} strokeWidth={1.5} />
           <line x1={L} x2={L} y1={T} y2={H - B} stroke={INK} strokeWidth={1.5} />
           <text x={(L + W) / 2} y={H - 5} textAnchor="middle" style={{ fontSize: 11.5 }}>剩下的水氣比例 f（往右 = 下掉越多）</text>
@@ -178,9 +178,9 @@ export function GmwlDemo() {
           <line x1={X(-26)} y1={Y(8 * -26 + 10)} x2={X(3.7)} y2={Y(8 * 3.7 + 10)} stroke={C.teal} strokeWidth={3} />
           <text x={X(-19)} y={Y(-100)} textAnchor="middle" style={{ fontSize: 11, fontWeight: 800, fill: C.teal, ...halo }}>δD = 8δ¹⁸O + 10</text>
           <line x1={X(o0)} y1={Y(d0)} x2={X(o1)} y2={Y(d0 + slope * (o1 - o0))} stroke={C.orange} strokeWidth={3} strokeDasharray="7 4" markerEnd="url(#gm-o)" />
-          <text x={X(o1) - 6} y={Y(d0 + slope * (o1 - o0)) + 20} textAnchor="end" style={{ fontSize: 11, fontWeight: 800, fill: C.orange, ...halo }}>蒸發後的湖水</text>
+          <text x={X(o0) + 18} y={Y(d0) + 22} style={{ fontSize: 11, fontWeight: 800, fill: C.orange, ...halo }}>蒸發後的湖水</text>
           <circle cx={X(0)} cy={Y(0)} r={5} fill={C.navy} stroke={INK} />
-          <text x={X(0) + 8} y={Y(0) + 15} style={{ fontSize: 10.5, ...halo }}>海水</text>
+          <text x={X(0) + 9} y={Y(0) - 6} style={{ fontSize: 10.5, ...halo }}>海水</text>
           <circle cx={X(o0)} cy={Y(d0)} r={6} fill={C.gold} stroke={INK} />
           <text x={X(-24)} y={Y(-196)} style={{ fontSize: 10.5 }}>← 高緯、低溫</text>
           <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke={INK} strokeWidth={1.5} />
@@ -216,7 +216,7 @@ export function GmwlDemo() {
 export function TripleOFig() {
   return (
     <Fig
-      caption="三氧同位素（示意，斜率差被放大）。參考線斜率 λ = 0.528。不同過程沿不同斜率走：液–氣平衡 0.529、水氣在空氣中擴散 0.518、碳酸鹽–水約 0.525。差別很小，但點離參考線的垂直距離 Δ′¹⁷O（單位 per meg，百萬分之一）量得出來。擴散斜率比參考線小，所以從低濕度海面跑出來的水氣 Δ′¹⁷O 偏正，剩下的蒸發水偏負。"
+      caption="三氧同位素（示意，斜率差被放大）。參考線斜率 λ = 0.528。不同過程沿不同斜率走：液–氣平衡 0.529、水氣在空氣中擴散 0.518、碳酸鹽–水約 0.525。差別很小，但點離參考線的垂直距離 Δ′¹⁷O（單位 per meg，百萬分之一）量得出來。往左下走時，擴散斜率比參考線小，點會落在線的上方，所以低濕度海面跑出來的水氣 Δ′¹⁷O 變大，剩下的蒸發水變小。"
       source="課堂投影片（River）p.27–28；Aron et al. (2020)"
     >
       <svg viewBox="0 0 600 300" className="fg-svg" role="img" aria-label="三氧同位素示意圖">
@@ -236,12 +236,12 @@ export function TripleOFig() {
         <circle cx={146} cy={197} r={6} fill={C.orange} stroke={INK} />
         <text x={74} y={180} style={{ fontSize: 11.5, fill: C.orange, fontWeight: 800 }}>海面水氣（擴散 0.518）</text>
         <line x1={146} y1={204} x2={146} y2={226} stroke={C.orange} strokeDasharray="4 3" strokeWidth={2} />
-        <text x={152} y={244} style={{ fontSize: 11.5, fill: C.orange, fontWeight: 800 }}>Δ′¹⁷O &gt; 0</text>
+        <text x={152} y={244} style={{ fontSize: 11.5, fill: C.orange, fontWeight: 800 }}>Δ′¹⁷O 變大</text>
         <line x1={346} y1={134} x2={500} y2={88} stroke={C.rose} strokeWidth={2.4} markerEnd="url(#to-r)" />
         <circle cx={504} cy={87} r={6} fill={C.rose} stroke={INK} />
         <text x={470} y={118} style={{ fontSize: 11.5, fill: C.rose, fontWeight: 800 }}>碳酸鹽（0.525）</text>
         <line x1={504} y1={80} x2={504} y2={58} stroke={C.rose} strokeDasharray="4 3" strokeWidth={2} />
-        <text x={512} y={74} style={{ fontSize: 11.5, fill: C.rose, fontWeight: 800 }}>Δ′¹⁷O &lt; 0</text>
+        <text x={512} y={74} style={{ fontSize: 11.5, fill: C.rose, fontWeight: 800 }}>Δ′¹⁷O 變小</text>
       </svg>
     </Fig>
   );
@@ -496,7 +496,7 @@ export function SoilCarbonDemo() {
           {bar(74, soil, "土壤 CO₂", C.orange)}
           {bar(134, h, "滴水 HCO₃⁻", C.blue)}
           {bar(174, calc, "石筍", C.teal)}
-          <text x={X(-10)} y={162} textAnchor="middle" style={{ fontSize: 9.5, opacity: 0.75 }}>投影片：−14 到 −6</text>
+          <text x={X(-5.4)} y={144} style={{ fontSize: 9.5, opacity: 0.75 }}>投影片：−14 到 −6</text>
         </svg>
         <div className="ix-panel">
           <div className="ix-row">

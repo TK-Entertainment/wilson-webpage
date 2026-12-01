@@ -372,6 +372,16 @@
   background: hsl(var(--card));
   padding: 0.75rem 0.75rem 0;
 }
+.fg-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: hsl(var(--foreground));
+}
+.fg-svg text {
+  fill: currentColor;
+  font-size: 13px;
+}
 .fg-cap {
   margin: 0.5rem -0.75rem 0;
   padding: 0.5rem 0.75rem;
