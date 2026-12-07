@@ -10,6 +10,9 @@
     "seis-4-magnitude",
     "interior-1-earth",
     "interior-2-mantle",
-    "interior-3-geochem"
+    "interior-3-geochem",
+    "interior-4-lowermost",
+    "interior-5-core",
+    "interior-6-las"
   ]
 }

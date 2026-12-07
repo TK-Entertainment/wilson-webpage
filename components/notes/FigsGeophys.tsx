@@ -1079,3 +1079,72 @@ export function SpiderDemo() {
     </figure>
   );
 }
+
+/* ═════════════ 岩石圈：彈性板撓曲（線負載） ═════════════ */
+
+export function FlexureDemo() {
+  const [te, setTe] = useState(25); // 有效彈性厚度 km
+  const [load, setLoad] = useState(1); // 相對負載
+  const E = 7e10, nu = 0.25, g = 9.8, drho = 3300 - 1000;
+  const D = (E * (te * 1000) ** 3) / (12 * (1 - nu * nu));
+  const alpha = Math.pow((4 * D) / (drho * g), 0.25) / 1000; // km
+  const V0 = 8e12 * load; // N/m（線負載，示意）
+  const w0 = (V0 * (alpha * 1000) ** 3) / (8 * D) / 1000; // km
+  const W = 400, H = 220;
+  const xmax = 600;
+  const a = axis(30, 390, 60, 200, -xmax, xmax, -1.2, 6);
+  const xs = Array.from({ length: 241 }, (_, i) => -xmax + i * 5);
+  const w = (x: number) => {
+    const u = Math.abs(x) / alpha;
+    return w0 * Math.exp(-u) * (Math.cos(u) + Math.sin(u));
+  };
+  const curve = poly(xs.map((x) => [a.X(x), a.Y(clamp(w(x), -1.2, 6))]));
+  const xb = Math.PI * alpha; // 前隆位置（w = 0 之後的最大值大約在 πα）
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：板子越厚，凹得越淺、越寬</b>
+        <span>線負載下的彈性板撓曲（例：夏威夷群島壓在太平洋板塊上）</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="彈性岩石圈受線負載的撓曲">
+          <line x1={a.x0} x2={a.x1} y1={a.Y(0)} y2={a.Y(0)} stroke={INK} strokeOpacity={0.3} strokeDasharray="4 3" />
+          <polygon points={`${a.X(-20)},${a.Y(0)} ${a.X(0)},${a.Y(0) - 40} ${a.X(20)},${a.Y(0)}`} fill={C.orange} fillOpacity={0.7} />
+          <text x={a.X(0)} y={a.Y(0) - 46} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>火山島負載</text>
+          <polyline points={curve} fill="none" stroke={C.blue} strokeWidth={2.6} />
+          <line x1={a.X(xb)} x2={a.X(xb)} y1={a.Y(0) - 10} y2={a.Y(0) + 24} stroke={C.rose} strokeDasharray="3 3" />
+          <text x={a.X(xb)} y={a.Y(0) - 14} textAnchor="middle" style={{ fontSize: 9.5, fill: C.rose, ...halo }}>前隆 ≈ πα</text>
+          <text x={a.X(-xb)} y={a.Y(0) - 14} textAnchor="middle" style={{ fontSize: 9.5, fill: C.rose, ...halo }}>前隆</text>
+          <text x={a.X(0) + 6} y={a.Y(Math.min(w0, 6)) + 14} style={{ fontSize: 10.5, fontWeight: 800, ...halo }}>下凹 {fmt(w0, 1)} km</text>
+          {[-600, -300, 0, 300, 600].map((x) => (
+            <text key={x} x={a.X(x)} y={H - 6} textAnchor="middle" style={{ fontSize: 9.5 }}>{x}</text>
+          ))}
+          <text x={a.x1} y={20} textAnchor="end" style={{ fontSize: 10, ...halo }}>距離（km）；垂直方向誇大</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>有效彈性厚度 Tₑ</span><span>{te} km</span></label>
+            <input type="range" min={5} max={60} step={1} value={te} onChange={(e) => setTe(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>負載大小（相對）</span><span>{fmt(load, 1)}×</span></label>
+            <input type="range" min={0.2} max={2} step={0.1} value={load} onChange={(e) => setLoad(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            <button type="button" className="ix-btn" onClick={() => setTe(8)}>年輕、薄的板（中洋脊附近）</button>
+            <button type="button" className="ix-btn" onClick={() => setTe(25)}>夏威夷（約 25–30 km）</button>
+            <button type="button" className="ix-btn" onClick={() => setTe(50)}>老、厚的板</button>
+          </div>
+          <div className="ix-readout">
+            撓曲剛度 D = ETₑ³ / 12(1 − ν²) = <b>{D.toExponential(2)} N·m</b>
+            <br />撓曲參數 α = [4D / (Δρ g)]^(1/4) = <b>{fmt(alpha, 0)} km</b>
+            <br />最大下凹 w₀ = V₀α³ / 8D = <b>{fmt(w0, 2)} km</b>
+          </div>
+          <div className="ix-note">
+            E = 70 GPa、ν = 0.25、Δρ = 地函 − 海水 = 2300 kg/m³；負載是示意值。D ∝ Tₑ³，α ∝ Tₑ^(3/4)：板厚兩倍，撓曲寬約 1.7 倍、深度約剩 0.6 倍。剛度小的板（弱）下凹大、範圍窄；剛度大的板（強）下凹小、波長長，兩側還會翹起一圈前隆。量撓曲的形狀（或對應的重力異常）就能反推 Tₑ，它大約對應 400 °C 等溫線（〈熱 2〉）。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
