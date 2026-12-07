@@ -625,3 +625,222 @@ export function RefractionDemo() {
     </figure>
   );
 }
+
+/* ═════════════ 地震學 3：阻抗與反射、透射係數 ═════════════ */
+
+export function ImpedanceDemo() {
+  const [lr, setLr] = useState(Math.log10(0.2)); // log10(Z₂/Z₁)
+  const r = 10 ** lr;
+  const R = (1 - r) / (1 + r);
+  const T = 2 / (1 + r);
+  const eR = R * R;
+  const eT = r * T * T;
+  const W = 400, H = 190;
+  const base = 120;
+  const bar = (x: number, v: number, c: string, lab: string) => (
+    <g>
+      <rect x={x} y={v >= 0 ? base - v * 45 : base} width={56} height={Math.abs(v) * 45} fill={c} fillOpacity={0.75} />
+      <text x={x + 28} y={(v >= 0 ? base - v * 45 : base + Math.abs(v) * 45) + (v >= 0 ? -5 : 13)} textAnchor="middle" style={{ fontSize: 11, fontWeight: 800, ...halo }}>{fmt(v, 2)}</text>
+      <text x={x + 28} y={H - 6} textAnchor="middle" style={{ fontSize: 10.5 }}>{lab}</text>
+    </g>
+  );
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：從硬岩走進軟土，振幅會變大</b>
+        <span>垂直入射的 SH 波，Z = ρβ</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="反射係數與透射係數">
+          <line x1={20} x2={W - 10} y1={base} y2={base} stroke={INK} strokeWidth={1.2} />
+          {bar(40, 1, INK, "入射 1")}
+          {bar(150, R, C.teal, "反射 R")}
+          {bar(260, T, C.orange, "透射 T")}
+          <text x={W - 12} y={18} textAnchor="end" style={{ fontSize: 10.5, ...halo }}>能量：反射 {fmt(eR * 100, 0)}% ＋ 透射 {fmt(eT * 100, 0)}% = {fmt((eR + eT) * 100, 0)}%</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>阻抗比 Z₂/Z₁</span><span>{fmt(r, r < 0.1 ? 3 : 2)}</span></label>
+            <input type="range" min={-2} max={2} step={0.01} value={lr} onChange={(e) => setLr(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            {[0.01, 0.2, 1.1, 5, 100].map((v) => (
+              <button key={v} type="button" className="ix-btn" onClick={() => setLr(Math.log10(v))}>{v}</button>
+            ))}
+          </div>
+          <div className="ix-readout">
+            R = (Z₁ − Z₂)/(Z₁ + Z₂) = <b>{fmt(R, 3)}</b>
+            <br />T = 2Z₁/(Z₁ + Z₂) = <b>{fmt(T, 3)}</b>
+            <br />{r < 1 ? "走進阻抗低（軟）的介質：透射振幅 > 1" : r > 1 ? "走進阻抗高（硬）的介質：反射反相、透射變小" : "兩邊一樣：完全透射"}
+          </div>
+          <div className="ix-note">
+            按鈕是投影片 p.6–7 的五個例子（0.2 → R = +0.667、T = 1.667；5 → −0.667、0.333……）。振幅可以超過 1，但能量守恆：能量通量 ∝ Z·A²，所以 R² + (Z₂/Z₁)T² = 1。軟的沉積盆地（低阻抗）會把波的振幅放大，還會把能量關在裡面來回反射，地震動拖得很長（投影片 p.8 的盆地陷波）。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ═════════════ 地震學 3：Love 波頻散 ═════════════ */
+
+function loveC(H: number, b1: number, b2: number, T: number, n: number) {
+  // 等密度：μ ∝ β²
+  const w = (2 * Math.PI) / T;
+  const m1 = b1 * b1, m2 = b2 * b2;
+  const f = (c: number) => {
+    const e1 = Math.sqrt(1 / (b1 * b1) - 1 / (c * c));
+    const e2 = Math.sqrt(1 / (c * c) - 1 / (b2 * b2));
+    return w * e1 * H - (n * Math.PI + Math.atan((m2 * e2) / (m1 * e1)));
+  };
+  let lo = b1 * (1 + 1e-7), hi = b2 * (1 - 1e-7);
+  if (f(lo) * f(hi) > 0) return NaN;
+  for (let i = 0; i < 60; i++) {
+    const m = (lo + hi) / 2;
+    if (f(lo) * f(m) <= 0) hi = m;
+    else lo = m;
+  }
+  return (lo + hi) / 2;
+}
+
+export function LoveDispersionDemo() {
+  const [H, setH] = useState(40);
+  const [T, setT] = useState(10);
+  const b1 = 3.5, b2 = 4.5;
+  const W = 400, H0 = 360;
+  const a = axis(46, 250, 22, 200, 0, 60, b2, b1 - 0.05);
+  const Ts = Array.from({ length: 119 }, (_, i) => 1 + i * 0.5);
+  const curves = [0, 1, 2].map((n) => Ts.map((t) => [t, loveC(H, b1, b2, t, n)] as [number, number]).filter(([, c]) => Number.isFinite(c)));
+  const cols = [C.rose, C.blue, C.teal];
+  const c0 = loveC(H, b1, b2, T, 0);
+  // 本徵函數（基態）
+  const z = axis(290, 392, 22, 330, 0, 1, 0, 150);
+  const w = (2 * Math.PI) / T;
+  const e1 = Math.sqrt(1 / (b1 * b1) - 1 / (c0 * c0));
+  const e2 = Math.sqrt(1 / (c0 * c0) - 1 / (b2 * b2));
+  const V = (d: number) => (d <= H ? Math.cos(w * e1 * d) : Math.cos(w * e1 * H) * Math.exp(-w * e2 * (d - H)));
+  const zs = Array.from({ length: 151 }, (_, i) => i);
+  const eig = Number.isFinite(c0) ? poly(zs.map((d) => [z.X(clamp(V(d), -0.2, 1)), z.Y(d)])) : "";
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：Love 波的頻散</b>
+        <span>週期越長，鑽得越深、跑得越快</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H0}`} className="ix-svg" role="img" aria-label="Love 波相速度隨週期變化與深度本徵函數">
+          <Frame a={a} xt={[0, 10, 20, 30, 40, 50, 60]} yt={[3.5, 3.7, 3.9, 4.1, 4.3, 4.5]} xl="週期 T（s）" yl="相速度 c（km/s）" />
+          {curves.map((pts, i) => (
+            <polyline key={i} points={poly(pts.map(([t, c]) => [a.X(t), a.Y(c)]))} fill="none" stroke={cols[i]} strokeWidth={i === 0 ? 2.6 : 1.8} strokeDasharray={i === 0 ? undefined : "5 3"} />
+          ))}
+          {Number.isFinite(c0) && <circle cx={a.X(T)} cy={a.Y(c0)} r={4.5} fill={C.gold} stroke={INK} />}
+          <text x={a.x1 - 2} y={a.Y(b2) + 12} textAnchor="end" style={{ fontSize: 9.5, ...halo }}>β₂ = 4.5（下面的半空間）</text>
+          <text x={a.x1 - 2} y={a.Y(b1) - 4} textAnchor="end" style={{ fontSize: 9.5, ...halo }}>β₁ = 3.5（上層）</text>
+          <g>
+            {["n = 0 基態", "n = 1", "n = 2"].map((s, i) => (
+              <g key={s}>
+                <line x1={60 + i * 70} x2={76 + i * 70} y1={244} y2={244} stroke={cols[i]} strokeWidth={2.2} strokeDasharray={i === 0 ? undefined : "5 3"} />
+                <text x={80 + i * 70} y={248} style={{ fontSize: 9.5 }}>{s}</text>
+              </g>
+            ))}
+          </g>
+          <rect x={z.x0} y={z.Y(0)} width={z.x1 - z.x0} height={z.Y(Math.min(H, 150)) - z.Y(0)} fill={C.gold} fillOpacity={0.12} />
+          <line x1={z.X(0)} x2={z.X(0)} y1={z.y0} y2={z.y1} stroke={INK} strokeOpacity={0.4} />
+          <line x1={z.x0} x2={z.x1} y1={z.Y(H)} y2={z.Y(H)} stroke={INK} strokeDasharray="3 3" />
+          <polyline points={eig} fill="none" stroke={C.rose} strokeWidth={2.4} />
+          {[0, 50, 100, 150].map((d) => (
+            <text key={d} x={z.x0 - 4} y={z.Y(d) + 3.5} textAnchor="end" style={{ fontSize: 9.5 }}>{d}</text>
+          ))}
+          <text x={(z.x0 + z.x1) / 2} y={14} textAnchor="middle" style={{ fontSize: 10 }}>基態的 V(z)</text>
+          <text x={(z.x0 + z.x1) / 2} y={H0 - 14} textAnchor="middle" style={{ fontSize: 10 }}>深度（km）</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>上層厚度 H</span><span>{H} km</span></label>
+            <input type="range" min={5} max={60} step={1} value={H} onChange={(e) => setH(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>週期 T</span><span>{T} s</span></label>
+            <input type="range" min={2} max={60} step={1} value={T} onChange={(e) => setT(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            <button type="button" className="ix-btn" onClick={() => { setH(40); setT(10); }}>p.21：40 km、10 s</button>
+            <button type="button" className="ix-btn" onClick={() => { setH(40); setT(25); }}>40 km、25 s</button>
+            <button type="button" className="ix-btn" onClick={() => { setH(20); setT(10); }}>p.22：20 km、10 s</button>
+          </div>
+          <div className="ix-readout">
+            基態 c = <b>{Number.isFinite(c0) ? fmt(c0, 3) : "—"} km/s</b>
+            <br />波長 λ = cT = {Number.isFinite(c0) ? fmt(c0 * T, 0) : "—"} km
+            <br />半空間裡衰減長度 1/(ωη̂₂) = {Number.isFinite(c0) ? fmt(1 / (w * e2), 0) : "—"} km
+          </div>
+          <div className="ix-note">
+            數值解 tan(ωη₁H) = μ₂η̂₂ / μ₁η₁（兩層密度相同，μ ∝ β²）。三個按鈕重現投影片的 3.566、3.803、3.716 km/s。短週期：幾乎全在慢的上層裡，c → β₁；長週期：大部分能量在快的半空間，c → β₂。每多一個高階模態（n = 1, 2）就多一個節點，而且要週期夠短才存在（截止週期）。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ═════════════ 地震學 4：震源頻譜與規模飽和 ═════════════ */
+
+const M0of = (mw: number) => 10 ** (1.5 * mw + 9.1); // N·m
+const fcOf = (mw: number, ds = 3e6) => 0.49 * 3500 * Math.cbrt(ds / M0of(mw)); // Brune
+const omega = (mw: number, f: number) => M0of(mw) / (1 + (f / fcOf(mw)) ** 2);
+const magAt = (mw: number, f: number) => (Math.log10(omega(mw, f)) - 9.1) / 1.5;
+
+export function MagnitudeSaturationDemo() {
+  const [mw, setMw] = useState(7);
+  const W = 420, H = 300;
+  const a = axis(50, 230, 20, 250, -3, 1, 13, 23); // log f, log Ω
+  const lfs = Array.from({ length: 81 }, (_, i) => -3 + i * 0.05);
+  const spec = (m: number) => poly(lfs.map((lf) => [a.X(lf), a.Y(clamp(Math.log10(omega(m, 10 ** lf)), 13, 23))]));
+  const b = axis(276, 410, 20, 250, 3, 9.5, 3, 9.5);
+  const ms = Array.from({ length: 66 }, (_, i) => 3 + i * 0.1);
+  const line = (f: number) => poly(ms.map((m) => [b.X(m), b.Y(clamp(magAt(m, f), 3, 9.5))]));
+  const fc = fcOf(mw);
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：固定週期量振幅，大地震會「量不大」</b>
+        <span>ω⁻² 震源模型、應力降固定 3 MPa</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="震源頻譜與規模飽和">
+          <Frame a={a} xt={[-3, -2, -1, 0, 1]} yt={[13, 15, 17, 19, 21, 23]} xl="log₁₀ 頻率（Hz）" yl="log₁₀ 頻譜振幅（N·m）" />
+          <line x1={a.X(Math.log10(0.05))} x2={a.X(Math.log10(0.05))} y1={a.y0} y2={a.y1} stroke={C.blue} strokeDasharray="4 3" />
+          <text x={a.X(Math.log10(0.05)) + 3} y={a.y1 - 4} style={{ fontSize: 9.5, fill: C.blue, ...halo }}>20 s（Ms）</text>
+          <line x1={a.X(0)} x2={a.X(0)} y1={a.y0} y2={a.y1} stroke={C.teal} strokeDasharray="4 3" />
+          <text x={a.X(0) + 3} y={a.y1 - 16} style={{ fontSize: 9.5, fill: C.teal, ...halo }}>1 s（mb）</text>
+          {[3, 4, 5, 6, 7, 8, 9].map((m) => (
+            <polyline key={m} points={spec(m)} fill="none" stroke={INK} strokeOpacity={0.18} strokeWidth={1} />
+          ))}
+          <polyline points={spec(mw)} fill="none" stroke={C.rose} strokeWidth={2.6} />
+          <circle cx={a.X(Math.log10(fc))} cy={a.Y(Math.log10(omega(mw, fc)))} r={4} fill={C.gold} stroke={INK} />
+          <Frame a={b} xt={[4, 6, 8]} yt={[4, 5, 6, 7, 8, 9]} xl="真正的 Mw" yl="量到的規模" />
+          <line x1={b.X(3)} y1={b.Y(3)} x2={b.X(9.5)} y2={b.Y(9.5)} stroke={C.rose} strokeWidth={2} />
+          <polyline points={line(0.05)} fill="none" stroke={C.blue} strokeWidth={2.2} />
+          <polyline points={line(1)} fill="none" stroke={C.teal} strokeWidth={2.2} />
+          <line x1={b.X(mw)} x2={b.X(mw)} y1={b.y0} y2={b.y1} stroke={INK} strokeOpacity={0.35} />
+          <text x={b.X(9.3)} y={b.Y(9.2)} textAnchor="end" style={{ fontSize: 9.5, fill: C.rose, ...halo }}>Mw</text>
+          <text x={b.X(9.3)} y={b.Y(magAt(9.3, 0.05)) - 4} textAnchor="end" style={{ fontSize: 9.5, fill: C.blue, ...halo }}>20 s</text>
+          <text x={b.X(9.3)} y={b.Y(magAt(9.3, 1)) - 4} textAnchor="end" style={{ fontSize: 9.5, fill: C.teal, ...halo }}>1 s</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>矩規模 Mw</span><span>{fmt(mw, 1)}</span></label>
+            <input type="range" min={3} max={9.5} step={0.1} value={mw} onChange={(e) => setMw(+e.target.value)} />
+          </div>
+          <div className="ix-readout">
+            M₀ = 10^(1.5Mw + 9.1) = <b>{M0of(mw).toExponential(2)} N·m</b>
+            <br />角頻率 f_c ≈ <b>{fc >= 1 ? fmt(fc, 1) : fc >= 0.01 ? fmt(fc, 3) : fc.toExponential(1)} Hz</b>（週期 {fmt(1 / fc, 1 / fc < 10 ? 1 : 0)} s）
+            <br />用 20 s 量 ≈ <b>{fmt(magAt(mw, 0.05), 1)}</b>；用 1 s 量 ≈ <b>{fmt(magAt(mw, 1), 1)}</b>
+          </div>
+          <div className="ix-note">
+            簡化模型（補充）：Brune 頻譜 M₀/(1 + (f/f_c)²)，f_c = 0.49β(Δσ/M₀)^(1/3)、β = 3.5 km/s。「量到的規模」= 把那個頻率的振幅當成 M₀ 換算。f_c 比量測頻率高時（小地震），量到的就是平台，三個規模一致；地震一大、f_c 掉到量測頻率以下，振幅只隨 M₀^(1/3) 長，規模就飽和。真實的 mb 大約在 6–6.5、Ms 在 8 出頭飽和，這個模型給出的量級相同。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
