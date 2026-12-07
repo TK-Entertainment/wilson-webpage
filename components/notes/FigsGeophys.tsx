@@ -1,0 +1,451 @@
+"use client";
+
+import { useState } from "react";
+import "./notes.css";
+
+// 114-2 地球物理原理（Fowler《The Solid Earth》）的互動圖
+const INK = "currentColor";
+const C = { orange: "var(--orange)", teal: "var(--teal)", gold: "var(--gold)", rose: "#d0567a", violet: "#8a6fd1", blue: "#5b8bd9", sage: "var(--sage)" };
+const fmt = (x: number, d = 0) => (Number.isFinite(x) ? x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—");
+const halo = { paintOrder: "stroke" as const, stroke: "hsl(var(--card))", strokeWidth: 3 };
+const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+const YR = 3.156e7;
+const MA = 3.156e13;
+
+/** 誤差函數（Abramowitz & Stegun 7.1.26，誤差 < 1.5e-7） */
+export function erf(x: number) {
+  const s = Math.sign(x);
+  const a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return s * y;
+}
+
+function Marks({ p }: { p: string }) {
+  return (
+    <defs>
+      {[
+        ["k", "currentColor"],
+        ["o", C.orange],
+        ["t", C.teal],
+        ["r", C.rose],
+        ["b", C.blue],
+      ].map(([id, c]) => (
+        <marker key={id} id={`${p}-${id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" style={{ fill: c }} />
+        </marker>
+      ))}
+    </defs>
+  );
+}
+
+type Axis = { x0: number; x1: number; y0: number; y1: number; X: (v: number) => number; Y: (v: number) => number };
+function axis(px0: number, px1: number, py0: number, py1: number, vx0: number, vx1: number, vy0: number, vy1: number): Axis {
+  return {
+    x0: px0,
+    x1: px1,
+    y0: py0,
+    y1: py1,
+    X: (v) => px0 + ((v - vx0) / (vx1 - vx0)) * (px1 - px0),
+    Y: (v) => py0 + ((v - vy0) / (vy1 - vy0)) * (py1 - py0),
+  };
+}
+const poly = (pts: [number, number][]) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+
+function Frame({ a, xt, yt, xl, yl, xTop = false }: { a: Axis; xt: number[]; yt: number[]; xl: string; yl: string; xTop?: boolean }) {
+  const yAxisPx = xTop ? a.y0 : a.y1;
+  return (
+    <g>
+      {yt.map((v) => (
+        <g key={`y${v}`}>
+          <line x1={a.x0} x2={a.x1} y1={a.Y(v)} y2={a.Y(v)} stroke={INK} strokeOpacity={0.1} />
+          <text x={a.x0 - 4} y={a.Y(v) + 3.5} textAnchor="end" style={{ fontSize: 9.5 }}>{v}</text>
+        </g>
+      ))}
+      {xt.map((v) => (
+        <g key={`x${v}`}>
+          <line x1={a.X(v)} x2={a.X(v)} y1={a.y0} y2={a.y1} stroke={INK} strokeOpacity={0.07} />
+          <text x={a.X(v)} y={xTop ? a.y0 - 5 : a.y1 + 12} textAnchor="middle" style={{ fontSize: 9.5 }}>{v}</text>
+        </g>
+      ))}
+      <line x1={a.x0} x2={a.x0} y1={Math.min(a.y0, a.y1)} y2={Math.max(a.y0, a.y1)} stroke={INK} strokeWidth={1.3} />
+      <line x1={a.x0} x2={a.x1} y1={yAxisPx} y2={yAxisPx} stroke={INK} strokeWidth={1.3} />
+      <text x={(a.x0 + a.x1) / 2} y={xTop ? a.y0 - 17 : a.y1 + 25} textAnchor="middle" style={{ fontSize: 10.5 }}>{xl}</text>
+      <text x={a.x0 - 28} y={(a.y0 + a.y1) / 2} transform={`rotate(-90 ${a.x0 - 28} ${(a.y0 + a.y1) / 2})`} textAnchor="middle" style={{ fontSize: 10.5 }}>{yl}</text>
+    </g>
+  );
+}
+
+/* ═════════════ 熱 1：穩態地溫曲線（兩層熱源） ═════════════ */
+
+export function GeothermDemo() {
+  const [qm, setQm] = useState(21); // mW/m²
+  const [A1, setA1] = useState(2.5); // µW/m³
+  const [A2, setA2] = useState(0.4);
+  const [z1, setZ1] = useState(20); // km
+  const [z2, setZ2] = useState(36);
+  const [k, setK] = useState(2.5);
+  const Z2 = Math.max(z2, z1);
+  // 往上的熱流 q(z) = q0 − ∫A dz；溫度 T = ∫ q/k dz（單位：mW/m²、µW/m³、km → °C）
+  const q0 = qm + A1 * z1 + A2 * (Z2 - z1);
+  const T = (z: number) => {
+    if (z <= z1) return (q0 * z - (A1 * z * z) / 2) / k;
+    const T1 = (q0 * z1 - (A1 * z1 * z1) / 2) / k;
+    const qz1 = q0 - A1 * z1;
+    if (z <= Z2) return T1 + (qz1 * (z - z1) - (A2 * (z - z1) ** 2) / 2) / k;
+    const T2 = T1 + (qz1 * (Z2 - z1) - (A2 * (Z2 - z1) ** 2) / 2) / k;
+    return T2 + (qm * (z - Z2)) / k;
+  };
+  const W = 400, H = 330;
+  const a = axis(52, W - 12, 40, H - 16, 0, 1200, 0, 50);
+  const zs = Array.from({ length: 101 }, (_, i) => i * 0.5);
+  const curve = poly(zs.map((z) => [a.X(clamp(T(z), 0, 1200)), a.Y(z)]));
+  const naive = poly(zs.map((z) => [a.X(clamp((q0 * z) / k, 0, 1200)), a.Y(z)]));
+  const presets: [string, number, number, number, number, number, number][] = [
+    ["作業 4(b)", 21, 2.5, 0.4, 20, 36, 2.5],
+    ["沒有熱源", 60, 0, 0, 20, 36, 2.5],
+    ["古老地盾", 21, 1.2, 0.3, 14, 40, 3.0],
+    ["花崗岩多的年輕造山帶", 40, 3.5, 0.6, 15, 35, 2.5],
+  ];
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：熱源放在哪裡，地溫曲線就怎麼彎</b>
+        <span>上層熱源 A₁、下層 A₂、底部熱流 q_m</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="兩層熱源的穩態地溫曲線">
+          <rect x={a.x0} y={a.Y(0)} width={a.x1 - a.x0} height={a.Y(z1) - a.Y(0)} fill={C.orange} fillOpacity={0.1} />
+          <rect x={a.x0} y={a.Y(z1)} width={a.x1 - a.x0} height={a.Y(Z2) - a.Y(z1)} fill={C.gold} fillOpacity={0.08} />
+          <Frame a={a} xt={[0, 200, 400, 600, 800, 1000, 1200]} yt={[0, 10, 20, 30, 40, 50]} xl="溫度（°C）" yl="深度（km）" xTop />
+          <text x={a.x1 - 4} y={a.Y(z1 / 2) + 4} textAnchor="end" style={{ fontSize: 10, fontWeight: 700, fill: C.orange, ...halo }}>A₁ = {fmt(A1, 1)}</text>
+          {Z2 > z1 && <text x={a.x1 - 4} y={a.Y((z1 + Z2) / 2) + 4} textAnchor="end" style={{ fontSize: 10, fontWeight: 700, ...halo }}>A₂ = {fmt(A2, 1)}</text>}
+          <text x={a.x1 - 4} y={a.Y(Math.min(49, Z2 + 5)) + 4} textAnchor="end" style={{ fontSize: 10, ...halo }}>A = 0（地函）</text>
+          <polyline points={naive} fill="none" stroke={INK} strokeOpacity={0.5} strokeWidth={1.6} strokeDasharray="5 4" />
+          <polyline points={curve} fill="none" stroke={C.rose} strokeWidth={2.8} />
+          <circle cx={a.X(T(z1))} cy={a.Y(z1)} r={4} fill={C.gold} stroke={INK} />
+          <circle cx={a.X(clamp(T(Z2), 0, 1200))} cy={a.Y(Z2)} r={4} fill={C.gold} stroke={INK} />
+          <text x={a.X(clamp((q0 * 30) / k, 0, 1100)) + 6} y={a.Y(30)} style={{ fontSize: 9.5, ...halo }}>照地表梯度直接外插</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>底部（地函）熱流 q_m</span><span>{qm} mW/m²</span></label>
+            <input type="range" min={10} max={70} step={1} value={qm} onChange={(e) => setQm(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>上層熱生成 A₁</span><span>{fmt(A1, 1)} µW/m³</span></label>
+            <input type="range" min={0} max={4} step={0.1} value={A1} onChange={(e) => setA1(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>下層熱生成 A₂</span><span>{fmt(A2, 1)} µW/m³</span></label>
+            <input type="range" min={0} max={1.5} step={0.1} value={A2} onChange={(e) => setA2(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>上層底部 z₁</span><span>{z1} km</span></label>
+            <input type="range" min={4} max={36} step={1} value={z1} onChange={(e) => setZ1(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>下層底部 z₂</span><span>{Z2} km</span></label>
+            <input type="range" min={4} max={46} step={1} value={z2} onChange={(e) => setZ2(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>熱傳導係數 k</span><span>{fmt(k, 1)} W m⁻¹ °C⁻¹</span></label>
+            <input type="range" min={1.5} max={4} step={0.1} value={k} onChange={(e) => setK(+e.target.value)} />
+          </div>
+          <div className="ix-readout">
+            地表熱流 q₀ = q_m + A₁z₁ + A₂(z₂ − z₁) = <b>{fmt(q0, 1)} mW/m²</b>
+            <br />地表梯度 = q₀/k = {fmt(q0 / k, 1)} °C/km
+            <br />T(z₁) = <b>{fmt(T(z1), 0)} °C</b>，T(z₂) = <b>{fmt(T(Z2), 0)} °C</b>
+          </div>
+          <div className="ix-btns">
+            {presets.map(([s, a1, a2, a3, a4, a5, a6]) => (
+              <button key={s} type="button" className="ix-btn" onClick={() => { setQm(a1); setA1(a2); setA2(a3); setZ1(a4); setZ2(a5); setK(a6); }}>{s}</button>
+            ))}
+          </div>
+          <div className="ix-note">
+            虛線是「把地表量到的梯度直接往下延伸」。放射性熱源越集中在淺處，真正的曲線越早往左彎：熱流有一部分是淺處自己產生的，往下走就少了這一份，梯度變小。所以只拿地表梯度外插，會把深處的溫度高估很多。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ═════════════ 熱 2：岩脈冷卻（Eq. 7.37） ═════════════ */
+
+const TIMES: [string, number][] = [
+  ["1 小時", 3600],
+  ["1 天", 86400],
+  ["2 天", 2 * 86400],
+  ["1 週", 7 * 86400],
+  ["1 個月", 2.592e6],
+  ["1 年", YR],
+  ["10 年", 10 * YR],
+  ["100 年", 100 * YR],
+];
+
+export function DykeCoolingDemo() {
+  const [w, setW] = useState(1); // 半寬 m
+  const [lt, setLt] = useState(Math.log10(7 * 86400)); // log10 秒
+  const T0 = 1000;
+  const kap = 1e-6;
+  const t = 10 ** lt;
+  const s = 2 * Math.sqrt(kap * t);
+  const Tx = (x: number) => (T0 / 2) * (erf((w - x) / s) + erf((w + x) / s));
+  const W = 400, H = 330;
+  const a = axis(46, W - 12, 18, 186, -4, 4, 1000, 0);
+  const xs = Array.from({ length: 161 }, (_, i) => -4 + i * 0.05);
+  const prof = poly(xs.map((u) => [a.X(u), a.Y(Tx(u * w))]));
+  // 下圖：中心溫度隨時間
+  const b = axis(46, W - 12, 222, 300, 3, 10, 1000, 0);
+  const lts = Array.from({ length: 141 }, (_, i) => 3 + i * 0.05);
+  const centre = poly(lts.map((l) => [b.X(l), b.Y(T0 * erf(w / (2 * Math.sqrt(kap * 10 ** l))))]));
+  const Tc = Tx(0);
+  const tau = (w * w) / kap;
+  const label = (sec: number) => (sec < 86400 ? `${fmt(sec / 3600, 1)} 小時` : sec < 60 * 86400 ? `${fmt(sec / 86400, 1)} 天` : sec < 2 * YR ? `${fmt(sec / 2.592e6, 1)} 個月` : `${fmt(sec / YR, 1)} 年`);
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：岩脈怎麼冷下來</b>
+        <span>先猜：寬度加倍，冷卻時間變幾倍？</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="岩脈冷卻的誤差函數解">
+          <rect x={a.X(-1)} y={a.y0} width={a.X(1) - a.X(-1)} height={a.y1 - a.y0} fill={C.orange} fillOpacity={0.12} />
+          <text x={a.X(0)} y={a.y1 - 6} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>岩脈（寬 2w）</text>
+          <text x={a.X(-2.6)} y={a.y1 - 6} textAnchor="middle" style={{ fontSize: 10, ...halo }}>圍岩</text>
+          <text x={a.X(2.6)} y={a.y1 - 6} textAnchor="middle" style={{ fontSize: 10, ...halo }}>圍岩</text>
+          <Frame a={a} xt={[-4, -3, -2, -1, 0, 1, 2, 3, 4]} yt={[0, 250, 500, 750, 1000]} xl="x / w" yl="T（°C）" />
+          <polyline points={poly([[a.X(-4), a.Y(0)], [a.X(-1), a.Y(0)], [a.X(-1), a.Y(1000)], [a.X(1), a.Y(1000)], [a.X(1), a.Y(0)], [a.X(4), a.Y(0)]])} fill="none" stroke={INK} strokeOpacity={0.45} strokeDasharray="4 3" />
+          <polyline points={prof} fill="none" stroke={C.rose} strokeWidth={2.8} />
+          <circle cx={a.X(0)} cy={a.Y(Tc)} r={4} fill={C.gold} stroke={INK} />
+          <text x={a.X(0) + 7} y={a.Y(Tc) - 6} style={{ fontSize: 10.5, fontWeight: 800, ...halo }}>{fmt(Tc, 0)} °C</text>
+          <Frame a={b} xt={[3, 4, 5, 6, 7, 8, 9, 10]} yt={[0, 500, 1000]} xl="log₁₀ 時間（秒）　4 ≈ 3 小時、6 ≈ 12 天、7.5 ≈ 1 年、9.5 ≈ 100 年" yl="中心 T" />
+          <polyline points={centre} fill="none" stroke={C.teal} strokeWidth={2.2} />
+          <line x1={b.X(lt)} x2={b.X(lt)} y1={b.y0} y2={b.y1} stroke={C.rose} strokeWidth={1.4} />
+          <circle cx={b.X(lt)} cy={b.Y(Tc)} r={3.5} fill={C.rose} />
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>岩脈半寬 w</span><span>{fmt(w, 1)} m（總寬 {fmt(2 * w, 1)} m）</span></label>
+            <input type="range" min={0.5} max={10} step={0.5} value={w} onChange={(e) => setW(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>經過時間</span><span>{label(t)}</span></label>
+            <input type="range" min={3} max={10} step={0.02} value={lt} onChange={(e) => setLt(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            {TIMES.map(([s2, sec]) => (
+              <button key={s2} type="button" className="ix-btn" onClick={() => setLt(Math.log10(sec))}>{s2}</button>
+            ))}
+          </div>
+          <div className="ix-readout">
+            中心 T = T₀ erf(w / 2√κt) = <b>{fmt(Tc, 0)} °C</b>
+            <br />接觸面 T(w) = {fmt(Tx(w), 0)} °C；離接觸面 w 處 = {fmt(Tx(2 * w), 0)} °C
+            <br />特徵時間 τ = w²/κ = <b>{label(tau)}</b>（中心降到約一半）
+          </div>
+          <div className="ix-note">
+            T₀ = 1000 °C、κ = 10⁻⁶ m²/s。w = 1 m 時按「1 週、1 個月、1 年」會看到 637、340、100 °C，就是投影片 p.4 的 640、340、100。把 w 改成 2 m 再找「中心 100 °C」，時間變 4 倍：答案只依賴 w/√(κt)，所以 t ∝ w²。圍岩最高只被加熱到 T₀/2（接觸面），離接觸面 w 處最高約 T₀/4，所以接觸變質帶很窄。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ═════════════ 熱 2：海洋岩石圈冷卻（半空間 vs 板塊模型） ═════════════ */
+
+const HS = { Ta: 1365, alpha: 3.1e-5, k: 3.138, kap: 0.804e-6, rhoA: 3330, rhoW: 1000, dr: 2.6 };
+const GDH = { L: 95e3, Ta: 1450, alpha: 3.1e-5, k: 3.138, kap: 0.804e-6, rhoA: 3330, rhoW: 1000, dr: 2.6 };
+
+export function hsDepth(tMa: number) {
+  const t = tMa * MA;
+  return HS.dr + ((2 * HS.rhoA * HS.alpha * HS.Ta) / (HS.rhoA - HS.rhoW)) * Math.sqrt((HS.kap * t) / Math.PI) / 1000;
+}
+export function hsQ(tMa: number) {
+  return ((HS.k * HS.Ta) / Math.sqrt(Math.PI * HS.kap * tMa * MA)) * 1000;
+}
+export function plateDepth(tMa: number) {
+  const t = tMa * MA;
+  let s = 0;
+  for (let n = 1; n < 80; n += 2) s += Math.exp((-n * n * Math.PI * Math.PI * GDH.kap * t) / (GDH.L * GDH.L)) / (n * n);
+  return GDH.dr + ((GDH.rhoA * GDH.alpha * GDH.Ta * GDH.L) / (2 * (GDH.rhoA - GDH.rhoW))) * (1 - (8 / (Math.PI * Math.PI)) * s) / 1000;
+}
+export function plateQ(tMa: number) {
+  const t = tMa * MA;
+  let s = 0;
+  for (let n = 1; n < 400; n++) {
+    const e = Math.exp((-n * n * Math.PI * Math.PI * GDH.kap * t) / (GDH.L * GDH.L));
+    s += e;
+    if (e < 1e-9) break;
+  }
+  return ((GDH.k * GDH.Ta) / GDH.L) * (1 + 2 * s) * 1000;
+}
+function plateT(zKm: number, tMa: number) {
+  const z = zKm * 1000;
+  if (z >= GDH.L) return GDH.Ta;
+  const t = tMa * MA;
+  let s = z / GDH.L;
+  for (let n = 1; n < 120; n++) s += (2 / (n * Math.PI)) * Math.sin((n * Math.PI * z) / GDH.L) * Math.exp((-n * n * Math.PI * Math.PI * GDH.kap * t) / (GDH.L * GDH.L));
+  return GDH.Ta * s;
+}
+const hsT = (zKm: number, tMa: number) => HS.Ta * erf((zKm * 1000) / (2 * Math.sqrt(HS.kap * tMa * MA)));
+
+export function OceanCoolingDemo() {
+  const [age, setAge] = useState(50);
+  const W = 420, H = 430;
+  const A = axis(44, 200, 26, 160, 0, 180, 2, 7);
+  const B = axis(256, 410, 26, 160, 0, 180, 0, 300);
+  const G = axis(60, 410, 236, 400, 0, 1500, 0, 150);
+  const ages = Array.from({ length: 181 }, (_, i) => Math.max(i, 0.3));
+  const dHS = poly(ages.map((t) => [A.X(t), A.Y(clamp(hsDepth(t), 2, 7))]));
+  const dPl = poly(ages.map((t) => [A.X(t), A.Y(plateDepth(t))]));
+  const qHS = poly(ages.filter((t) => t >= 1.5).map((t) => [B.X(t), B.Y(clamp(hsQ(t), 0, 300))]));
+  const qPl = poly(ages.filter((t) => t >= 1.5).map((t) => [B.X(t), B.Y(clamp(plateQ(t), 0, 300))]));
+  const zs = Array.from({ length: 151 }, (_, i) => i);
+  const gHS = poly(zs.map((z) => [G.X(hsT(z, age)), G.Y(z)]));
+  const gPl = poly(zs.map((z) => [G.X(plateT(z, age)), G.Y(z)]));
+  // 二分法：HS 的 1100 °C 等溫面深度
+  const inv = (target: number) => {
+    let lo = 0, hi = 400;
+    for (let i = 0; i < 60; i++) {
+      const m = (lo + hi) / 2;
+      if (hsT(m, age) < target) lo = m;
+      else hi = m;
+    }
+    return (lo + hi) / 2;
+  };
+  const zHS = inv(1100);
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：海洋板塊越老，越深、越冷</b>
+        <span>拖年齡，看兩個模型在 70 Ma 之後分家</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="半空間冷卻模型與板塊模型的海床深度、熱流與地溫曲線">
+          <Frame a={A} xt={[0, 60, 120, 180]} yt={[2, 3, 4, 5, 6, 7]} xl="年齡（Ma）" yl="海床深度（km）" />
+          <polyline points={dHS} fill="none" stroke={C.blue} strokeWidth={2.2} strokeDasharray="6 4" />
+          <polyline points={dPl} fill="none" stroke={C.rose} strokeWidth={2.4} />
+          <circle cx={A.X(age)} cy={A.Y(clamp(hsDepth(age), 2, 7))} r={3.5} fill={C.blue} />
+          <circle cx={A.X(age)} cy={A.Y(plateDepth(age))} r={3.5} fill={C.rose} />
+          <Frame a={B} xt={[0, 60, 120, 180]} yt={[0, 100, 200, 300]} xl="年齡（Ma）" yl="熱流（mW/m²）" />
+          <polyline points={qHS} fill="none" stroke={C.blue} strokeWidth={2.2} strokeDasharray="6 4" />
+          <polyline points={qPl} fill="none" stroke={C.rose} strokeWidth={2.4} />
+          <line x1={B.X(age)} x2={B.X(age)} y1={B.y0} y2={B.y1} stroke={INK} strokeOpacity={0.35} />
+          <Frame a={G} xt={[0, 300, 600, 900, 1200, 1500]} yt={[0, 50, 100, 150]} xl={`${age} Ma 的地溫曲線　溫度（°C）`} yl="深度（km）" />
+          <line x1={G.x0} x2={G.x1} y1={G.Y(95)} y2={G.Y(95)} stroke={C.rose} strokeOpacity={0.5} strokeDasharray="3 3" />
+          <text x={G.x1 - 2} y={G.Y(95) - 4} textAnchor="end" style={{ fontSize: 9.5, fill: C.rose, ...halo }}>板塊模型的底：L = 95 km、1450 °C</text>
+          <polyline points={gHS} fill="none" stroke={C.blue} strokeWidth={2.2} strokeDasharray="6 4" />
+          <polyline points={gPl} fill="none" stroke={C.rose} strokeWidth={2.4} />
+          <g>
+            <line x1={70} x2={92} y1={420} y2={420} stroke={C.blue} strokeWidth={2.2} strokeDasharray="6 4" />
+            <text x={96} y={424} style={{ fontSize: 10 }}>半空間（HS）</text>
+            <line x1={190} x2={212} y1={420} y2={420} stroke={C.rose} strokeWidth={2.4} />
+            <text x={216} y={424} style={{ fontSize: 10 }}>板塊模型（GDH1）</text>
+          </g>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>海洋板塊年齡</span><span>{age} Ma</span></label>
+            <input type="range" min={1} max={180} step={1} value={age} onChange={(e) => setAge(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            {[5, 20, 50, 70, 120, 180].map((t) => (
+              <button key={t} type="button" className="ix-btn" aria-pressed={age === t} onClick={() => setAge(t)}>{t} Ma</button>
+            ))}
+          </div>
+          <div className="ix-readout">
+            深度：HS <b>{fmt(hsDepth(age), 2)} km</b>、板塊 <b>{fmt(plateDepth(age), 2)} km</b>
+            <br />熱流：HS {fmt(hsQ(age), 0)}、板塊 {fmt(plateQ(age), 0)} mW/m²
+            <br />HS 的 1100 °C 等溫面在 {fmt(zHS, 0)} km
+          </div>
+          <div className="ix-note">
+            兩條線都是用 Fowler Table 7.4 的參數直接算的（HS：Tₐ = 1365 °C；GDH1：L = 95 km、Tₐ = 1450 °C；兩者 α = 3.1×10⁻⁵、k = 3.138、κ = 0.804×10⁻⁶）。年輕時兩個模型幾乎一樣，深度都隨 √t 增加；板塊模型的底部固定在 95 km，約 70 Ma 以後「底下的熱補上來」，深度停在 5.65 km、熱流停在 kTₐ/L ≈ 48 mW/m²。真正的老海床確實變平，這是板塊模型贏的地方。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ═════════════ 熱 3：熱流區 Q₀ = Q_r + D·A₀，以及為什麼是指數遞減 ═════════════ */
+
+const PROV: [string, number, number, number][] = [
+  // 名稱、平均 Q₀、Q_r（mW/m²）、D（km）— Fowler Table 7.6（Sclater et al., 1980）
+  ["盆嶺區（美國）", 92, 59, 9.4],
+  ["內華達山脈（美國）", 39, 17, 10.1],
+  ["美國東部", 57, 33, 7.5],
+  ["蘇必略省（加拿大地盾）", 39, 21, 14.4],
+  ["英國", 59, 24, 16.0],
+  ["西澳", 39, 26, 4.5],
+  ["中澳", 83, 27, 11.1],
+  ["烏克蘭地盾", 37, 25, 7.1],
+];
+
+export function HeatFlowProvinceDemo() {
+  const [p, setP] = useState(2);
+  const [ero, setEro] = useState(0); // km
+  const [model, setModel] = useState<"exp" | "slab">("exp");
+  const [name, , Qr, D] = PROV[p];
+  const W = 400, H = 300;
+  const a = axis(48, W - 14, 270, 20, 0, 8, 0, 140);
+  // 示意的岩體：剝蝕前都在直線上
+  const A0s = [1, 2, 3, 4.5, 6, 7.5];
+  const pts = A0s.map((A0) => {
+    if (model === "exp") {
+      const An = A0 * Math.exp(-ero / D);
+      return { A: An, Q: Qr + D * An };
+    }
+    // 均勻厚度 D 的放射層：A₀ 不變，層變薄
+    const left = Math.max(D - ero, 0);
+    return { A: left > 0 ? A0 : 0, Q: Qr + A0 * left };
+  });
+  const line = poly([[a.X(0), a.Y(Qr)], [a.X(8), a.Y(Qr + D * 8)]].map(([x, y]) => [x, Math.max(y, a.y1)] as [number, number]));
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：剝蝕之後，點還在不在同一條線上？</b>
+        <span>先猜：哪一種熱源分布能讓直線關係保留下來</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="熱流區的地表熱流與地表熱生成線性關係">
+          <Frame a={a} xt={[0, 2, 4, 6, 8]} yt={[0, 20, 40, 60, 80, 100, 120, 140]} xl="地表岩石的熱生成 A₀（µW/m³）" yl="地表熱流 Q₀（mW/m²）" />
+          <polyline points={line} fill="none" stroke={C.teal} strokeWidth={2} />
+          <text x={a.X(0) + 4} y={a.Y(Qr) - 6} style={{ fontSize: 10, fill: C.teal, fontWeight: 700, ...halo }}>截距 Q_r = {Qr}</text>
+          {A0s.map((A0, i) => (
+            <circle key={`o${i}`} cx={a.X(A0)} cy={a.Y(Qr + D * A0)} r={4.5} fill="none" stroke={INK} strokeOpacity={0.35} strokeDasharray="2 2" />
+          ))}
+          {pts.map((q, i) => (
+            <circle key={`n${i}`} cx={a.X(q.A)} cy={a.Y(Math.min(q.Q, 140))} r={4.5} fill={model === "exp" ? C.orange : C.rose} stroke={INK} />
+          ))}
+          <text x={a.x1 - 4} y={a.y1 + 14} textAnchor="end" style={{ fontSize: 10, ...halo }}>斜率 = D = {D} km</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>熱流區（Table 7.6）</span><span>{name}</span></label>
+            <input type="range" min={0} max={PROV.length - 1} step={1} value={p} onChange={(e) => { setP(+e.target.value); setEro(0); }} />
+          </div>
+          <div className="ix-btns">
+            <button type="button" className="ix-btn" aria-pressed={model === "exp"} onClick={() => setModel("exp")}>A 隨深度指數遞減</button>
+            <button type="button" className="ix-btn" aria-pressed={model === "slab"} onClick={() => setModel("slab")}>A 均勻、厚 D 的一層</button>
+          </div>
+          <div className="ix-row">
+            <label><span>剝蝕掉的厚度</span><span>{fmt(ero, 1)} km</span></label>
+            <input type="range" min={0} max={12} step={0.5} value={ero} onChange={(e) => setEro(+e.target.value)} />
+          </div>
+          <div className="ix-readout">
+            {model === "exp" ? (
+              <>剝掉 Δz 後：A₀′ = A₀e^(−Δz/D)，Q₀′ = Q_r + D·A₀′ → <b>點沿著同一條線往左下滑</b></>
+            ) : (
+              <>剝掉 Δz 後：A₀ 不變、層變薄，Q₀′ = Q_r + A₀(D − Δz) → <b>點垂直往下掉，離開直線</b></>
+            )}
+          </div>
+          <div className="ix-note">
+            空心虛線圈是剝蝕前的位置（示意的六個岩體，不是實測資料；直線的 Q_r 與 D 是 Table 7.6 的值）。同一個熱流區裡的岩體被剝蝕的深度各不相同，現在卻仍然排成一條直線，所以熱源應該是隨深度指數遞減：只有這種分布在剝蝕後還保持 Q₀ = Q_r + D·A₀。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
