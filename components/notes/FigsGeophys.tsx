@@ -844,3 +844,144 @@ export function MagnitudeSaturationDemo() {
     </figure>
   );
 }
+
+/* ═════════════ 地球內部：過渡帶厚度當溫度計 ═════════════ */
+
+export function TransitionZoneDemo() {
+  const [dT, setDT] = useState(-300);
+  const [g660, setG660] = useState<"ol" | "gt">("ol");
+  const s410 = 3; // MPa/K
+  const s660 = g660 === "ol" ? -1.3 : 1.3;
+  const dzdp = 0.03; // km/MPa
+  const z410 = 410 + dzdp * s410 * dT;
+  const z660 = 660 + dzdp * s660 * dT;
+  const W = 400, H = 300;
+  const a = axis(60, 390, 20, 280, -1, 1, 330, 740);
+  // 剖面：中間有一個溫度異常（寬度 ±0.35），用高斯形狀
+  const xs = Array.from({ length: 121 }, (_, i) => -1 + i / 60);
+  const bump = (x: number) => Math.exp(-((x / 0.22) ** 2));
+  const line410 = poly(xs.map((x) => [a.X(x), a.Y(410 + dzdp * s410 * dT * bump(x))]));
+  const line660 = poly(xs.map((x) => [a.X(x), a.Y(660 + dzdp * s660 * dT * bump(x))]));
+  const hot = dT > 0;
+  const col = hot ? C.rose : C.blue;
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：過渡帶厚度是地函溫度計</b>
+        <span>冷的板片讓它變厚、熱的地函柱讓它變薄（橄欖石為主時）</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="溫度異常改變 410 與 660 公里不連續面的深度">
+          <rect x={a.X(-0.3)} y={a.y0} width={a.X(0.3) - a.X(-0.3)} height={a.y1 - a.y0} fill={col} fillOpacity={Math.min(Math.abs(dT) / 900, 0.35)} />
+          {[400, 500, 600, 700].map((z) => (
+            <g key={z}>
+              <line x1={a.x0} x2={a.x1} y1={a.Y(z)} y2={a.Y(z)} stroke={INK} strokeOpacity={0.08} />
+              <text x={a.x0 - 4} y={a.Y(z) + 3.5} textAnchor="end" style={{ fontSize: 9.5 }}>{z}</text>
+            </g>
+          ))}
+          <line x1={a.x0} x2={a.x0} y1={a.y0} y2={a.y1} stroke={INK} strokeWidth={1.2} />
+          <text x={22} y={(a.y0 + a.y1) / 2} transform={`rotate(-90 22 ${(a.y0 + a.y1) / 2})`} textAnchor="middle" style={{ fontSize: 10.5 }}>深度（km）</text>
+          <polyline points={line410} fill="none" stroke={C.teal} strokeWidth={2.6} />
+          <polyline points={line660} fill="none" stroke={C.violet} strokeWidth={2.6} />
+          <text x={a.x1 - 2} y={a.Y(410) - 6} textAnchor="end" style={{ fontSize: 10, fill: C.teal, fontWeight: 700, ...halo }}>410（橄欖石 → 瓦茲利石）</text>
+          <text x={a.x1 - 2} y={a.Y(660) + 14} textAnchor="end" style={{ fontSize: 10, fill: C.violet, fontWeight: 700, ...halo }}>{g660 === "ol" ? "660（林伍德石 → 布里奇曼石＋鐵方鎂石）" : "660（石榴子石 → 布里奇曼石）"}</text>
+          <line x1={a.X(0)} x2={a.X(0)} y1={a.Y(z410)} y2={a.Y(z660)} stroke={INK} strokeWidth={1.4} markerStart="url(#tz-k)" markerEnd="url(#tz-k)" />
+          <Marks p="tz" />
+          <text x={a.X(0) + 6} y={a.Y((z410 + z660) / 2)} style={{ fontSize: 11, fontWeight: 800, ...halo }}>{fmt(z660 - z410, 0)} km</text>
+          <text x={a.X(0)} y={a.y1 - 4} textAnchor="middle" style={{ fontSize: 10, ...halo }}>{dT === 0 ? "正常地函" : hot ? `熱 ΔT = +${dT} K` : `冷 ΔT = ${dT} K`}</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>溫度異常 ΔT</span><span>{dT > 0 ? "+" : ""}{dT} K</span></label>
+            <input type="range" min={-800} max={400} step={10} value={dT} onChange={(e) => setDT(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            <button type="button" className="ix-btn" aria-pressed={g660 === "ol"} onClick={() => setG660("ol")}>660 由橄欖石控制（dP/dT ≈ −1.3）</button>
+            <button type="button" className="ix-btn" aria-pressed={g660 === "gt"} onClick={() => setG660("gt")}>660 由石榴子石控制（≈ +1.3）</button>
+            <button type="button" className="ix-btn" onClick={() => setDT(-600)}>冷板片</button>
+            <button type="button" className="ix-btn" onClick={() => setDT(200)}>地函柱</button>
+          </div>
+          <div className="ix-readout">
+            410 深度 = 410 + 0.03 × 3 × ΔT = <b>{fmt(z410, 0)} km</b>
+            <br />660 深度 = 660 + 0.03 × ({s660}) × ΔT = <b>{fmt(z660, 0)} km</b>
+            <br />過渡帶厚度 = <b>{fmt(z660 - z410, 0)} km</b>（正常 250 km）
+          </div>
+          <div className="ix-note">
+            dz/dP ≈ 1/(ρg) ≈ 0.03 km/MPa。410 的 Clapeyron 斜率為正（放熱）：冷的地方提早轉變、變淺；660 由橄欖石控制時斜率為負（吸熱）：冷的地方延後、變深，所以冷板片附近過渡帶變厚、熱的地方變薄。如果熱的地方 660 由石榴子石控制（斜率為正），410 和 660 一起變深，厚度幾乎不變：冰島的接收函數就是這樣（Jenkins et al. 2016）。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ═════════════ 地球內部：Rayleigh 數與對流 ═════════════ */
+
+export function RayleighDemo() {
+  const [ld, setLd] = useState(Math.log10(2900)); // km
+  const [dT, setDT] = useState(2000);
+  const [leta, setLeta] = useState(21); // log10 Pa·s
+  const alpha = 3e-5, g = 10, kap = 1e-6, rho = 4500;
+  const d = 10 ** ld * 1000;
+  const nu = 10 ** leta / rho;
+  const Ra = (alpha * g * d ** 3 * dT) / (kap * nu);
+  const lra = Math.log10(Ra);
+  const W = 400, H = 120;
+  const a = axis(30, 380, 0, 0, 0, 10, 0, 1);
+  const zones: [number, number, string, string][] = [
+    [0, 3.03, "傳導（不對流）", "var(--sage)"],
+    [3.03, 5, "規則的對流胞", C.gold],
+    [5, 6, "劇烈", C.orange],
+    [6, 10, "不規則、時變", C.rose],
+  ];
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：地函為什麼一定在對流</b>
+        <span>Ra = αgd³ΔT / κν</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="Rayleigh 數與對流型態">
+          {zones.map(([lo, hi, s, c]) => (
+            <g key={s}>
+              <rect x={a.X(lo)} y={30} width={a.X(hi) - a.X(lo)} height={30} fill={c} fillOpacity={0.35} />
+              <text x={(a.X(lo) + a.X(hi)) / 2} y={49} textAnchor="middle" style={{ fontSize: 9.5, fontWeight: 700 }}>{s}</text>
+            </g>
+          ))}
+          {[0, 2, 4, 6, 8, 10].map((v) => (
+            <text key={v} x={a.X(v)} y={78} textAnchor="middle" style={{ fontSize: 9.5 }}>10^{v}</text>
+          ))}
+          <line x1={a.X(clamp(lra, 0, 10))} x2={a.X(clamp(lra, 0, 10))} y1={20} y2={70} stroke={INK} strokeWidth={2.4} />
+          <text x={a.X(clamp(lra, 0, 10))} y={16} textAnchor="middle" style={{ fontSize: 11, fontWeight: 800, ...halo }}>Ra ≈ {Ra.toExponential(1)}</text>
+          <text x={a.X(3.03)} y={100} textAnchor="middle" style={{ fontSize: 9.5, ...halo }}>臨界 ~10³</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>層厚 d</span><span>{fmt(10 ** ld, 0)} km</span></label>
+            <input type="range" min={1} max={Math.log10(3000)} step={0.01} value={ld} onChange={(e) => setLd(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>上下溫差 ΔT</span><span>{dT} K</span></label>
+            <input type="range" min={10} max={4000} step={10} value={dT} onChange={(e) => setDT(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>黏滯度 η</span><span>10^{fmt(leta, 1)} Pa·s</span></label>
+            <input type="range" min={18} max={25} step={0.1} value={leta} onChange={(e) => setLeta(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            <button type="button" className="ix-btn" onClick={() => { setLd(Math.log10(2900)); setDT(2000); setLeta(21); }}>全地函</button>
+            <button type="button" className="ix-btn" onClick={() => { setLd(Math.log10(670)); setDT(1200); setLeta(20.5); }}>只有上地函</button>
+            <button type="button" className="ix-btn" onClick={() => { setLd(Math.log10(100)); setDT(1300); setLeta(24); }}>堅硬的岩石圈</button>
+          </div>
+          <div className="ix-readout">
+            Ra = αgd³ΔT / κν = <b>{Ra.toExponential(2)}</b>
+            <br />運動黏滯度 ν = η/ρ = {nu.toExponential(1)} m²/s
+          </div>
+          <div className="ix-note">
+            α = 3×10⁻⁵ K⁻¹、g = 10 m/s²、κ = 10⁻⁶ m²/s、ρ = 4500 kg/m³。Ra 是「浮力推動的對流」和「傳導＋黏滯把擾動抹平」的比值，超過約 10³ 開始對流。d 是三次方，所以厚的地函 Ra 遠遠超過臨界：全地函約 6×10⁷、上地函約 10⁶（Fowler Table 8.2），一定在對流，而且是不規則、隨時間變化的對流。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
