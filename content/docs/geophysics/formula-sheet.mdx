@@ -1,0 +1,85 @@
+---
+title: 公式總表
+description: 地球物理（114-2）熱、地震學、地球內部的必背公式與常數
+---
+
+考前最後 30 分鐘看這一頁就好。每一條後面的括號是出處筆記。
+
+## 熱
+
+| 主題 | 公式 |
+|---|---|
+| 傅立葉定律 | $Q = -k\,\partial T/\partial z$（熱 1） |
+| 熱傳導方程式 | $\rho c_P\,\partial T/\partial t = k\,\partial^2T/\partial z^2 + A$；$\kappa = k/\rho c_P$ |
+| 含平流 | $\partial T/\partial t = \kappa\nabla^2T + A/\rho c_P - \mathbf u\cdot\nabla T$ |
+| 特徵距離、時間 | $\ell \sim \sqrt{\kappa t}$；$\tau \sim \ell^2/\kappa$ |
+| 週期溫度波衰減長度 | $\delta = \sqrt{\kappa P/\pi}$（日 0.17 m、年 3.2 m） |
+| 穩態、均勻熱源 | $T = \dfrac{Q_0}{k}z - \dfrac{A}{2k}z^2$；$Q(z) = Q_0 - Az$ |
+| 兩層模型 | $Q_0 = Q_m + A_1z_1 + A_2(z_2 - z_1)$ |
+| 瞬間冷卻 | $T = T_0\,\mathrm{erf}\!\left(\dfrac{z}{2\sqrt{\kappa t}}\right)$；表面梯度 $T_0/\sqrt{\pi\kappa t}$（熱 2） |
+| 岩脈 | $T = \tfrac{T_0}{2}\left[\mathrm{erf}\tfrac{w-x}{2\sqrt{\kappa t}} + \mathrm{erf}\tfrac{w+x}{2\sqrt{\kappa t}}\right]$；中心 $T_0\,\mathrm{erf}(w/2\sqrt{\kappa t})$；$t \propto w^2$ |
+| 半空間熱流 | $Q = kT_a/\sqrt{\pi\kappa t} \approx 480/\sqrt t$ mW/m²（t 以 Ma） |
+| 半空間深度 | $d = d_r + \dfrac{2\rho_a\alpha T_a}{\rho_a - \rho_w}\sqrt{\dfrac{\kappa t}{\pi}} \approx 2.6 + 0.35\sqrt t$ km |
+| 板塊厚度 | $L = 2.016\sqrt{\kappa t} \approx 11\sqrt t$ km（1100/1300 °C） |
+| 板塊模型漸近值 | $Q_\infty = kT_a/L \approx 48$；$d_\infty = d_r + \dfrac{\rho_a\alpha T_aL}{2(\rho_a - \rho_w)} \approx 5.65$ km；$t_0 = L^2/\pi^2\kappa \approx 36$ Ma |
+| GDH1 經驗式 | $d = 2.6 + 0.365\sqrt t$（\< 20 Ma）、$5.65 - 2.47e^{-t/36}$；$Q = 510/\sqrt t$（\< 55 Ma）、$48 + 96e^{-t/36}$ |
+| 熱流區 | $Q_0 = Q_r + DA_0$（熱 3） |
+| 指數熱源地溫曲線 | $T = \dfrac{Q_r}{k}z + \dfrac{A_0D^2}{k}(1 - e^{-z/D})$ |
+| 絕熱梯度 | $(\partial T/\partial z)_S = \alpha gT/c_P \approx 0.3$–$0.4$ °C/km（T 用 K） |
+| 潛能溫度 | $T_p = T\exp(-\alpha gz/c_P)$ |
+| Clapeyron | $dP/dT = \Delta S/\Delta V$ |
+
+**常數**：岩石 k ≈ 2–3 W m⁻¹ °C⁻¹、κ ≈ 10⁻⁶ m²/s；地表平均熱流 87 mW/m²（大陸 65、海洋 101）；總熱損失 4.4×10¹³ W；1 Ma = 3.156×10¹³ s；花崗岩 A ≈ 2.5 µW/m³。
+
+## 地震學
+
+| 主題 | 公式 |
+|---|---|
+| 運動方程式 | $\rho\ddot u_i = f_i + \sigma_{ij,j}$（地震學 1） |
+| 應變、旋轉 | $\varepsilon_{ij} = \tfrac12(u_{i,j} + u_{j,i})$、$\omega_{ij} = \tfrac12(u_{i,j} - u_{j,i})$；$\theta = \nabla\cdot\mathbf u = \Delta V/V$ |
+| 虎克定律 | $\sigma_{ij} = C_{ijkl}\varepsilon_{kl}$（81 → 36 → 21 → 2） |
+| 等向 | $\sigma_{ij} = \lambda\theta\delta_{ij} + 2\mu\varepsilon_{ij}$ |
+| 模數 | $K = \lambda + \tfrac23\mu$；$E = \dfrac{\mu(3\lambda + 2\mu)}{\lambda + \mu}$；$\nu = \dfrac{\lambda}{2(\lambda + \mu)}$ |
+| Navier | $\rho\ddot{\mathbf u} = (\lambda + 2\mu)\nabla(\nabla\cdot\mathbf u) - \mu\nabla\times\nabla\times\mathbf u$ |
+| 波速 | $\alpha = \sqrt{(\lambda + 2\mu)/\rho}$、$\beta = \sqrt{\mu/\rho}$；√(GPa ÷ g/cm³) = km/s |
+| 泊松比 ↔ Vp/Vs | $\nu = \dfrac{(\alpha/\beta)^2 - 2}{2[(\alpha/\beta)^2 - 1]}$；√3 ↔ 0.25 |
+| 平面波 | $c = \omega/k$、$\omega = 2\pi/T$、$k = 2\pi/\Lambda$；速度振幅 ωA、加速度 $\ddot u = -\omega^2u$ |
+| Snell | $\sin i/v = p$；臨界角 $\sin i_c = \alpha_1/\alpha_2$（地震學 2） |
+| 兩層走時 | 直達 $X/\alpha_1$；反射 $\sqrt{X^2 + 4H^2}/\alpha_1$；首波 $X/\alpha_2 + 2H\sqrt{1/\alpha_1^2 - 1/\alpha_2^2}$ |
+| 交越距離 | $X_c = 2H\sqrt{(\alpha_2 + \alpha_1)/(\alpha_2 - \alpha_1)}$ |
+| 球面射線參數 | $p = r\sin i/v = dT/d\Delta$ |
+| SH 反射透射（垂直入射） | $R = \dfrac{Z_1 - Z_2}{Z_1 + Z_2}$、$T = \dfrac{2Z_1}{Z_1 + Z_2}$、$Z = \rho\beta$（地震學 3） |
+| Love 頻散 | $\tan(\omega\eta_1H) = \mu_2\hat\eta_2/\mu_1\eta_1$，$\beta_1 < c < \beta_2$ |
+| Rayleigh（泊松固體半空間） | $c \approx 0.92\beta$ |
+| 弦的駐波 | $\omega_nL/c = (n+1)\pi$ |
+| 模態疊加 | $U = \sum A_ke^{i\omega_kt}e^{-\omega_kt/2Q_k}$ |
+| 芮氏規模 | $M_L = \log A - 2.48 + 2.76\log\Delta$（地震學 4） |
+| 地震矩 | $M_0 = \mu AD$ |
+| 矩規模 | $M_w = \log M_0/1.5 - 10.73$（dyne·cm）$= \tfrac23\log M_0 - 6.07$（N·m） |
+| 能量 | $\log E = 5.8 + 2.4m_b = 11.8 + 1.5M_s$（erg）；差 1 級 ≈ 32 倍 |
+| 梯形震源頻譜 | 平台 $M_0$ → $\omega^{-1}$ → $\omega^{-2}$；轉折 $2/\tau_c$、$2/\tau_r$ |
+| 應力降 | $\Delta\sigma = C\mu\bar D/\tilde L$；$M_0 \propto L^3$（大地震 $\propto L^2$） |
+| 餘震面積 | $\log A = 1.02M_s + 6.0$（cm²） |
+| Omori | $n = C/(K + t)^p$，p ≈ 1.0–1.4 |
+| G-R | $\log N = A - bM$，b ≈ 1 |
+| 地震儀響應 | $\lvert X/U\rvert = \omega^2/\sqrt{(\omega_0^2 - \omega^2)^2 + (2h\omega_0\omega)^2}$（導論） |
+
+## 地球內部
+
+| 主題 | 公式 |
+|---|---|
+| 地震參數、體積聲速 | $\Phi = v_\Phi^2 = K/\rho = V_P^2 - \tfrac43V_S^2$ |
+| 模數 | $K_S = \rho(V_P^2 - \tfrac43V_S^2)$、$G = \rho V_S^2$（礦物物理） |
+| Adams–Williamson | $d\rho/dr = -\rho g/\Phi$ |
+| 過渡帶溫度計 | $\Delta Z = 250 + \Delta T\,\dfrac{dZ}{dP}\left[(dP/dT)_{660} - (dP/dT)_{410}\right]$；$dZ/dP \approx 0.03$ km/MPa（地球內部 2） |
+| Clapeyron 斜率 | 410 ≈ +3 MPa/K；660 ≈ −0.5～−1.3（橄欖石）、+1.3（石榴子石） |
+| Rayleigh 數 | $Ra = \alpha gd^3\Delta T/\kappa\nu$；上地函 10⁶、全地函 6×10⁷（地球內部 1） |
+| 批次熔融 | $C_L/C_0 = 1/[D(1-F) + F]$；$C_S = DC_L$（地球內部 3） |
+| εNd | $[(^{143}\text{Nd}/^{144}\text{Nd})_{\text{樣品}}/(\cdots)_{\text{CHUR}} - 1]\times10^4$ |
+| Stokes 落球 | $v_t = 2\Delta\rho r^2g/9\eta$（礦物物理） |
+| 黏滯度 | $\tau = \eta\,du/dy$；Maxwell 時間 $\tau_M = \eta/\mu$（≈ 450 年） |
+| 撓曲 | $D\,d^4w/dx^4 = V(x) - H\,d^2w/dx^2$；$D = ET_e^3/12(1-\nu^2)$；$\alpha = [4D/\Delta\rho g]^{1/4}$（地球內部 6） |
+| 熱、運動學邊界層 | $z_{\text{TBL}} \propto \sqrt{\kappa t}$；$z_{\text{KBL}} \propto \sqrt{\nu t}$ |
+| 平均密度 | $\bar\rho = 3g/4\pi GR = 5510$ kg/m³（導論） |
+
+**數字**：莫荷面平均大陸 35、海洋 7 km；410（13.5 GPa）、660（23 GPa）、CMB 2891 km（136 GPa）、ICB 5149 km（329 GPa）、地心 364 GPa；外核黏滯度 ~10⁻³ Pa·s、地函 ~10²¹ Pa·s；N-MORB ³He/⁴He 8 ± 1 R_A、R_A = 1.39×10⁻⁶；陰影區 P 103°–~140°、S > 103°。

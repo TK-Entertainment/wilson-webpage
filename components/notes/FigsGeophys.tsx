@@ -1148,3 +1148,143 @@ export function FlexureDemo() {
     </figure>
   );
 }
+
+/* ═════════════ 導論：地震儀是一個阻尼的慣性擺 ═════════════ */
+
+export function SeismometerDemo() {
+  const [T0, setT0] = useState(1); // 自然週期 s
+  const [h, setH] = useState(0.7); // 阻尼比
+  const W = 400, H = 260;
+  const a = axis(50, 390, 20, 220, -2, 3, 1, -3); // log10 週期、log10 振幅比
+  const resp = (T: number) => {
+    const w = (2 * Math.PI) / T, w0 = (2 * Math.PI) / T0;
+    return (w * w) / Math.sqrt((w0 * w0 - w * w) ** 2 + (2 * h * w0 * w) ** 2);
+  };
+  const lts = Array.from({ length: 201 }, (_, i) => -2 + i * 0.025);
+  const curve = poly(lts.map((l) => [a.X(l), a.Y(clamp(Math.log10(resp(10 ** l)), -3, 1))]));
+  const presets: [string, number, number][] = [
+    ["Wood-Anderson（0.8 s）", 0.8, 0.8],
+    ["短週期地震儀（1 s）", 1, 0.7],
+    ["長週期（15 s）", 15, 0.7],
+    ["寬頻（120 s）", 120, 0.7],
+    ["幾乎沒阻尼", 1, 0.05],
+  ];
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：地震儀「聽得到」哪些週期</b>
+        <span>m ẍ = −kx − cẋ + f(t)</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="阻尼慣性擺地震儀的振幅響應">
+          {[-2, -1, 0, 1, 2, 3].map((l) => (
+            <g key={l}>
+              <line x1={a.X(l)} x2={a.X(l)} y1={a.y0} y2={a.y1} stroke={INK} strokeOpacity={0.08} />
+              <text x={a.X(l)} y={a.y1 + 13} textAnchor="middle" style={{ fontSize: 9.5 }}>{10 ** l >= 1 ? fmt(10 ** l, 0) : fmt(10 ** l, 2)}</text>
+            </g>
+          ))}
+          {[1, 0, -1, -2, -3].map((l) => (
+            <g key={l}>
+              <line x1={a.x0} x2={a.x1} y1={a.Y(l)} y2={a.Y(l)} stroke={INK} strokeOpacity={l === 0 ? 0.4 : 0.08} strokeDasharray={l === 0 ? "4 3" : undefined} />
+              <text x={a.x0 - 4} y={a.Y(l) + 3.5} textAnchor="end" style={{ fontSize: 9.5 }}>{10 ** l}</text>
+            </g>
+          ))}
+          <text x={(a.x0 + a.x1) / 2} y={H - 8} textAnchor="middle" style={{ fontSize: 10.5 }}>地動週期 T（s，對數）</text>
+          <text x={14} y={(a.y0 + a.y1) / 2} transform={`rotate(-90 14 ${(a.y0 + a.y1) / 2})`} textAnchor="middle" style={{ fontSize: 10.5 }}>記錄振幅 ÷ 地動位移</text>
+          <line x1={a.X(Math.log10(T0))} x2={a.X(Math.log10(T0))} y1={a.y0} y2={a.y1} stroke={C.rose} strokeDasharray="3 3" />
+          <text x={a.X(Math.log10(T0)) + 4} y={a.y0 + 12} style={{ fontSize: 10, fill: C.rose, ...halo }}>自然週期 T₀</text>
+          <polyline points={curve} fill="none" stroke={C.teal} strokeWidth={2.6} />
+          <text x={a.X(-1.6)} y={a.Y(0) - 6} style={{ fontSize: 9.5, ...halo }}>← 比 T₀ 短：照實記位移</text>
+          <text x={a.X(2.9)} y={a.Y(-2.6)} textAnchor="end" style={{ fontSize: 9.5, ...halo }}>比 T₀ 長：被壓小（∝ 1/T²）→</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>擺的自然週期 T₀</span><span>{fmt(T0, T0 < 10 ? 1 : 0)} s</span></label>
+            <input type="range" min={0.1} max={150} step={0.1} value={T0} onChange={(e) => setT0(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>阻尼比 h</span><span>{fmt(h, 2)}</span></label>
+            <input type="range" min={0.02} max={2} step={0.01} value={h} onChange={(e) => setH(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            {presets.map(([s, t, d]) => (
+              <button key={s} type="button" className="ix-btn" onClick={() => { setT0(t); setH(d); }}>{s}</button>
+            ))}
+          </div>
+          <div className="ix-readout">
+            在 T₀ 處的放大 = 1/(2h) = <b>{fmt(1 / (2 * h), 2)}</b>
+            <br />20 s 面波的響應 = <b>{fmt(resp(20), 3)}</b>
+          </div>
+          <div className="ix-note">
+            地面動 u(t)，擺錘相對地面的位移 x 滿足 ẍ + 2hω₀ẋ + ω₀²x = −ü。週期比 T₀ 短的地動，擺錘幾乎不動（慣性），記到的就是地面位移；比 T₀ 長，擺錘跟著地面一起動，記錄被壓小。阻尼太小會在 T₀ 共振亂晃，所以 h 通常取 0.7 左右（1875 年義大利人加上阻尼，才有真正的地震儀）。要記長週期的面波和自由振盪，就要 T₀ 很長的寬頻地震儀。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ═════════════ 礦物物理：落球法量熔體黏滯度 ═════════════ */
+
+export function FallingSphereDemo() {
+  const [r, setR] = useState(50); // µm
+  const [drho, setDrho] = useState(4000); // kg/m³
+  const [leta, setLeta] = useState(1); // log10 Pa·s
+  const g = 9.8;
+  const eta = 10 ** leta;
+  const v = (2 * drho * (r * 1e-6) ** 2 * g) / (9 * eta); // m/s
+  const W = 400, H = 220;
+  const frames = 6;
+  const dt = 30; // s
+  const L = 1.5e-3; // 樣品長 1.5 mm
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：用 X 光看小球往下掉，算出岩漿多黏</b>
+        <span>終端速度 v = 2Δρr²g / 9η</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="高壓下落球法量測熔體黏滯度">
+          {Array.from({ length: frames }, (_, i) => {
+            const x = 30 + i * 60;
+            const fall = Math.min(v * dt * i, L);
+            const y = 30 + (fall / L) * 150;
+            return (
+              <g key={i}>
+                <rect x={x} y={20} width={44} height={170} fill={INK} fillOpacity={0.12} stroke={INK} strokeOpacity={0.4} />
+                <circle cx={x + 22} cy={y} r={Math.max(3, Math.min(10, r / 10))} fill={INK} fillOpacity={0.75} />
+                <text x={x + 22} y={206} textAnchor="middle" style={{ fontSize: 9.5 }}>{i * dt} s</text>
+              </g>
+            );
+          })}
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>小球半徑 r</span><span>{r} µm</span></label>
+            <input type="range" min={10} max={100} step={1} value={r} onChange={(e) => setR(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>密度差 Δρ（球 − 熔體）</span><span>{drho} kg/m³</span></label>
+            <input type="range" min={1000} max={16000} step={100} value={drho} onChange={(e) => setDrho(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>熔體黏滯度 η</span><span>10^{fmt(leta, 1)} Pa·s</span></label>
+            <input type="range" min={-2} max={4} step={0.1} value={leta} onChange={(e) => setLeta(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            <button type="button" className="ix-btn" onClick={() => setLeta(0)}>透輝石熔體（約 1 Pa·s）</button>
+            <button type="button" className="ix-btn" onClick={() => setLeta(3)}>英安質熔體（約 10³ Pa·s）</button>
+            <button type="button" className="ix-btn" onClick={() => setLeta(-3)}>像水（10⁻³）</button>
+          </div>
+          <div className="ix-readout">
+            v = 2Δρr²g / 9η = <b>{v >= 1e-3 ? `${fmt(v * 1000, 2)} mm/s` : `${fmt(v * 1e6, 2)} µm/s`}</b>
+            <br />掉完 1.5 mm 樣品要 <b>{v > 0 ? (L / v < 1 ? `${fmt((L / v) * 1000, 0)} ms` : `${fmt(L / v, L / v < 100 ? 1 : 0)} s`) : "—"}</b>
+          </div>
+          <div className="ix-note">
+            Stokes 定律（補充推導見正文）。實驗是反過來做：在多面砧壓機裡放鉑或鉬的小球，用同步輻射 X 光每隔幾秒拍一張，量出 v，再算 η = 2Δρr²g/9v。示意的時間間隔 30 s、樣品長 1.5 mm。黏滯度太低，球一下就掉到底，拍不到；太高則幾乎不動：所以要依熔體選球的大小和材料。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}

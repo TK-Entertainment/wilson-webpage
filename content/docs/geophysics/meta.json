@@ -1,6 +1,8 @@
 {
   "title": "地球物理",
   "pages": [
+    "overview",
+    "intro",
     "heat-1-conduction",
     "heat-2-cooling",
     "heat-3-continent-adiabat",
@@ -8,11 +10,15 @@
     "seis-2-travel-times",
     "seis-3-surface-waves",
     "seis-4-magnitude",
+    "mineral-physics",
     "interior-1-earth",
     "interior-2-mantle",
     "interior-3-geochem",
     "interior-4-lowermost",
     "interior-5-core",
-    "interior-6-las"
+    "interior-6-las",
+    "homework",
+    "formula-sheet",
+    "glossary"
   ]
 }
