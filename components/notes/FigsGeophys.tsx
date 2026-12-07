@@ -111,7 +111,7 @@ export function GeothermDemo() {
     <figure className="nd-not-prose ix-wrap">
       <figcaption className="ix-head">
         <b>互動：熱源放在哪裡，地溫曲線就怎麼彎</b>
-        <span>上層熱源 A₁、下層 A₂、底部熱流 q_m</span>
+        <span>上層熱源 A₁、下層 A₂、底部熱流 qₘ</span>
       </figcaption>
       <div className="ix-body">
         <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="兩層熱源的穩態地溫曲線">
@@ -129,7 +129,7 @@ export function GeothermDemo() {
         </svg>
         <div className="ix-panel">
           <div className="ix-row">
-            <label><span>底部（地函）熱流 q_m</span><span>{qm} mW/m²</span></label>
+            <label><span>底部（地函）熱流 qₘ</span><span>{qm} mW/m²</span></label>
             <input type="range" min={10} max={70} step={1} value={qm} onChange={(e) => setQm(+e.target.value)} />
           </div>
           <div className="ix-row">
@@ -153,7 +153,7 @@ export function GeothermDemo() {
             <input type="range" min={1.5} max={4} step={0.1} value={k} onChange={(e) => setK(+e.target.value)} />
           </div>
           <div className="ix-readout">
-            地表熱流 q₀ = q_m + A₁z₁ + A₂(z₂ − z₁) = <b>{fmt(q0, 1)} mW/m²</b>
+            地表熱流 q₀ = qₘ + A₁z₁ + A₂(z₂ − z₁) = <b>{fmt(q0, 1)} mW/m²</b>
             <br />地表梯度 = q₀/k = {fmt(q0 / k, 1)} °C/km
             <br />T(z₁) = <b>{fmt(T(z1), 0)} °C</b>，T(z₂) = <b>{fmt(T(Z2), 0)} °C</b>
           </div>
@@ -369,10 +369,10 @@ export function OceanCoolingDemo() {
   );
 }
 
-/* ═════════════ 熱 3：熱流區 Q₀ = Q_r + D·A₀，以及為什麼是指數遞減 ═════════════ */
+/* ═════════════ 熱 3：熱流區 Q₀ = Qᵣ + D·A₀，以及為什麼是指數遞減 ═════════════ */
 
 const PROV: [string, number, number, number][] = [
-  // 名稱、平均 Q₀、Q_r（mW/m²）、D（km）— Fowler Table 7.6（Sclater et al., 1980）
+  // 名稱、平均 Q₀、Qᵣ（mW/m²）、D（km）— Fowler Table 7.6（Sclater et al., 1980）
   ["盆嶺區（美國）", 92, 59, 9.4],
   ["內華達山脈（美國）", 39, 17, 10.1],
   ["美國東部", 57, 33, 7.5],
@@ -412,7 +412,7 @@ export function HeatFlowProvinceDemo() {
         <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="熱流區的地表熱流與地表熱生成線性關係">
           <Frame a={a} xt={[0, 2, 4, 6, 8]} yt={[0, 20, 40, 60, 80, 100, 120, 140]} xl="地表岩石的熱生成 A₀（µW/m³）" yl="地表熱流 Q₀（mW/m²）" />
           <polyline points={line} fill="none" stroke={C.teal} strokeWidth={2} />
-          <text x={a.X(0) + 4} y={a.Y(Qr) - 6} style={{ fontSize: 10, fill: C.teal, fontWeight: 700, ...halo }}>截距 Q_r = {Qr}</text>
+          <text x={a.X(0) + 4} y={a.Y(Qr) - 6} style={{ fontSize: 10, fill: C.teal, fontWeight: 700, ...halo }}>截距 Qᵣ = {Qr}</text>
           {A0s.map((A0, i) => (
             <circle key={`o${i}`} cx={a.X(A0)} cy={a.Y(Qr + D * A0)} r={4.5} fill="none" stroke={INK} strokeOpacity={0.35} strokeDasharray="2 2" />
           ))}
@@ -436,13 +436,13 @@ export function HeatFlowProvinceDemo() {
           </div>
           <div className="ix-readout">
             {model === "exp" ? (
-              <>剝掉 Δz 後：A₀′ = A₀e^(−Δz/D)，Q₀′ = Q_r + D·A₀′ → <b>點沿著同一條線往左下滑</b></>
+              <>剝掉 Δz 後：A₀′ = A₀e^(−Δz/D)，Q₀′ = Qᵣ + D·A₀′ → <b>點沿著同一條線往左下滑</b></>
             ) : (
-              <>剝掉 Δz 後：A₀ 不變、層變薄，Q₀′ = Q_r + A₀(D − Δz) → <b>點垂直往下掉，離開直線</b></>
+              <>剝掉 Δz 後：A₀ 不變、層變薄，Q₀′ = Qᵣ + A₀(D − Δz) → <b>點垂直往下掉，離開直線</b></>
             )}
           </div>
           <div className="ix-note">
-            空心虛線圈是剝蝕前的位置（示意的六個岩體，不是實測資料；直線的 Q_r 與 D 是 Table 7.6 的值）。同一個熱流區裡的岩體被剝蝕的深度各不相同，現在卻仍然排成一條直線，所以熱源應該是隨深度指數遞減：只有這種分布在剝蝕後還保持 Q₀ = Q_r + D·A₀。
+            空心虛線圈是剝蝕前的位置（示意的六個岩體，不是實測資料；直線的 Qᵣ 與 D 是 Table 7.6 的值）。同一個熱流區裡的岩體被剝蝕的深度各不相同，現在卻仍然排成一條直線，所以熱源應該是隨深度指數遞減：只有這種分布在剝蝕後還保持 Q₀ = Qᵣ + D·A₀。
           </div>
         </div>
       </div>
@@ -612,10 +612,10 @@ export function RefractionDemo() {
             <button type="button" className="ix-btn" onClick={() => { setH(7); setV1(6.5); setV2(8.1); setRed(false); }}>海洋地殼</button>
           </div>
           <div className="ix-readout">
-            臨界角 i_c = sin⁻¹(α₁/α₂) = <b>{fmt((ic * 180) / Math.PI, 1)}°</b>
-            <br />首波最早出現在 X = 2H tan i_c = {fmt(xCrit, 0)} km
+            臨界角 i<sub>c</sub> = sin⁻¹(α₁/α₂) = <b>{fmt((ic * 180) / Math.PI, 1)}°</b>
+            <br />首波最早出現在 X = 2H tan i<sub>c</sub> = {fmt(xCrit, 0)} km
             <br />截距時間 2H√(1/α₁² − 1/α₂²) = <b>{fmt(tI, 2)} s</b>
-            <br />交越距離 X_c = 2H√((α₂+α₁)/(α₂−α₁)) = <b>{fmt(xc, 0)} km</b>
+            <br />交越距離 X<sub>c</sub> = 2H√((α₂+α₁)/(α₂−α₁)) = <b>{fmt(xc, 0)} km</b>
           </div>
           <div className="ix-note">
             斜率就是慢度 1/α：直達波斜率 1/α₁、首波斜率 1/α₂。打開化簡走時（減掉 X/6）後，速度剛好 6 km/s 的線會變水平，比 6 快的往下斜，比較好讀斜率。反射波永遠在兩者之後，遠距離時貼近直達波。
@@ -833,11 +833,11 @@ export function MagnitudeSaturationDemo() {
           </div>
           <div className="ix-readout">
             M₀ = 10^(1.5Mw + 9.1) = <b>{M0of(mw).toExponential(2)} N·m</b>
-            <br />角頻率 f_c ≈ <b>{fc >= 1 ? fmt(fc, 1) : fc >= 0.01 ? fmt(fc, 3) : fc.toExponential(1)} Hz</b>（週期 {fmt(1 / fc, 1 / fc < 10 ? 1 : 0)} s）
+            <br />角頻率 f<sub>c</sub> ≈ <b>{fc >= 1 ? fmt(fc, 1) : fc >= 0.01 ? fmt(fc, 3) : fc.toExponential(1)} Hz</b>（週期 {fmt(1 / fc, 1 / fc < 10 ? 1 : 0)} s）
             <br />用 20 s 量 ≈ <b>{fmt(magAt(mw, 0.05), 1)}</b>；用 1 s 量 ≈ <b>{fmt(magAt(mw, 1), 1)}</b>
           </div>
           <div className="ix-note">
-            簡化模型（補充）：Brune 頻譜 M₀/(1 + (f/f_c)²)，f_c = 0.49β(Δσ/M₀)^(1/3)、β = 3.5 km/s。「量到的規模」= 把那個頻率的振幅當成 M₀ 換算。f_c 比量測頻率高時（小地震），量到的就是平台，三個規模一致；地震一大、f_c 掉到量測頻率以下，振幅只隨 M₀^(1/3) 長，規模就飽和。真實的 mb 大約在 6–6.5、Ms 在 8 出頭飽和，這個模型給出的量級相同。
+            簡化模型（補充）：Brune 頻譜 M₀/(1 + (f/f<sub>c</sub>)²)，f<sub>c</sub> = 0.49β(Δσ/M₀)^(1/3)、β = 3.5 km/s。「量到的規模」= 把那個頻率的振幅當成 M₀ 換算。f<sub>c</sub> 比量測頻率高時（小地震），量到的就是平台，三個規模一致；地震一大、f<sub>c</sub> 掉到量測頻率以下，振幅只隨 M₀^(1/3) 長，規模就飽和。真實的 mb 大約在 6–6.5、Ms 在 8 出頭飽和，這個模型給出的量級相同。
           </div>
         </div>
       </div>
@@ -1031,7 +1031,7 @@ export function SpiderDemo() {
     <figure className="nd-not-prose ix-wrap">
       <figcaption className="ix-head">
         <b>互動：熔得越少，蜘蛛圖越陡</b>
-        <span>批次熔融 C_L/C₀ = 1 / [D(1 − F) + F]</span>
+        <span>批次熔融 C<sub>L</sub>/C₀ = 1 / [D(1 − F) + F]</span>
       </figcaption>
       <div className="ix-body">
         <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="不相容元素的蜘蛛圖">
@@ -1068,7 +1068,7 @@ export function SpiderDemo() {
             <button type="button" className="ix-btn" onClick={() => { setF(0.02); setGt(true); setDep(false); }}>像 OIB</button>
           </div>
           <div className="ix-readout">
-            最不相容的 Rb：C_L/C₀ ≈ 1/F = <b>{fmt(melt[0], 1)}</b>
+            最不相容的 Rb：C<sub>L</sub>/C₀ ≈ 1/F = <b>{fmt(melt[0], 1)}</b>
             <br />Lu：<b>{fmt(melt[melt.length - 1], 2)}</b>
             <br />兩端比值（陡度）≈ {fmt(melt[0] / melt[melt.length - 1], 1)}
           </div>
