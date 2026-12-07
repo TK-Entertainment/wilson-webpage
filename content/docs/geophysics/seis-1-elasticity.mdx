@@ -1,0 +1,553 @@
+---
+title: 地震學 1　從應力應變到 P 波與 S 波
+description: 應力張量與運動方程式、應變與旋轉、虎克定律（81 → 21 → 2 個常數）、等向彈性與 λ、μ、K、E、ν、Navier 方程式、Helmholtz 分解推出 P、S 波速、平面波與質點運動
+---
+
+**這講在回答**：地震儀記到的是地面怎麼動，可是我們想知道的是地球裡面是什麼。中間的橋是什麼？這一講從最基本的「力怎麼在固體裡傳」開始，一路推到兩個結論：固體裡只會有兩種體波，一種壓縮（P）、一種剪切（S）；它們的速度只由兩個彈性常數和密度決定。最後的推論很有力：液體沒有剪力模數，S 波傳不過去，所以地震學家可以「看見」外核是液態的。
+
+**考前 30 秒**
+
+1. **應力張量** $\sigma_{ij}$：法向量 $+\hat e_i$ 的面上、力的 $j$ 分量；**對稱**（力矩平衡）。地殼 10 km 深的岩壓約 **270 MPa = 2.7 kbar**。
+2. **運動方程式** $\rho\ddot u_i = f_i + \sigma_{ij,j}$：應力的**空間變化**才會推動質點。
+3. **位移梯度 = 應變 + 旋轉**：$u_{i,j} = \varepsilon_{ij} + \omega_{ij}$；體積應變 $\theta = \varepsilon_{ii} = \nabla\cdot\mathbf u = \Delta V/V$。
+4. **虎克定律** $\sigma_{ij} = C_{ijkl}\varepsilon_{kl}$：81 個常數 →（小對稱）36 →（大對稱，應變能存在）**21** →（等向）**2**。
+5. **等向**：$\sigma_{ij} = \lambda\theta\delta_{ij} + 2\mu\varepsilon_{ij}$；$K = \lambda + \tfrac23\mu$、$E = \dfrac{\mu(3\lambda+2\mu)}{\lambda+\mu}$、$\nu = \dfrac{\lambda}{2(\lambda+\mu)}$。
+6. **泊松固體** λ = μ → ν = 0.25、$\alpha = \sqrt3\,\beta$；地球材料 ν 多在 0.22–0.35，最大 0.5（液體）。
+7. **Navier 方程式** $\rho\ddot{\mathbf u} = (\lambda+2\mu)\nabla(\nabla\cdot\mathbf u) - \mu\nabla\times(\nabla\times\mathbf u)$。
+8. **P 波** $\alpha = \sqrt{(\lambda+2\mu)/\rho}$（縱波、有體積變化）；**S 波** $\beta = \sqrt{\mu/\rho}$（橫波、沒有體積變化）。**液體 μ = 0 → 沒有 S 波**。
+9. 平面波 $u = A\cos(\omega t - \mathbf k\cdot\mathbf x)$；$\omega = 2\pi/T$、$k = 2\pi/\Lambda$、$c = \omega/k$；速度 = −ωu 的相位差、加速度 = −ω²u。
+10. 地震波的應變只有 **10⁻⁸–10⁻⁹**（遠離斷層），所以線性彈性完全適用。
+
+### 先認識的名詞
+
+| 名詞 | English | 一句話 |
+|---|---|---|
+| 曳引力 | traction **T** | 作用在某個面上、每單位面積的力（向量） |
+| 應力張量 | stress tensor σᵢⱼ | 三個座標面上的曳引力排成的 3×3 矩陣 |
+| 正向、剪應力 | normal / shear stress | 垂直面的分量（σ₁₁…）/ 平行面的分量（σ₁₂…） |
+| 位移梯度 | displacement gradient uᵢ,ⱼ | 位移對位置的導數，含變形和轉動 |
+| 應變張量 | strain tensor εᵢⱼ | 位移梯度的對稱部分，真正的變形 |
+| 體積應變 | dilatation θ | εᵢᵢ = ∇·u，體積變化的比例 |
+| 彈性張量 | elastic tensor Cᵢⱼₖₗ | 把應變對應到應力的四階張量 |
+| 非等向性 | anisotropy | 彈性性質隨方向不同（橄欖石排列、裂隙、層理） |
+| Lamé 常數 | λ, μ | 等向彈性的兩個常數；μ 是剪力模數 |
+| 體積模數 | bulk modulus K | 抵抗體積壓縮的能力，P = −Kθ |
+| 楊氏模數 | Young's modulus E | 單軸拉壓時應力 ÷ 同方向應變 |
+| 泊松比 | Poisson's ratio ν | 單軸受力時，橫向應變 ÷ 軸向應變（取負號） |
+| Helmholtz 分解 | Helmholtz decomposition | 向量場 = 無旋的梯度場 + 無散的旋度場 |
+| 波數 | wavenumber k | 每單位長度的相位變化 2π/Λ；向量 **k** 指向傳播方向 |
+| 縱波、橫波 | longitudinal / transverse | 質點平行 / 垂直傳播方向振動 |
+
+### 這一講的邏輯地圖
+
+<LogicMap
+  core={{ label: "地面的振動怎麼告訴我們地球裡面是什麼？", sub: "力 → 變形 → 材料關係 → 波動方程式" }}
+  rows={[
+    [
+      { id: "stress", label: "力：應力張量", sub: "曳引力；對稱；運動方程式 ρü = σᵢⱼ,ⱼ", to: "1.", tone: 0 },
+      { id: "strain", label: "變形：應變張量", sub: "位移梯度 = 應變 + 旋轉；θ = ∇·u", to: "2.", tone: 1 },
+    ],
+    [{ id: "hooke", label: "兩者的關係：虎克定律", sub: "81 → 21 → 2 個常數；非等向的來源", to: "3.", tone: 2 }],
+    [{ id: "iso", label: "等向材料的五個模數", sub: "λ, μ, K, E, ν 互相換算", to: "4.", tone: 3 }],
+    [{ id: "wave", label: "Navier → P 波、S 波", sub: "Helmholtz 分解；α, β", to: "5.", tone: 4 }],
+    [{ id: "plane", label: "平面波與質點運動", sub: "k、ω；P 縱、S 橫；位移／速度／加速度", to: "6.", tone: 5 }],
+  ]}
+  links={[
+    { from: "core", to: "stress", label: "力" },
+    { from: "core", to: "strain", label: "變形" },
+    { from: "stress", to: "hooke", label: "σ" },
+    { from: "strain", to: "hooke", label: "ε" },
+    { from: "hooke", to: "iso", label: "等向假設" },
+    { from: "iso", to: "wave", label: "代進運動方程式" },
+    { from: "wave", to: "plane", label: "解的長相" },
+  ]}
+  note="讀法：上兩格是兩個「量」（力、變形），第三格把它們接起來（材料），把三者代進牛頓第二定律就得到波動方程式。後面所有的地震學（走時、震相、面波、震源）都從最後兩格出發。"
+/>
+
+★ = 考試重點。每一節最後有「自我檢測」，先自己回答再打開。標「補充」的內容不在投影片上。這一講由龔源成老師授課，用的符號和 Stein & Wysession《An Introduction to Seismology, Earthquakes, and Earth Structure》一致（α = P 波速、β = S 波速）。
+
+## 0. 地震學在做什麼
+
+- 研究地球（和其他行星）裡的**彈性波**：怎麼產生、怎麼傳；再從波反推**震源**和**地球構造**。
+- 地震圖很複雜，因為波穿過不均勻的地球，會反射、穿透、轉換、散射、衰減。這些複雜的波形正好**編碼了高解析度的內部構造**。
+- **震源、構造、儀器**三個階段各自改變頻譜（振幅與相位）；在時間域，觀測到的地震圖就是三者反應的**摺積**（convolution）。
+- 震源模型和構造模型用同一批觀測**交互反演、一起修正**。
+- 全球網（FDSN、IRIS）研究者可用的測站約 1–2 萬個；台灣有 GDMS、TECDC。
+- 動態範圍極大：地震矩 $M_0$ 從 $10^5$ 到 $10^{23}$ N·m；頻率從約 200 Hz 到 $3\times10^{-4}$ Hz（地球自由振盪）。
+
+## 1. 應力與運動方程式 ★
+
+**曳引力**：一個小面積 δS、外法向量 $\hat{\mathbf n}$，作用在它上面的力除以面積，取極限：$\mathbf T(\hat{\mathbf n}) = \lim_{\delta S\to0}\delta\mathbf F/\delta S$。另一種力是**體力**（每單位體積，例如重力）。
+
+**應力張量**：把三個座標面（法向量 $+\hat e_1, +\hat e_2, +\hat e_3$）上的曳引力排成矩陣：
+
+$$
+\sigma_{ij} = T_j^{(i)},\qquad
+\boldsymbol\sigma = \begin{pmatrix}\sigma_{11}&\sigma_{12}&\sigma_{13}\\ \sigma_{21}&\sigma_{22}&\sigma_{23}\\ \sigma_{31}&\sigma_{32}&\sigma_{33}\end{pmatrix}
+$$
+
+$\sigma_{ij}$ = 法向量 $+\hat e_i$ 的面上、力的 $x_j$ 分量。**符號約定**：在 $+x_i$ 面上，正的 $\sigma_{ij}$ 指向 $+x_j$；在 $-x_i$ 面上指向 $-x_j$。正向應力**拉為正、壓為負**（工程與地震學的約定；構造地質常相反）。**力矩平衡** → $\sigma_{ij} = \sigma_{ji}$，張量對稱。
+
+地球物理常用單位 bar = 10⁶ dyne/cm² = 10⁵ Pa，海平面大氣壓約 1 bar。
+
+<details>
+<summary>【例題】投影片 p.10：地殼平均 ρ ≈ 2700 kg/m³、g ≈ 10 m/s²，10 km 深的圍壓（岩壓）多大？</summary>
+
+σ = ρgz = 2700 × 10 × 10⁴ = **2.7×10⁸ Pa = 270 MPa = 2.7 kbar**。
+
+每 km 約 27 MPa（0.27 kbar）。和地震波的應力擾動（通常小於 1 MPa）比起來大得多，所以地震波是「疊在背景應力上的小擾動」。
+
+</details>
+
+**愛因斯坦求和約定**：同一項裡出現兩次的指標（啞指標）自動對 1、2、3 求和；出現一次的是自由指標，標示分量。$a_ib_i = a_1b_1 + a_2b_2 + a_3b_3$；逗號代表微分：$\sigma_{ij,j} = \partial\sigma_{ij}/\partial x_j$。
+
+**Kronecker delta** $\delta_{ij}$（i = j 時 1，否則 0）；**Levi-Civita 符號** $\varepsilon_{ijk}$（123 的偶排列 +1、奇排列 −1、有重複 0），用來寫外積 $(\mathbf a\times\mathbf b)_i = \varepsilon_{ijk}a_jb_k$。
+
+<details>
+<summary>【練習】投影片 p.27：計算 δᵢⱼδᵢⱼ 與 εᵢⱼₖεᵢⱼₖ</summary>
+
+δᵢⱼδᵢⱼ = 對 i、j 求和的 δᵢⱼ²，只有 i = j 的 3 項是 1 → **3**（= δᵢᵢ）。
+
+εᵢⱼₖεᵢⱼₖ：只有 (i,j,k) 是 123 的排列時非零，共 6 個，每個平方 = 1 → **6**。
+
+（一般式 εᵢⱼₖεᵢₗₘ = δⱼₗδₖₘ − δⱼₘδₖₗ，令 l = j、m = k：9 − 3 = 6 ✓。這條恆等式在 p.29 推 ∇×(∇×a) 時會用到。）
+
+</details>
+
+<details open>
+<summary>【推導 ★ 完整】運動方程式 ρüᵢ = fᵢ + σᵢⱼ,ⱼ（投影片 p.14–15）</summary>
+
+取邊長 δx₁、δx₂、δx₃ 的小立方體，看 x₂ 方向的力。
+
+**兩個 x₂ 面**：$+x_2$ 面上 x₂ 方向的力是 $\sigma_{22}(x_2+\delta x_2)\,\delta x_1\delta x_3$；$-x_2$ 面上是 $-\sigma_{22}(x_2)\,\delta x_1\delta x_3$（符號約定）。合力：
+
+$$
+\big[\sigma_{22}(x_2+\delta x_2) - \sigma_{22}(x_2)\big]\delta x_1\delta x_3 \approx \frac{\partial\sigma_{22}}{\partial x_2}\,\delta V
+$$
+
+**另外四個面**：同理，$\sigma_{12}$ 在兩個 x₁ 面、$\sigma_{32}$ 在兩個 x₃ 面也有 x₂ 方向的貢獻。總和：
+
+$$
+F_2 = \left(\frac{\partial\sigma_{12}}{\partial x_1} + \frac{\partial\sigma_{22}}{\partial x_2} + \frac{\partial\sigma_{32}}{\partial x_3}\right)\delta V
+$$
+
+**牛頓第二定律**（質量 ρδV、加速度 $\partial^2u_2/\partial t^2$，加上體力 $f_2\delta V$）：
+
+$$
+\rho\frac{\partial^2u_2}{\partial t^2} = f_2 + \frac{\partial\sigma_{12}}{\partial x_1} + \frac{\partial\sigma_{22}}{\partial x_2} + \frac{\partial\sigma_{32}}{\partial x_3}
+\quad\Longrightarrow\quad
+\rho\ddot u_i = f_i + \sigma_{ji,j} = f_i + \sigma_{ij,j}
+$$
+
+（最後一步用了對稱 σⱼᵢ = σᵢⱼ。）
+
+</details>
+
+**物理意義**：**均勻的應力不會讓東西加速**，只有應力在空間中改變（梯度）才會。
+
+**特殊情況**：靜力平衡 ü = 0 → $\sigma_{ij,j} + f_i = 0$。震源以外沒有體力：$\rho\ddot u_i = \sigma_{ij,j}$（**齊次運動方程式**）。地震的「驅動」放在震源項（等效體力或矩張量）；重力設定背景應力，對小而高頻的擾動影響可以忽略。
+
+<details>
+<summary>自我檢測 1</summary>
+
+1. σ₂₃ 代表什麼？
+2. 為什麼應力張量是對稱的？
+3. 為什麼均勻的應力不會讓物體加速？
+
+**答案**：(1) 法向量 +x₂ 的面上、x₃ 方向的曳引力分量。(2) 力矩平衡：如果 σ₂₃ ≠ σ₃₂，小立方體會受到淨力矩，邊長趨近 0 時角加速度無限大。(3) 對面的力大小相等、方向相反互相抵消；只有應力梯度留下淨力。
+
+</details>
+
+## 2. 應變：真正的變形 ★
+
+兩個相鄰的點相距 δ**x**，變形後的相對位移
+
+$$
+\delta u_i = u_i(\mathbf x+\delta\mathbf x) - u_i(\mathbf x) \approx \frac{\partial u_i}{\partial x_j}\delta x_j = u_{i,j}\,\delta x_j
+$$
+
+位移梯度 $u_{i,j}$ 同時包含**剛體旋轉**（不變形）和**真正的變形**。拆成對稱 + 反對稱：
+
+$$
+u_{i,j} = \underbrace{\tfrac12(u_{i,j} + u_{j,i})}_{\varepsilon_{ij}\ \text{應變（對稱）}} + \underbrace{\tfrac12(u_{i,j} - u_{j,i})}_{\omega_{ij}\ \text{旋轉（反對稱）}}
+$$
+
+**五種二維例子**（投影片 p.21）：
+
+| | 位移梯度 | 應變 | 旋轉 |
+|---|---|---|---|
+| (a) x₁ 方向伸長 | u₁,₁ = 0.2 | ε₁₁ = 0.2 | 0 |
+| (b) x₁ 方向壓縮 | u₁,₁ = −0.2 | ε₁₁ = −0.2 | 0 |
+| (c) **簡單剪切** | u₁,₂ = 0.2、u₂,₁ = 0 | ε₁₂ = 0.1 | **ω₁₂ = 0.1** |
+| (d) **純剪切** | u₁,₂ = u₂,₁ = 0.2 | ε₁₂ = 0.2 | 0 |
+| (e) **剛體旋轉** | u₁,₂ = −0.2、u₂,₁ = 0.2 | **0** | ω₁₂ = −0.2 |
+
+簡單剪切 = 純剪切 + 旋轉。剛體旋轉的位移梯度不是零，但應變是零。
+
+<details>
+<summary>【推導】體積應變 θ = εᵢᵢ = ∇·u（投影片 p.22）</summary>
+
+沿主應變方向的小方塊，三邊變形後長度 $(1 + \partial u_1/\partial x_1)dx_1$ 等。新體積
+
+$$
+\left(1+\frac{\partial u_1}{\partial x_1}\right)\left(1+\frac{\partial u_2}{\partial x_2}\right)\left(1+\frac{\partial u_3}{\partial x_3}\right)dx_1dx_2dx_3 \approx (1+\theta)\,dx_1dx_2dx_3
+$$
+
+（小變形，丟掉乘積項。）所以 $V + \Delta V = (1+\theta)V$、$\theta = \Delta V/V$。θ 是應變張量的**跡**，在任何座標系都一樣（純量）。
+
+</details>
+
+**張量**：和座標無關的物理量，不同座標系的分量以 $v'_i = L_{ij}v_j$、$A'_{ij} = L_{ip}L_{jq}A_{pq}$（矩陣 $\mathbf A' = \mathbf{LAL}^T$）轉換，L 是旋轉矩陣（正交，$\mathbf L^T\mathbf L = \mathbf I$）。**自由指標的個數 = 階數**：純量 0 階（溫度）、向量 1 階（位移）、應力應變 2 階、εᵢⱼₖ 3 階、彈性張量 Cᵢⱼₖₗ 4 階。重複指標求和會讓階數下降（例如 Cᵢⱼₖₗεₖₗ：4 階縮併 2 階 → 2 階）。
+
+<details>
+<summary>自我檢測 2</summary>
+
+1. 為什麼要把位移梯度拆成對稱和反對稱兩部分？
+2. 簡單剪切和純剪切差在哪裡？
+3. P 波和 S 波哪一個有體積應變？
+
+**答案**：(1) 剛體旋轉不會產生應力，只有對稱的應變部分和應力有關。(2) 簡單剪切 = 純剪切 + 剛體旋轉；純剪切沒有旋轉。(3) P 波（∇·u ≠ 0）；S 波 ∇·u = 0。
+
+</details>
+
+## 3. 虎克定律：81 → 21 → 2 ★
+
+線性彈性（小應變）：
+
+$$
+\sigma_{ij} = C_{ijkl}\,\varepsilon_{kl}
+$$
+
+Cᵢⱼₖₗ 是 4 階張量，最一般有 3⁴ = **81** 個分量。對每個 (i, j)，σᵢⱼ 是 9 個應變分量的線性組合。
+
+**為什麼線性就夠**：遠離破裂面，地震波的應變只有 $10^{-8}$–$10^{-9}$（$\varepsilon \sim u/\Lambda$）。
+
+<details>
+<summary>【例題 ★】投影片 p.31：2016-10-06 台東外海 M5.8，台北 TATO 測站（震央距 259 km）的最大地動速度 PGV ≈ 9.07×10⁻⁴ m/s。主頻約 1 Hz、Vs ≈ 3.5 km/s，估計最大應變</summary>
+
+波長 Λ = Vs/f = 3.5×10³ m。
+
+對平面波 u = A cos(ωt − kx)：應變 ∂u/∂x 的振幅是 kA，速度 ∂u/∂t 的振幅是 ωA，所以
+
+$$
+\varepsilon_{\max} = kA = \frac{\omega A}{c} = \frac{\text{PGV}}{V_s} = \frac{9.07\times10^{-4}}{3.5\times10^3} \approx \mathbf{2.6\times10^{-7}}
+$$
+
+用投影片的數量級寫法 ε ≈ u/Λ（u = PGV/ω = 1.44×10⁻⁴ m）會得到 4×10⁻⁸，差一個 2π，但結論相同：應變極小，線性彈性完全適用。
+
+</details>
+
+**對稱性減少常數**：
+
+- **小對稱**：$\varepsilon_{kl} = \varepsilon_{lk}$、$\sigma_{ij} = \sigma_{ji}$ → $C_{ijkl} = C_{jikl} = C_{ijlk}$ → **36** 個。
+- **大對稱**：$C_{ijkl} = C_{klij}$ → **21** 個（最一般的非等向材料，例如三斜晶系）。
+
+<details>
+<summary>【推導】為什麼有大對稱？應變能（投影片 p.34，附錄）</summary>
+
+可變形固體的熱力學第一定律（每單位體積）：$dU = T\,dS + \sigma_{ij}d\varepsilon_{ij}$。
+
+地震波的週期遠短於熱擴散的時間，波傳時來不及交換熱，**近似絕熱**：dS ≈ 0，$dU \approx \sigma_{ij}d\varepsilon_{ij}$。
+
+定義**應變能密度** $W(\varepsilon) = U(\varepsilon, S_0) - U(0, S_0)$（變形儲存的可回收能量），則 $dW = \sigma_{ij}d\varepsilon_{ij}$：
+
+$$
+\sigma_{ij} = \frac{\partial W}{\partial\varepsilon_{ij}}
+\quad\Rightarrow\quad
+C_{ijkl} = \frac{\partial\sigma_{ij}}{\partial\varepsilon_{kl}} = \frac{\partial^2W}{\partial\varepsilon_{ij}\partial\varepsilon_{kl}}
+$$
+
+二階混合偏導數可以交換順序 → $C_{ijkl} = C_{klij}$。
+
+</details>
+
+**彈性非等向**：Cᵢⱼₖₗ 隨方向變，波速和偏振都和方向有關，σ₁₁ 甚至可以牽動 ε₁₂（交叉項）。成因（投影片 p.36–40）：
+
+- **晶格優選方位 LPO**：非等向礦物（橄欖石）排列一致，地函流動造成。
+- **定向排列的裂隙**：應力造成，常充滿流體。
+- **層理、葉理**：薄層沉積、變質岩的片理（老師拍了台灣河床上的片岩卵石，葉理很清楚）。
+
+地球物理意義：產生**剪力波分裂**等方向相依的現象；可以約束應力、裂隙、組構和流動史；忽略它會讓斷層掃描的結果偏差。
+
+**尺度**（投影片 p.42）：單一晶體幾乎都是非等向的；但**大量隨機排列的晶體**在巨觀尺度上**近似等向**。地震波感受的是**波長尺度**的平均性質。
+
+## 4. 等向彈性：五個模數 ★
+
+**等向**：Cᵢⱼₖₗ 在座標旋轉下不變，任何方向的彈性反應都一樣。斷層掃描常假設等向：參數少，而且等向的變化已經能解釋大部分觀測，非等向當成二階修正。
+
+<details open>
+<summary>【推導 ★ 完整】等向 Cᵢⱼₖₗ 只剩 λ、μ（投影片 p.43–45）</summary>
+
+**哪些 4 階張量在旋轉下不變？** δᵢⱼ 是等向的：$\delta'_{ij} = L_{ip}L_{jq}\delta_{pq} = L_{ip}L_{jp} = (\mathbf{LL}^T)_{ij} = \delta_{ij}$。用 δ 的乘積組 4 階張量，只有三種配對：
+
+$$
+C_{ijkl} = \lambda\,\delta_{ij}\delta_{kl} + \mu\,\delta_{ik}\delta_{jl} + \nu'\,\delta_{il}\delta_{jk}
+$$
+
+小對稱 $C_{ijkl} = C_{ijlk}$ 要求 μ = ν′：
+
+$$
+C_{ijkl} = \lambda\,\delta_{ij}\delta_{kl} + \mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})
+$$
+
+代進虎克定律：
+
+$$
+\sigma_{ij} = \lambda\,\delta_{ij}\varepsilon_{kk} + \mu(\varepsilon_{ij} + \varepsilon_{ji}) = \lambda\,\theta\,\delta_{ij} + 2\mu\,\varepsilon_{ij}
+$$
+
+**練習（p.44）**：C₁₁₁₁ = λ + 2μ、C₁₁₂₂ = λ、C₂₃₂₃ = μ、C₁₂₂₁ = μ、C₂₂₂₃ = 0、C₁₂₂₂ = 0。所以 σ₁₁ = (λ + 2μ)ε₁₁ + λ(ε₂₂ + ε₃₃)、σ₁₂ = 2με₁₂：**正向和剪切不耦合**。
+
+</details>
+
+Navier（1821）和 Cauchy（1823）建立了線性等向定律。μ 是**剪力模數**（抵抗剪切），λ 控制體積反應。很多地殼岩石 **λ ≈ μ**；淺部地殼 μ ≈ 2×10¹¹ dyne/cm² = **20 GPa**。
+
+<details open>
+<summary>【推導 ★】K、E、ν 怎麼用 λ、μ 表示（投影片 p.47–49）</summary>
+
+**體積模數 K**（靜水壓）：$\sigma_{ij} = -P\delta_{ij}$。對角三式相加：$-3P = 3\lambda\theta + 2\mu\theta = 3\left(\lambda + \tfrac23\mu\right)\theta$。定義 $P = -K\theta$：
+
+$$
+K = \lambda + \tfrac23\mu
+$$
+
+**楊氏模數 E**（單軸：σ₁₁ ≠ 0、σ₂₂ = σ₃₃ = 0）：三個對角式相加 $\sigma_{11} = 3(\lambda + \tfrac23\mu)\varepsilon_{ii}$，而第一式 $\sigma_{11} = \lambda\varepsilon_{ii} + 2\mu\varepsilon_{11}$ → $\varepsilon_{ii} = (\sigma_{11} - 2\mu\varepsilon_{11})/\lambda$。代入、整理：
+
+$$
+\sigma_{11} = \frac{\mu(3\lambda+2\mu)}{\lambda+\mu}\varepsilon_{11}\quad\Rightarrow\quad E = \frac{\mu(3\lambda+2\mu)}{\lambda+\mu}
+$$
+
+**泊松比 ν**（同一個單軸情況）：第二式 $0 = \lambda\varepsilon_{ii} + 2\mu\varepsilon_{22}$，由對稱 ε₂₂ = ε₃₃，$\varepsilon_{ii} = \varepsilon_{11} + 2\varepsilon_{22}$：
+
+$$
+0 = \lambda\varepsilon_{11} + 2(\lambda+\mu)\varepsilon_{22}\quad\Rightarrow\quad \nu = -\frac{\varepsilon_{22}}{\varepsilon_{11}} = \frac{\lambda}{2(\lambda+\mu)}
+$$
+
+</details>
+
+- ν 無因次，**最大 0.5**（μ = 0，液體：完全不可壓縮的極限）；大部分地球材料 **0.22–0.35**。
+- **泊松固體**：ν = 0.25，即 λ = μ。
+
+<details>
+<summary>【推導 ★】用 Vp/Vs 算泊松比（補充，第 5 節的 α、β 先拿來用）</summary>
+
+α² = (λ + 2μ)/ρ、β² = μ/ρ → λ = ρ(α² − 2β²)、μ = ρβ²。代入 ν = λ/(2(λ + μ))：
+
+$$
+\nu = \frac{\alpha^2 - 2\beta^2}{2(\alpha^2 - \beta^2)} = \frac{(\alpha/\beta)^2 - 2}{2[(\alpha/\beta)^2 - 1]}
+$$
+
+| α/β | 1.6 | 1.73（√3） | 1.8 | 2.0 | ∞ |
+|---|---|---|---|---|---|
+| ν | 0.18 | **0.25** | 0.28 | 0.33 | 0.5 |
+
+Vp/Vs 高（ν 高）常代表**含流體或部分熔融**（μ 降得比 K 多），台灣的研究常拿它找含水的斷層帶或岩漿庫。
+
+</details>
+
+<details>
+<summary>自我檢測 3–4</summary>
+
+1. 一般非等向、等向材料各需要幾個獨立彈性常數？中間減少的原因？
+2. 寫出等向虎克定律，並說明為什麼正向應力和剪應變不耦合。
+3. K、E、ν 分別怎麼用 λ、μ 表示？
+4. 為什麼液體的泊松比是 0.5？
+
+**答案**：(1) 21、2；81 → 36 靠應力應變對稱，36 → 21 靠應變能存在（大對稱），21 → 2 靠等向。(2) σᵢⱼ = λθδᵢⱼ + 2μεᵢⱼ；C₁₁₁₂ = 0 之類的交叉項都是 0，σ₁₁ 只和正向應變有關。(3) K = λ + 2μ/3、E = μ(3λ + 2μ)/(λ + μ)、ν = λ/2(λ + μ)。(4) μ = 0 代入 ν = λ/2λ = 0.5：沒有剪力模數，體積幾乎不變，壓一個方向就全部擠到另外兩個方向。
+
+</details>
+
+## 5. Navier 方程式與 P、S 波 ★
+
+<details open>
+<summary>【推導 ★ 完整】從運動方程式到 Navier 方程式（投影片 p.58–59）</summary>
+
+齊次運動方程式 $\rho\ddot u_i = \sigma_{ij,j}$，代入 $\sigma_{ij} = \lambda\theta\delta_{ij} + 2\mu\varepsilon_{ij}$、$\varepsilon_{ij} = \tfrac12(u_{i,j} + u_{j,i})$、$\theta = u_{j,j}$（λ、μ 為常數）：
+
+$$
+\sigma_{ij,j} = \lambda\theta_{,i} + \mu(u_{i,jj} + u_{j,ij})
+$$
+
+其中 $\theta_{,i} = u_{j,ji} = \partial_i(\nabla\cdot\mathbf u)$、$u_{i,jj} = (\nabla^2\mathbf u)_i$、$u_{j,ij} = \partial_i(\nabla\cdot\mathbf u)$。合起來：
+
+$$
+\rho\ddot{\mathbf u} = (\lambda+\mu)\nabla(\nabla\cdot\mathbf u) + \mu\nabla^2\mathbf u
+$$
+
+再用恆等式 $\nabla^2\mathbf u = \nabla(\nabla\cdot\mathbf u) - \nabla\times(\nabla\times\mathbf u)$：
+
+$$
+\boxed{\rho\ddot{\mathbf u} = (\lambda+2\mu)\nabla(\nabla\cdot\mathbf u) - \mu\nabla\times(\nabla\times\mathbf u)}
+$$
+
+</details>
+
+**向量微積分工具**（投影片 p.50–54）：
+
+- 梯度 ∇φ 垂直等值線（地形圖上的等高線）。
+- 散度 ∇·u 量「發散」，旋度 ∇×u 量「轉動」。純旋轉場 $\mathbf u = (y, -x)$ 散度 0；純發散場 $\mathbf u = (x, y)$ 旋度 0。
+- 兩個**零恆等式**：$\nabla\cdot(\nabla\times\mathbf u) = 0$、$\nabla\times(\nabla\phi) = 0$。
+- **Helmholtz 分解**：任何位移場都可以寫成 $\mathbf u = \nabla\phi + \nabla\times\boldsymbol\Psi$（$\nabla\cdot\boldsymbol\Psi = 0$），前者無旋、後者無散。例：$\mathbf u = (ax - by,\ bx,\ 0)$ → $\phi = \tfrac a2x^2$、$\boldsymbol\Psi = (0, 0, -\tfrac b2(x^2+y^2))$（p.56）。
+
+<details open>
+<summary>【推導 ★ 完整】P 波與 S 波的波動方程式（投影片 p.60–61）</summary>
+
+代入 $\mathbf u = \nabla\phi + \nabla\times\boldsymbol\Psi$：$\nabla\cdot\mathbf u = \nabla^2\phi$（因為 ∇·∇×Ψ = 0）；$\nabla\times\mathbf u = \nabla\times\nabla\times\boldsymbol\Psi = \nabla(\nabla\cdot\boldsymbol\Psi) - \nabla^2\boldsymbol\Psi = -\nabla^2\boldsymbol\Psi$。Navier 方程式變成
+
+$$
+\rho(\nabla\ddot\phi + \nabla\times\ddot{\boldsymbol\Psi}) = (\lambda+2\mu)\nabla(\nabla^2\phi) + \mu\nabla\times(\nabla^2\boldsymbol\Psi)
+$$
+
+把梯度項和旋度項分開：
+
+$$
+\nabla\big[(\lambda+2\mu)\nabla^2\phi - \rho\ddot\phi\big] + \nabla\times\big[\mu\nabla^2\boldsymbol\Psi - \rho\ddot{\boldsymbol\Psi}\big] = 0
+$$
+
+兩個括號各自為 0 就滿足（嚴格的論證要用 Helmholtz 分解的唯一性）：
+
+$$
+\ddot\phi = \alpha^2\nabla^2\phi,\quad \alpha = \sqrt{\frac{\lambda+2\mu}{\rho}}\qquad\qquad
+\ddot{\boldsymbol\Psi} = \beta^2\nabla^2\boldsymbol\Psi,\quad \beta = \sqrt{\frac{\mu}{\rho}}
+$$
+
+梯度部分（$\mathbf u_P = \nabla\phi$）是**壓縮的 P 波**；旋度部分（$\mathbf u_S = \nabla\times\boldsymbol\Psi$）是**剪切的 S 波**。
+
+</details>
+
+**三個立刻能用的結論**：
+
+1. **Vp > Vs 永遠成立**（λ + 2μ > μ），所以 P 先到：P = primary、S = secondary。λ ≈ μ 時 α ≈ √3 β。
+2. **液體 μ = 0 → β = 0**：S 波不能在液體中傳。外核沒有 S 波，所以是液態。
+3. 波速只取決於 **(λ, μ, ρ)**；反過來，量到 α、β，就約束了地球內部的彈性和密度（〈礦物物理〉用 $K_S = \rho(V_P^2 - \tfrac43V_S^2)$、$G = \rho V_S^2$ 把它接到礦物）。
+
+| 材料 | K（GPa） | μ | λ | ν | ρ（g/cm³） |
+|---|---|---|---|---|---|
+| 水 | 2.1 | 0 | 2.1 | 0.50 | 1.0 |
+| 砂岩 | 17 | 6 | 13 | 0.34 | 1.9 |
+| 橄欖石 | 129 | 82 | 74 | 0.24 | 3.2 |
+| 鈣鈦礦 | 266 | 153 | 164 | 0.26 | 4.1 |
+
+（Table 2.3，Stein & Wysession。）
+
+<details>
+<summary>【例題 ★】投影片 p.62：砂岩的 S 波速、水的 P 波速（單位換算的技巧）</summary>
+
+1 GPa = 10¹⁰ dyne/cm² = 10¹⁰ g/(cm s²)，所以 √(GPa ÷ g/cm³) = √(10¹⁰ cm²/s²) = 10⁵ cm/s = **1 km/s**。
+
+- 砂岩 β = √(6/1.9) = **1.78 km/s**。
+- 水 α = √(2.1/1.0) = **1.45 km/s**（水的 K = λ = 2.1，μ = 0）。
+- 橄欖石：α = √((74 + 164)/3.2) = √74.4 = **8.6 km/s**、β = √(82/3.2) = **5.1 km/s**，正是上地函的速度。
+
+</details>
+
+<ModuliDemo />
+
+<details>
+<summary>自我檢測 5</summary>
+
+1. 用一句話說明 Helmholtz 分解為什麼能把 Navier 方程式拆成 P、S 兩個波動方程式。
+2. 寫出 α、β，並說明為什麼 α > β。
+3. 為什麼說「S 波陰影區證明外核是液態」？
+
+**答案**：(1) 位移的無旋部分只出現在梯度項、無散部分只出現在旋度項，兩部分各自滿足自己的波動方程式。(2) α = √((λ+2μ)/ρ)、β = √(μ/ρ)；λ > 0（大部分材料），所以 λ + 2μ > μ。(3) 液體 μ = 0，S 波不能通過；遠距離收不到直接穿過地核的 S 波，代表外核不能承受剪切。
+
+</details>
+
+## 6. 平面波與質點運動
+
+**一維波動方程式** $\dfrac{\partial^2u}{\partial t^2} = c^2\dfrac{\partial^2u}{\partial x^2}$，諧和行進波 $u = A\cos(\omega t - kx)$（= Re{A e^{i(ωt − kx)}}）。代進去：$-\omega^2u = -c^2k^2u$ → $\omega = ck$、$c = \omega/k$。
+
+- **角頻率** $\omega = 2\pi/T$：一個週期相位變 2π。
+- **波數** $k = 2\pi/\Lambda$：ω 的空間版本，一個波長相位變 2π。
+
+**平面波** $u(\mathbf x, t) = \mathrm{Re}\{Ae^{i(\omega t - \mathbf k\cdot\mathbf x)}\}$，**波數向量** **k** 指向傳播方向、垂直波前：$k_x = k\cos\theta$、$k_y = k\sin\theta$、$k^2 = k_x^2 + k_y^2$。沿 x 軸量到的「視波長」是 Λ/cos θ，比真波長長。
+
+<details>
+<summary>【練習 ★】投影片 p.65 兩題</summary>
+
+**1.** θ = 30°、Λ = 5 km：k = 2π/5 = **1.257 km⁻¹**；kₓ = 1.257 cos 30° = **1.088 km⁻¹**；k_y = 1.257 sin 30° = **0.628 km⁻¹**。
+
+**2.** kₓ = 3、k_y = 4 km⁻¹：k = √(9 + 16) = **5 km⁻¹**（Λ = 2π/5 = 1.26 km）；θ = tan⁻¹(4/3) = **53.1°**。
+
+</details>
+
+<details>
+<summary>【推導】P 波是縱波、S 波是橫波（投影片 p.66–67）</summary>
+
+沿 x₁ 傳的平面波。
+
+**P**：$\phi = Ae^{i(\omega t - k_1x_1)}$，$\mathbf u_P = \nabla\phi = -ik_1Ae^{i(\omega t - k_1x_1)}\hat x_1$，**平行**傳播方向；$\nabla\cdot\mathbf u_P = -k_1^2Ae^{i(\cdots)} \ne 0$ → 有體積變化。
+
+**S**：$\boldsymbol\Psi = (B_1, B_2, B_3)e^{i(\omega t - k_1x_1)}$，$\mathbf u_S = \nabla\times\boldsymbol\Psi = (0,\ ik_1B_3,\ -ik_1B_2)e^{i(\cdots)}$，第一個分量是 0 → **垂直**傳播方向；$\nabla\cdot\mathbf u_S = 0$ → 純剪切，沒有體積變化。
+
+</details>
+
+**P 波**：壓縮、膨脹交替，質點沿傳播方向來回，體積會變；在彈性固體中最快、最先到。**S 波**：質點垂直傳播方向振動，只改變形狀、不改變體積。
+
+**位移、速度、加速度**（投影片 p.76–77）：$u = \cos(\omega t - \mathbf k\cdot\mathbf x)$ → 速度 $\dot u = -\omega\sin(\cdot)$ → 加速度 $\ddot u = -\omega^2u$。高頻成分在加速度記錄裡被放大 ω² 倍，所以加速度圖看起來比位移圖「毛」很多。
+
+**2024-04-03 花蓮外海 M7.2**（深 15.5 km，投影片 p.71–77）：老師放了花蓮受損大樓的照片、震度分布圖，和同一筆記錄的位移、速度、加速度。
+
+<details>
+<summary>【例題】用 PGA ÷ PGV 估計各縣市地動的主頻（補充）</summary>
+
+單一頻率時 PGA = ω·PGV，所以 ω ≈ PGA/PGV、f = ω/2π。（1 gal = 1 cm/s²。）
+
+| 縣市（震度） | PGV（cm/s） | PGA（gal） | ω（rad/s） | f |
+|---|---|---|---|---|
+| 宜蘭縣（5 強） | 49.21 | 418.64 | 8.5 | **1.4 Hz** |
+| 南投縣（5 弱） | 25.84 | 357.39 | 13.8 | **2.2 Hz** |
+| 新竹縣（5 弱） | 26.23 | 184.74 | 7.0 | **1.1 Hz** |
+| 新北市（5 弱） | 22.47 | 182.76 | 8.1 | **1.3 Hz** |
+
+真實地動是很多頻率疊加，PGA 和 PGV 也不一定同時出現，所以這只是「等效主頻」。南投的比值大，代表高頻成分比較多；離震央比較遠、高頻本來應該衰減得比較多，所以可能和當地的場址效應有關（推測，投影片沒有討論）。台灣現行震度分級（2020 年起）5 級以上改用 PGV 判定，就是因為 PGV 和建物損害的關係比 PGA 好。
+
+</details>
+
+<details>
+<summary>自我檢測 6</summary>
+
+1. 寫出 ω、k、c 的關係。
+2. 波數向量和波前有什麼幾何關係？
+3. 為什麼加速度記錄看起來比位移記錄「毛」？
+
+**答案**：(1) c = ω/k，ω = 2π/T、k = 2π/Λ。(2) **k** 指向傳播方向、垂直波前。(3) 加速度 = −ω² × 位移，高頻成分被放大。
+
+</details>
+
+## 容易混淆的地方
+
+| 容易搞混 | 正確理解 |
+|---|---|
+| 應力是向量？ | 應力是 2 階張量；曳引力（某個面上的力）才是向量 |
+| 地震學的正向應力壓為正？ | 地震學、工程：拉為正、壓為負；構造地質常相反 |
+| 位移梯度 = 應變？ | 位移梯度 = 應變 + 旋轉；剛體旋轉沒有應變 |
+| 等向材料要 21 個常數？ | 一般非等向 21 個；等向只要 λ、μ 兩個 |
+| λ 是剪力模數？ | μ 才是剪力模數；λ 管體積反應 |
+| P 波速 = √(K/ρ)？ | α = √((K + 4μ/3)/ρ) = √((λ+2μ)/ρ)；只有液體才是 √(K/ρ) |
+| S 波在液體裡變慢？ | 不是變慢，是根本不能傳（β = 0） |
+| 加速度和位移同相位？ | 加速度 = −ω²u，和位移反相；速度差 90° |
+
+## 章末綜合題
+
+<details>
+<summary>1.（推導）從 ρüᵢ = σᵢⱼ,ⱼ 與等向虎克定律出發，推出 P、S 波速</summary>
+
+代入 σᵢⱼ = λθδᵢⱼ + 2μεᵢⱼ 得 ρü = (λ+μ)∇(∇·u) + μ∇²u = (λ+2μ)∇(∇·u) − μ∇×∇×u。令 u = ∇φ + ∇×Ψ，∇·u = ∇²φ、∇×u = −∇²Ψ，分成梯度與旋度：ρφ̈ = (λ+2μ)∇²φ、ρΨ̈ = μ∇²Ψ。所以 α = √((λ+2μ)/ρ)、β = √(μ/ρ)。
+
+</details>
+
+<details>
+<summary>2.（計算）某岩石 Vp = 6.0 km/s、Vs = 3.5 km/s、ρ = 2.7 g/cm³。求 μ、λ、K、ν。</summary>
+
+μ = ρβ² = 2.7 × 12.25 = **33.1 GPa**；λ + 2μ = ρα² = 2.7 × 36 = 97.2 → λ = **31.0 GPa**（≈ μ，接近泊松固體）。K = λ + 2μ/3 = **53.1 GPa**。ν = 31.0/(2 × 64.1) = **0.24**（用 α/β = 1.714 也得 0.24 ✓）。
+
+</details>
+
+<details>
+<summary>3.（觀念）為什麼地震斷層掃描大多假設等向？什麼時候不能這樣假設？</summary>
+
+等向只要兩個參數、等向的變化就能解釋大部分走時，模型簡單穩定；岩石是許多隨機方向晶體的集合，在波長尺度上近似等向。但地函流動造成橄欖石排列、地殼有定向裂隙或強烈葉理時，波速隨方向變、出現剪力波分裂，這時忽略非等向會把「方向造成的速度差」誤當成「位置造成的速度差」，讓斷層掃描的影像偏差。
+
+</details>

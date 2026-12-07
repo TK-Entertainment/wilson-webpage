@@ -449,3 +449,179 @@ export function HeatFlowProvinceDemo() {
     </figure>
   );
 }
+
+/* ═════════════ 地震學 1：彈性係數 → 波速 ═════════════ */
+
+const MATS: [string, number, number, number][] = [
+  // 名稱、λ（GPa）、μ（GPa）、ρ（g/cm³）— Stein & Wysession Table 2.3
+  ["水", 2.1, 0, 1.0],
+  ["砂岩", 13, 6, 1.9],
+  ["橄欖石", 74, 82, 3.2],
+  ["鈣鈦礦（下地函）", 164, 153, 4.1],
+  ["泊松固體（λ = μ）", 30, 30, 2.7],
+];
+
+export function ModuliDemo() {
+  const [lam, setLam] = useState(74);
+  const [mu, setMu] = useState(82);
+  const [rho, setRho] = useState(3.2);
+  const K = lam + (2 * mu) / 3;
+  const E = mu > 0 ? (mu * (3 * lam + 2 * mu)) / (lam + mu) : 0;
+  const nu = lam / (2 * (lam + mu));
+  // √(GPa / (g/cm³)) = km/s
+  const a = Math.sqrt((lam + 2 * mu) / rho);
+  const b = Math.sqrt(mu / rho);
+  const W = 400, H = 210;
+  const sc = (v: number) => 60 + (v / 12) * 320;
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：兩個彈性常數，決定兩種波速</b>
+        <span>把 μ 拉到 0，看 S 波發生什麼事</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="Lamé 常數、密度與 P、S 波速">
+          {[0, 2, 4, 6, 8, 10, 12].map((v) => (
+            <g key={v}>
+              <line x1={sc(v)} x2={sc(v)} y1={30} y2={150} stroke={INK} strokeOpacity={0.1} />
+              <text x={sc(v)} y={166} textAnchor="middle" style={{ fontSize: 9.5 }}>{v}</text>
+            </g>
+          ))}
+          <text x={220} y={184} textAnchor="middle" style={{ fontSize: 10.5 }}>波速（km/s）</text>
+          <text x={52} y={68} textAnchor="end" style={{ fontSize: 11, fontWeight: 800 }}>P 波 α</text>
+          <rect x={60} y={52} width={Math.max(sc(Math.min(a, 12)) - 60, 0)} height={24} fill={C.orange} fillOpacity={0.75} />
+          <text x={sc(Math.min(a, 12)) + 5} y={69} style={{ fontSize: 11, fontWeight: 800, ...halo }}>{fmt(a, 2)}</text>
+          <text x={52} y={118} textAnchor="end" style={{ fontSize: 11, fontWeight: 800 }}>S 波 β</text>
+          <rect x={60} y={102} width={Math.max(sc(Math.min(b, 12)) - 60, 0)} height={24} fill={C.teal} fillOpacity={0.75} />
+          <text x={sc(Math.min(b, 12)) + 5} y={119} style={{ fontSize: 11, fontWeight: 800, ...halo }}>{b > 0 ? fmt(b, 2) : "0：不能傳"}</text>
+          <text x={220} y={204} textAnchor="middle" style={{ fontSize: 10.5, ...halo }}>
+            α/β = {b > 0 ? fmt(a / b, 2) : "∞"}　（泊松固體 √3 = 1.73）
+          </text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>λ（Lamé 第一常數）</span><span>{lam} GPa</span></label>
+            <input type="range" min={0} max={250} step={1} value={lam} onChange={(e) => setLam(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>μ（剪力模數）</span><span>{mu} GPa</span></label>
+            <input type="range" min={0} max={200} step={1} value={mu} onChange={(e) => setMu(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>ρ（密度）</span><span>{fmt(rho, 1)} g/cm³</span></label>
+            <input type="range" min={1} max={6} step={0.1} value={rho} onChange={(e) => setRho(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            {MATS.map(([s, l, m, r]) => (
+              <button key={s} type="button" className="ix-btn" onClick={() => { setLam(l); setMu(m); setRho(r); }}>{s}</button>
+            ))}
+          </div>
+          <div className="ix-readout">
+            K = λ + 2μ/3 = <b>{fmt(K, 0)} GPa</b>；E = <b>{fmt(E, 0)} GPa</b>
+            <br />泊松比 ν = λ / 2(λ + μ) = <b>{fmt(nu, 3)}</b>
+            <br />α = √((λ + 2μ)/ρ)、β = √(μ/ρ)
+          </div>
+          <div className="ix-note">
+            單位小技巧：√(GPa ÷ g/cm³) 剛好是 km/s，所以直接開根號就是波速。液體 μ = 0：沒有抵抗剪切的能力，S 波傳不過去，ν = 0.5。這就是外核沒有 S 波的原因。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+/* ═════════════ 地震學 2：兩層地殼的走時（直達波、反射波、首波） ═════════════ */
+
+export function RefractionDemo() {
+  const [h, setH] = useState(23);
+  const [v1, setV1] = useState(5.75);
+  const [v2, setV2] = useState(7.9);
+  const [red, setRed] = useState(true);
+  const V2 = Math.max(v2, v1 + 0.1);
+  const ic = Math.asin(v1 / V2);
+  const tI = 2 * h * Math.sqrt(1 / (v1 * v1) - 1 / (V2 * V2)); // 截距時間
+  const xCrit = 2 * h * Math.tan(ic); // 首波最早出現的距離
+  const xc = 2 * h * Math.sqrt((V2 + v1) / (V2 - v1)); // 交越距離
+  const R = red ? 6 : 0;
+  const tr = (T: number, X: number) => T - (R ? X / R : 0);
+  const W = 400, H = 380;
+  // 上：射線圖
+  const g = axis(46, W - 12, 18, 120, 0, 250, 0, 60);
+  // 下：走時圖
+  const tmin = red ? -6 : 0;
+  const tmax = red ? 8 : 45;
+  const a = axis(46, W - 12, 170, 350, 0, 250, tmax, tmin);
+  const xs = Array.from({ length: 126 }, (_, i) => i * 2);
+  const direct = poly(xs.map((X) => [a.X(X), a.Y(clamp(tr(X / v1, X), tmin, tmax))]));
+  const refl = poly(xs.map((X) => [a.X(X), a.Y(clamp(tr(Math.sqrt(X * X + 4 * h * h) / v1, X), tmin, tmax))]));
+  const head = poly(xs.filter((X) => X >= xCrit).map((X) => [a.X(X), a.Y(clamp(tr(X / V2 + tI, X), tmin, tmax))]));
+  const Xr = Math.min(Math.max(xc + 40, 160), 240);
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：莫氏怎麼從走時看出地殼的厚度</b>
+        <span>三條線：直達 Pg、反射 PmP、首波 Pn</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="兩層模型的射線與走時曲線">
+          <rect x={g.x0} y={g.Y(h)} width={g.x1 - g.x0} height={g.y1 - g.Y(h)} fill={C.violet} fillOpacity={0.12} />
+          <rect x={g.x0} y={g.y0} width={g.x1 - g.x0} height={g.Y(h) - g.y0} fill={C.gold} fillOpacity={0.1} />
+          <line x1={g.x0} x2={g.x1} y1={g.Y(h)} y2={g.Y(h)} stroke={INK} strokeWidth={1.4} />
+          <text x={g.x1 - 4} y={g.Y(h) - 4} textAnchor="end" style={{ fontSize: 10, ...halo }}>莫荷面 {h} km</text>
+          <text x={g.x0 + 4} y={g.Y(h / 2) + 4} style={{ fontSize: 10, ...halo }}>地殼 α₁ = {fmt(v1, 2)}</text>
+          <text x={g.x0 + 4} y={g.y1 - 4} style={{ fontSize: 10, ...halo }}>地函 α₂ = {fmt(V2, 2)}</text>
+          <line x1={g.X(0)} y1={g.Y(0)} x2={g.X(Xr)} y2={g.Y(0)} stroke={C.orange} strokeWidth={2} />
+          <polyline points={poly([[g.X(0), g.Y(0)], [g.X(Xr / 2), g.Y(h)], [g.X(Xr), g.Y(0)]])} fill="none" stroke={C.teal} strokeWidth={1.8} strokeDasharray="5 3" />
+          {Xr > xCrit && (
+            <polyline points={poly([[g.X(0), g.Y(0)], [g.X(h * Math.tan(ic)), g.Y(h)], [g.X(Xr - h * Math.tan(ic)), g.Y(h)], [g.X(Xr), g.Y(0)]])} fill="none" stroke={C.rose} strokeWidth={2.2} />
+          )}
+          <text x={g.X(0)} y={g.Y(0) - 4} textAnchor="middle" style={{ fontSize: 12 }}>★</text>
+          <text x={g.X(Xr)} y={g.Y(0) - 3} textAnchor="middle" style={{ fontSize: 11 }}>▼</text>
+          <Frame a={a} xt={[0, 50, 100, 150, 200, 250]} yt={red ? [-6, -4, -2, 0, 2, 4, 6, 8] : [0, 10, 20, 30, 40]} xl="震央距 X（km）" yl={red ? "T − X/6（s）" : "走時 T（s）"} />
+          <polyline points={direct} fill="none" stroke={C.orange} strokeWidth={2.2} />
+          <polyline points={refl} fill="none" stroke={C.teal} strokeWidth={2} strokeDasharray="5 3" />
+          <polyline points={head} fill="none" stroke={C.rose} strokeWidth={2.4} />
+          {xc < 250 && <line x1={a.X(xc)} x2={a.X(xc)} y1={a.y0} y2={a.y1} stroke={INK} strokeOpacity={0.4} strokeDasharray="3 3" />}
+          {xc < 250 && <text x={a.X(xc) + 4} y={a.Y(tmin) - 6} style={{ fontSize: 10, ...halo }}>交越距離 {fmt(xc, 0)} km</text>}
+          <g>
+            <line x1={70} x2={88} y1={372} y2={372} stroke={C.orange} strokeWidth={2.2} />
+            <text x={92} y={376} style={{ fontSize: 10 }}>Pg 直達</text>
+            <line x1={150} x2={168} y1={372} y2={372} stroke={C.teal} strokeWidth={2} strokeDasharray="5 3" />
+            <text x={172} y={376} style={{ fontSize: 10 }}>PmP 反射</text>
+            <line x1={240} x2={258} y1={372} y2={372} stroke={C.rose} strokeWidth={2.4} />
+            <text x={262} y={376} style={{ fontSize: 10 }}>Pn 首波</text>
+          </g>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>地殼厚度 H</span><span>{h} km</span></label>
+            <input type="range" min={5} max={60} step={1} value={h} onChange={(e) => setH(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>地殼 P 波速 α₁</span><span>{fmt(v1, 2)} km/s</span></label>
+            <input type="range" min={4.5} max={7} step={0.05} value={v1} onChange={(e) => setV1(+e.target.value)} />
+          </div>
+          <div className="ix-row">
+            <label><span>地函 P 波速 α₂</span><span>{fmt(V2, 2)} km/s</span></label>
+            <input type="range" min={6} max={9} step={0.05} value={v2} onChange={(e) => setV2(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            <button type="button" className="ix-btn" aria-pressed={red} onClick={() => setRed(!red)}>{red ? "化簡走時 T − X/6（開）" : "化簡走時（關）"}</button>
+            <button type="button" className="ix-btn" onClick={() => { setH(23); setV1(5.75); setV2(7.9); setRed(true); }}>p.100 練習題</button>
+            <button type="button" className="ix-btn" onClick={() => { setH(54); setV1(5.4); setV2(7.9); setRed(false); }}>莫氏 1909</button>
+            <button type="button" className="ix-btn" onClick={() => { setH(7); setV1(6.5); setV2(8.1); setRed(false); }}>海洋地殼</button>
+          </div>
+          <div className="ix-readout">
+            臨界角 i_c = sin⁻¹(α₁/α₂) = <b>{fmt((ic * 180) / Math.PI, 1)}°</b>
+            <br />首波最早出現在 X = 2H tan i_c = {fmt(xCrit, 0)} km
+            <br />截距時間 2H√(1/α₁² − 1/α₂²) = <b>{fmt(tI, 2)} s</b>
+            <br />交越距離 X_c = 2H√((α₂+α₁)/(α₂−α₁)) = <b>{fmt(xc, 0)} km</b>
+          </div>
+          <div className="ix-note">
+            斜率就是慢度 1/α：直達波斜率 1/α₁、首波斜率 1/α₂。打開化簡走時（減掉 X/6）後，速度剛好 6 km/s 的線會變水平，比 6 快的往下斜，比較好讀斜率。反射波永遠在兩者之後，遠距離時貼近直達波。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
