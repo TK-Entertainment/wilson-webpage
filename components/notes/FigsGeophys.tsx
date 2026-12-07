@@ -985,3 +985,97 @@ export function RayleighDemo() {
     </figure>
   );
 }
+
+/* ═════════════ 地函地化：批次熔融與蜘蛛圖 ═════════════ */
+
+// 橄欖岩的整體分配係數（示意值；左邊最不相容）。g：有石榴子石殘留時的值
+const SPIDER: [string, number, number][] = [
+  ["Rb", 0.0003, 0.0003],
+  ["Ba", 0.0003, 0.0003],
+  ["Th", 0.0005, 0.0005],
+  ["U", 0.0008, 0.0008],
+  ["Nb", 0.001, 0.001],
+  ["La", 0.002, 0.003],
+  ["Ce", 0.004, 0.005],
+  ["Sr", 0.008, 0.008],
+  ["Nd", 0.012, 0.02],
+  ["Zr", 0.02, 0.04],
+  ["Sm", 0.02, 0.05],
+  ["Eu", 0.025, 0.07],
+  ["Ti", 0.03, 0.08],
+  ["Y", 0.05, 0.25],
+  ["Yb", 0.06, 0.35],
+  ["Lu", 0.06, 0.4],
+];
+
+export function SpiderDemo() {
+  const [F, setF] = useState(0.05);
+  const [gt, setGt] = useState(false);
+  const [dep, setDep] = useState(false);
+  const W = 420, H = 290;
+  const a = axis(48, 410, 20, 250, 0, SPIDER.length - 1, 2.5, -1.5); // log10
+  const batch = (D: number, f: number) => 1 / (D * (1 - f) + f);
+  const F1 = 0.1; // 先熔掉 10% 形成虧損地函
+  const src = (D: number) => (dep ? D * batch(D, F1) : 1); // 殘留 C_S/C_0
+  const melt = SPIDER.map(([, d0, dg]) => {
+    const D = gt ? dg : d0;
+    return src(D) * batch(D, F);
+  });
+  const resid = SPIDER.map(([, d0, dg]) => {
+    const D = gt ? dg : d0;
+    return src(D) * D * batch(D, F);
+  });
+  const line = (v: number[]) => poly(v.map((c, i) => [a.X(i), a.Y(clamp(Math.log10(c), -1.5, 2.5))]));
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：熔得越少，蜘蛛圖越陡</b>
+        <span>批次熔融 C_L/C₀ = 1 / [D(1 − F) + F]</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="不相容元素的蜘蛛圖">
+          {[-1, 0, 1, 2].map((v) => (
+            <g key={v}>
+              <line x1={a.x0} x2={a.x1} y1={a.Y(v)} y2={a.Y(v)} stroke={INK} strokeOpacity={v === 0 ? 0.5 : 0.1} strokeDasharray={v === 0 ? "4 3" : undefined} />
+              <text x={a.x0 - 4} y={a.Y(v) + 3.5} textAnchor="end" style={{ fontSize: 9.5 }}>{10 ** v}</text>
+            </g>
+          ))}
+          {SPIDER.map(([el], i) => (
+            <text key={el} x={a.X(i)} y={a.y1 + 13} textAnchor="middle" style={{ fontSize: 9.5 }}>{el}</text>
+          ))}
+          <text x={a.x0} y={a.y1 + 28} style={{ fontSize: 9.5 }}>← 最不相容</text>
+          <text x={a.x1} y={a.y1 + 28} textAnchor="end" style={{ fontSize: 9.5 }}>較不相容 →</text>
+          <text x={14} y={(a.y0 + a.y1) / 2} transform={`rotate(-90 14 ${(a.y0 + a.y1) / 2})`} textAnchor="middle" style={{ fontSize: 10.5 }}>濃度 ÷ 原始地函</text>
+          {dep && <polyline points={line(SPIDER.map(([, d0, dg]) => src(gt ? dg : d0)))} fill="none" stroke={C.sage} strokeWidth={1.8} strokeDasharray="5 3" />}
+          <polyline points={line(resid)} fill="none" stroke={C.blue} strokeWidth={2} />
+          <polyline points={line(melt)} fill="none" stroke={C.rose} strokeWidth={2.6} />
+          {melt.map((c, i) => (
+            <circle key={i} cx={a.X(i)} cy={a.Y(clamp(Math.log10(c), -1.5, 2.5))} r={2.6} fill={C.rose} />
+          ))}
+          <text x={a.X(0.3)} y={a.Y(clamp(Math.log10(melt[0]), -1.5, 2.5)) - 8} style={{ fontSize: 10, fill: C.rose, fontWeight: 700, ...halo }}>熔體</text>
+          <text x={a.X(0.3)} y={a.Y(clamp(Math.log10(resid[0]), -1.5, 2.5)) + 14} style={{ fontSize: 10, fill: C.blue, fontWeight: 700, ...halo }}>殘留固體</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row">
+            <label><span>熔融程度 F</span><span>{fmt(F * 100, 1)}%</span></label>
+            <input type="range" min={0.005} max={0.3} step={0.005} value={F} onChange={(e) => setF(+e.target.value)} />
+          </div>
+          <div className="ix-btns">
+            <button type="button" className="ix-btn" aria-pressed={gt} onClick={() => setGt(!gt)}>{gt ? "殘留有石榴子石（深）" : "殘留沒有石榴子石（淺）"}</button>
+            <button type="button" className="ix-btn" aria-pressed={dep} onClick={() => setDep(!dep)}>{dep ? "源區：虧損地函（先熔過 10%）" : "源區：原始地函"}</button>
+            <button type="button" className="ix-btn" onClick={() => { setF(0.1); setGt(false); setDep(true); }}>像 N-MORB</button>
+            <button type="button" className="ix-btn" onClick={() => { setF(0.02); setGt(true); setDep(false); }}>像 OIB</button>
+          </div>
+          <div className="ix-readout">
+            最不相容的 Rb：C_L/C₀ ≈ 1/F = <b>{fmt(melt[0], 1)}</b>
+            <br />Lu：<b>{fmt(melt[melt.length - 1], 2)}</b>
+            <br />兩端比值（陡度）≈ {fmt(melt[0] / melt[melt.length - 1], 1)}
+          </div>
+          <div className="ix-note">
+            分配係數是示意值（補充；量級參考橄欖岩的整體 D）。F 小時，最不相容的元素幾乎全部跑進那一點點熔體（≈ 1/F），比較不相容的 Lu 被 D 限制，曲線很陡（像 OIB）；F 大時大家都被稀釋到差不多（平）。殘留有石榴子石時，Y、Yb、Lu 被留在固體裡，右端往下彎（石榴子石訊號）。從「先熔過一次」的虧損地函再熔，左端反而低：就是 N-MORB 的形狀。
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
