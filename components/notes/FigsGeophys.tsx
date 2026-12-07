@@ -125,7 +125,7 @@ export function GeothermDemo() {
           <polyline points={curve} fill="none" stroke={C.rose} strokeWidth={2.8} />
           <circle cx={a.X(T(z1))} cy={a.Y(z1)} r={4} fill={C.gold} stroke={INK} />
           <circle cx={a.X(clamp(T(Z2), 0, 1200))} cy={a.Y(Z2)} r={4} fill={C.gold} stroke={INK} />
-          <text x={a.X(clamp((q0 * 30) / k, 0, 1100)) + 6} y={a.Y(30)} style={{ fontSize: 9.5, ...halo }}>照地表梯度直接外插</text>
+          <text x={a.X(clamp((q0 * 6) / k, 0, 1100)) + 8} y={a.Y(6)} style={{ fontSize: 9.5, ...halo }}>← 照地表梯度直接外插</text>
         </svg>
         <div className="ix-panel">
           <div className="ix-row">
@@ -293,7 +293,7 @@ const hsT = (zKm: number, tMa: number) => HS.Ta * erf((zKm * 1000) / (2 * Math.s
 
 export function OceanCoolingDemo() {
   const [age, setAge] = useState(50);
-  const W = 420, H = 430;
+  const W = 420, H = 456;
   const A = axis(44, 200, 26, 160, 0, 180, 2, 7);
   const B = axis(256, 410, 26, 160, 0, 180, 0, 300);
   const G = axis(60, 410, 236, 400, 0, 1500, 0, 150);
@@ -339,10 +339,10 @@ export function OceanCoolingDemo() {
           <polyline points={gHS} fill="none" stroke={C.blue} strokeWidth={2.2} strokeDasharray="6 4" />
           <polyline points={gPl} fill="none" stroke={C.rose} strokeWidth={2.4} />
           <g>
-            <line x1={70} x2={92} y1={420} y2={420} stroke={C.blue} strokeWidth={2.2} strokeDasharray="6 4" />
-            <text x={96} y={424} style={{ fontSize: 10 }}>半空間（HS）</text>
-            <line x1={190} x2={212} y1={420} y2={420} stroke={C.rose} strokeWidth={2.4} />
-            <text x={216} y={424} style={{ fontSize: 10 }}>板塊模型（GDH1）</text>
+            <line x1={70} x2={92} y1={446} y2={446} stroke={C.blue} strokeWidth={2.2} strokeDasharray="6 4" />
+            <text x={96} y={450} style={{ fontSize: 10 }}>半空間（HS）</text>
+            <line x1={190} x2={212} y1={446} y2={446} stroke={C.rose} strokeWidth={2.4} />
+            <text x={216} y={450} style={{ fontSize: 10 }}>板塊模型（GDH1）</text>
           </g>
         </svg>
         <div className="ix-panel">
@@ -388,8 +388,8 @@ export function HeatFlowProvinceDemo() {
   const [ero, setEro] = useState(0); // km
   const [model, setModel] = useState<"exp" | "slab">("exp");
   const [name, , Qr, D] = PROV[p];
-  const W = 400, H = 300;
-  const a = axis(48, W - 14, 270, 20, 0, 8, 0, 140);
+  const W = 400, H = 296;
+  const a = axis(48, W - 14, 20, 262, 0, 8, 140, 0);
   // 示意的岩體：剝蝕前都在直線上
   const A0s = [1, 2, 3, 4.5, 6, 7.5];
   const pts = A0s.map((A0) => {
@@ -401,7 +401,7 @@ export function HeatFlowProvinceDemo() {
     const left = Math.max(D - ero, 0);
     return { A: left > 0 ? A0 : 0, Q: Qr + A0 * left };
   });
-  const line = poly([[a.X(0), a.Y(Qr)], [a.X(8), a.Y(Qr + D * 8)]].map(([x, y]) => [x, Math.max(y, a.y1)] as [number, number]));
+  const line = poly([[a.X(0), a.Y(Qr)], [a.X(8), a.Y(Qr + D * 8)]].map(([x, y]) => [x, Math.max(y, a.y0)] as [number, number]));
   return (
     <figure className="nd-not-prose ix-wrap">
       <figcaption className="ix-head">
@@ -419,7 +419,7 @@ export function HeatFlowProvinceDemo() {
           {pts.map((q, i) => (
             <circle key={`n${i}`} cx={a.X(q.A)} cy={a.Y(Math.min(q.Q, 140))} r={4.5} fill={model === "exp" ? C.orange : C.rose} stroke={INK} />
           ))}
-          <text x={a.x1 - 4} y={a.y1 + 14} textAnchor="end" style={{ fontSize: 10, ...halo }}>斜率 = D = {D} km</text>
+          <text x={a.x1 - 4} y={a.y0 + 14} textAnchor="end" style={{ fontSize: 10, ...halo }}>斜率 = D = {D} km</text>
         </svg>
         <div className="ix-panel">
           <div className="ix-row">
@@ -544,7 +544,7 @@ export function RefractionDemo() {
   const xc = 2 * h * Math.sqrt((V2 + v1) / (V2 - v1)); // 交越距離
   const R = red ? 6 : 0;
   const tr = (T: number, X: number) => T - (R ? X / R : 0);
-  const W = 400, H = 380;
+  const W = 400, H = 398;
   // 上：射線圖
   const g = axis(46, W - 12, 18, 120, 0, 250, 0, 60);
   // 下：走時圖
@@ -584,12 +584,12 @@ export function RefractionDemo() {
           {xc < 250 && <line x1={a.X(xc)} x2={a.X(xc)} y1={a.y0} y2={a.y1} stroke={INK} strokeOpacity={0.4} strokeDasharray="3 3" />}
           {xc < 250 && <text x={a.X(xc) + 4} y={a.Y(tmin) - 6} style={{ fontSize: 10, ...halo }}>交越距離 {fmt(xc, 0)} km</text>}
           <g>
-            <line x1={70} x2={88} y1={372} y2={372} stroke={C.orange} strokeWidth={2.2} />
-            <text x={92} y={376} style={{ fontSize: 10 }}>Pg 直達</text>
-            <line x1={150} x2={168} y1={372} y2={372} stroke={C.teal} strokeWidth={2} strokeDasharray="5 3" />
-            <text x={172} y={376} style={{ fontSize: 10 }}>PmP 反射</text>
-            <line x1={240} x2={258} y1={372} y2={372} stroke={C.rose} strokeWidth={2.4} />
-            <text x={262} y={376} style={{ fontSize: 10 }}>Pn 首波</text>
+            <line x1={70} x2={88} y1={391} y2={391} stroke={C.orange} strokeWidth={2.2} />
+            <text x={92} y={395} style={{ fontSize: 10 }}>Pg 直達</text>
+            <line x1={150} x2={168} y1={391} y2={391} stroke={C.teal} strokeWidth={2} strokeDasharray="5 3" />
+            <text x={172} y={395} style={{ fontSize: 10 }}>PmP 反射</text>
+            <line x1={240} x2={258} y1={391} y2={391} stroke={C.rose} strokeWidth={2.4} />
+            <text x={262} y={395} style={{ fontSize: 10 }}>Pn 首波</text>
           </g>
         </svg>
         <div className="ix-panel">
@@ -883,8 +883,8 @@ export function TransitionZoneDemo() {
           <text x={22} y={(a.y0 + a.y1) / 2} transform={`rotate(-90 22 ${(a.y0 + a.y1) / 2})`} textAnchor="middle" style={{ fontSize: 10.5 }}>深度（km）</text>
           <polyline points={line410} fill="none" stroke={C.teal} strokeWidth={2.6} />
           <polyline points={line660} fill="none" stroke={C.violet} strokeWidth={2.6} />
-          <text x={a.x1 - 2} y={a.Y(410) - 6} textAnchor="end" style={{ fontSize: 10, fill: C.teal, fontWeight: 700, ...halo }}>410（橄欖石 → 瓦茲利石）</text>
-          <text x={a.x1 - 2} y={a.Y(660) + 14} textAnchor="end" style={{ fontSize: 10, fill: C.violet, fontWeight: 700, ...halo }}>{g660 === "ol" ? "660（林伍德石 → 布里奇曼石＋鐵方鎂石）" : "660（石榴子石 → 布里奇曼石）"}</text>
+          <text x={a.x1 - 2} y={a.Y(410) - 6} textAnchor="end" style={{ fontSize: 10.5, fill: C.teal, fontWeight: 700, ...halo }}>410</text>
+          <text x={a.x1 - 2} y={a.Y(660) + 16} textAnchor="end" style={{ fontSize: 10.5, fill: C.violet, fontWeight: 700, ...halo }}>660</text>
           <line x1={a.X(0)} x2={a.X(0)} y1={a.Y(z410)} y2={a.Y(z660)} stroke={INK} strokeWidth={1.4} markerStart="url(#tz-k)" markerEnd="url(#tz-k)" />
           <Marks p="tz" />
           <text x={a.X(0) + 6} y={a.Y((z410 + z660) / 2)} style={{ fontSize: 11, fontWeight: 800, ...halo }}>{fmt(z660 - z410, 0)} km</text>
@@ -905,6 +905,7 @@ export function TransitionZoneDemo() {
             410 深度 = 410 + 0.03 × 3 × ΔT = <b>{fmt(z410, 0)} km</b>
             <br />660 深度 = 660 + 0.03 × ({s660}) × ΔT = <b>{fmt(z660, 0)} km</b>
             <br />過渡帶厚度 = <b>{fmt(z660 - z410, 0)} km</b>（正常 250 km）
+            <br />410：橄欖石 → 瓦茲利石；660：{g660 === "ol" ? "林伍德石 → 布里奇曼石 + 鐵方鎂石" : "石榴子石 → 布里奇曼石"}
           </div>
           <div className="ix-note">
             dz/dP ≈ 1/(ρg) ≈ 0.03 km/MPa。410 的 Clapeyron 斜率為正（放熱）：冷的地方提早轉變、變淺；660 由橄欖石控制時斜率為負（吸熱）：冷的地方延後、變深，所以冷板片附近過渡帶變厚、熱的地方變薄。如果熱的地方 660 由石榴子石控制（斜率為正），410 和 660 一起變深，厚度幾乎不變：冰島的接收函數就是這樣（Jenkins et al. 2016）。
@@ -1053,7 +1054,7 @@ export function SpiderDemo() {
             <circle key={i} cx={a.X(i)} cy={a.Y(clamp(Math.log10(c), -1.5, 2.5))} r={2.6} fill={C.rose} />
           ))}
           <text x={a.X(0.3)} y={a.Y(clamp(Math.log10(melt[0]), -1.5, 2.5)) - 8} style={{ fontSize: 10, fill: C.rose, fontWeight: 700, ...halo }}>熔體</text>
-          <text x={a.X(0.3)} y={a.Y(clamp(Math.log10(resid[0]), -1.5, 2.5)) + 14} style={{ fontSize: 10, fill: C.blue, fontWeight: 700, ...halo }}>殘留固體</text>
+          <text x={a.X(SPIDER.length - 1.3)} y={a.Y(clamp(Math.log10(resid[resid.length - 1]), -1.5, 2.5)) - 8} textAnchor="end" style={{ fontSize: 10, fill: C.blue, fontWeight: 700, ...halo }}>殘留固體</text>
         </svg>
         <div className="ix-panel">
           <div className="ix-row">
