@@ -238,12 +238,12 @@ export function SeismicWavesFig() {
   };
   return (
     <Fig caption="四種地震波，橘色箭頭是波前進的方向。P 波（縱波、疏密波）：質點沿著前進方向前後推擠，固體、液體、氣體都能傳，最快（地殼約 6 km/s），地表感覺上下跳。S 波（橫波）：質點垂直前進方向晃，只能在固體中傳（液體沒有剪力強度），約 3.5 km/s，感覺左右搖。洛夫波：表面波，質點在水平面上左右晃（從上往下看），比 S 波慢一點。雷利波：表面波，質點在垂直面上走逆向橢圓（像海浪），振幅往下快速變小，最慢、通常振幅最大。速度：P > S > Love > Rayleigh；投影片的經驗比例 P ≈ 1.7 S、L ≈ 0.9 S。" source="普地 葉老 L09 p.11–22">
-      <svg viewBox="0 0 640 250" className="ix-svg" role="img" aria-label="P、S、洛夫、雷利波的質點運動">
+      <svg viewBox="0 0 310 490" className="ix-svg" role="img" aria-label="P、S、洛夫、雷利波的質點運動" style={{ maxWidth: 460, margin: "0 auto", display: "block" }}>
         <Marks p="sw" />
         {panel(0, 0, "P", "P 波（體波）", "前後推擠（疏密）")}
-        {panel(320, 0, "S", "S 波（體波）", "垂直前進方向晃（側視）")}
-        {panel(0, 125, "L", "洛夫波（表面波）", "水平左右晃（俯視）")}
-        {panel(320, 125, "R", "雷利波（表面波）", "地表走橢圓、往下變小（側視）")}
+        {panel(0, 122, "S", "S 波（體波）", "垂直前進方向晃（側視）")}
+        {panel(0, 244, "L", "洛夫波（表面波）", "水平左右晃（俯視）")}
+        {panel(0, 366, "R", "雷利波（表面波）", "地表走橢圓、往下變小（側視）")}
       </svg>
     </Fig>
   );
@@ -277,10 +277,10 @@ export function EarthProfileFig() {
             {T(52, Y(z) + 3, `${z}`, { size: 9, a: "end" })}
           </g>
         ))}
-        {[0, 2, 4, 6, 8, 10, 12, 14].map((v) => T(X(v), 16, `${v}`, { size: 9 }))}
+        {[0, 2, 4, 6, 8, 10, 12, 14].map((v) => <g key={v}>{T(X(v), 16, `${v}`, { size: 9 })}</g>)}
         <line x1={60} x2={60} y1={Y(0)} y2={Y(6371)} stroke={INK} />
         <line x1={60} x2={370} y1={Y(0)} y2={Y(0)} stroke={INK} />
-        {T(14, Y(3200), "深度（km）", { size: 10 })}
+        <text x={14} y={Y(3200)} transform={`rotate(-90 14 ${Y(3200)})`} textAnchor="middle" style={{ fontSize: 10 }}>深度（km）</text>
         {line(1, C.blue)}
         {line(2, C.rose)}
         {line(3, C.gold)}
@@ -332,13 +332,13 @@ export function MassWastingFig() {
   const slope = (ox: number) => <polygon points={`${ox},150 ${ox},40 ${ox + 40},40 ${ox + 110},150`} fill={C.brown} fillOpacity={0.25} stroke={INK} />;
   return (
     <Fig caption="塊體運動依移動方式分類（另外再看物質是岩石或未固結的土石、速度快或慢）。墜落：岩塊從陡崖分離、自由落下，在崖腳堆成崖錐，速度 v = √(2gh)。傾覆：岩塊沿著節理往前翻倒。滑動：沿一個面整塊滑下；面是平的叫平移滑動（常沿層面、節理），面是往上凹的弧形叫崩移（旋轉滑動，滑下的頂部往後仰）。流動：土石和水、空氣混在一起像流體一樣流（土石流、泥流、土流、潛移）。側潰：底下的軟弱層（常是地震時液化的砂）流動，上面的岩塊裂開、往側邊散開。" source="普地 葉老 L11 Mass Wasting p.11；潘國樑（1996）">
-      <svg viewBox="0 0 640 180" className="ix-svg" role="img" aria-label="塊體運動的型式">
+      <svg viewBox="0 0 390 370" className="ix-svg" role="img" aria-label="塊體運動的型式" style={{ maxWidth: 560, margin: "0 auto", display: "block" }}>
         <Marks p="mw" />
         <g>{slope(5)}<rect x={38} y={40} width={14} height={18} fill={C.gold} stroke={INK} /><rect x={66} y={92} width={12} height={12} fill={C.gold} stroke={INK} transform="rotate(30 72 98)" /><path d="M52,58 q16,10 18,32" stroke={C.orange} strokeWidth={2} fill="none" strokeDasharray="4 3" markerEnd="url(#mw-o)" />{T(60, 172, "墜落 fall", { size: 11, w: 800 })}</g>
         <g>{slope(132)}<rect x={160} y={18} width={14} height={30} fill={C.gold} stroke={INK} transform="rotate(25 174 48)" /><path d="M170,22 q14,0 20,16" stroke={C.orange} strokeWidth={2} fill="none" markerEnd="url(#mw-o)" />{T(187, 172, "傾覆 topple", { size: 11, w: 800 })}</g>
         <g>{slope(259)}<path d="M290,48 C300,90 330,110 360,120 L345,100 C330,90 315,75 305,48 Z" fill={C.gold} stroke={INK} /><path d="M300,62 q20,30 44,44" stroke={C.orange} strokeWidth={2} fill="none" markerEnd="url(#mw-o)" />{T(314, 172, "滑動 slide（崩移）", { size: 11, w: 800 })}</g>
-        <g>{slope(386)}<path d="M420,44 C440,80 460,110 500,140 C470,150 450,145 440,130 C430,110 424,80 420,44" fill={C.clay} fillOpacity={0.6} stroke={INK} />{[0, 1, 2].map((k) => <circle key={k} cx={446 + k * 14} cy={110 + k * 9} r={3} fill={INK} fillOpacity={0.5} />)}{T(441, 172, "流動 flow", { size: 11, w: 800 })}</g>
-        <g>
+        <g transform="translate(-381,190)">{slope(386)}<path d="M420,44 C440,80 460,110 500,140 C470,150 450,145 440,130 C430,110 424,80 420,44" fill={C.clay} fillOpacity={0.6} stroke={INK} />{[0, 1, 2].map((k) => <circle key={k} cx={446 + k * 14} cy={110 + k * 9} r={3} fill={INK} fillOpacity={0.5} />)}{T(441, 172, "流動 flow", { size: 11, w: 800 })}</g>
+        <g transform="translate(-375,190)">
           <rect x={515} y={100} width={120} height={50} fill={C.sky} fillOpacity={0.35} stroke={INK} />
           {[0, 1, 2, 3].map((k) => <rect key={k} x={520 + k * 30} y={70 + (k % 2) * 6} width={24} height={30} fill={C.gold} stroke={INK} transform={`rotate(${(k - 1.5) * 6} ${532 + k * 30} 100)`} />)}
           <line x1={570} y1={128} x2={620} y2={128} stroke={C.orange} strokeWidth={2} markerEnd="url(#mw-o)" />
@@ -378,15 +378,16 @@ export function MeanderFig() {
 export function DeltaTypesFig() {
   return (
     <Fig caption="三角洲的形狀看哪一種營力最強。河流主導：河水帶來的沙多、波浪和潮汐弱，分流一直往海裡伸，形成鳥足狀（密西西比河）。潮汐主導：漲退潮的往返流把沙洲拉成和海岸垂直的長條，河口呈喇叭狀（恆河–布拉馬普特拉河）。波浪主導：波浪和沿岸流把沙推平、沿著海岸分散，海岸線圓滑、有一排排海灘脊（尼羅河）。右邊是剖面：粗粒、陡的前積層是三角洲往前長的主體，上面是平的頂積層，前端海底是薄而細的底積層。" source="普地 葉老 L11 Stream p.42–44、p.67；L14 p.45">
-      <svg viewBox="0 0 640 190" className="ix-svg" role="img" aria-label="三種三角洲與三角洲剖面">
-        <rect x={0} y={0} width={480} height={160} fill={C.blue} fillOpacity={0.12} />
+      <svg viewBox="0 0 330 390" className="ix-svg" role="img" aria-label="三種三角洲與三角洲剖面" style={{ maxWidth: 520, margin: "0 auto", display: "block" }}>
         <g transform="translate(0,0)">
+          <rect x={0} y={0} width={160} height={160} fill={C.blue} fillOpacity={0.12} />
           <rect x={0} y={0} width={160} height={40} fill={C.sage} fillOpacity={0.3} />
           <path d="M80,0 L80,40 M80,40 L50,110 M80,40 L80,130 M80,40 L112,108 M80,80 L62,124 M80,80 L100,128" stroke={C.blue} strokeWidth={3} />
           <path d="M80,40 C40,60 30,110 46,118 C56,108 60,122 66,130 C74,140 86,140 94,132 C100,122 106,114 118,112 C126,90 120,60 80,40 Z" fill={C.gold} fillOpacity={0.45} />
           {T(80, 178, "河流主導（鳥足狀）", { size: 10.5, w: 800 })}
         </g>
-        <g transform="translate(160,0)">
+        <g transform="translate(168,0)">
+          <rect x={0} y={0} width={160} height={160} fill={C.blue} fillOpacity={0.12} />
           <rect x={0} y={0} width={160} height={40} fill={C.sage} fillOpacity={0.3} />
           <path d="M20,40 C50,60 60,80 50,120 L110,120 C100,80 110,60 140,40 Z" fill={C.gold} fillOpacity={0.4} />
           {[60, 80, 100].map((x) => <ellipse key={x} cx={x} cy={88} rx={5} ry={26} fill={C.gold} fillOpacity={0.7} />)}
@@ -394,7 +395,8 @@ export function DeltaTypesFig() {
           <path d="M130,70 L130,110 M136,110 L136,70" stroke={INK} strokeWidth={1.5} />
           {T(80, 178, "潮汐主導（長條沙洲）", { size: 10.5, w: 800 })}
         </g>
-        <g transform="translate(320,0)">
+        <g transform="translate(0,198)">
+          <rect x={0} y={0} width={160} height={160} fill={C.blue} fillOpacity={0.12} />
           <rect x={0} y={0} width={160} height={40} fill={C.sage} fillOpacity={0.3} />
           <path d="M0,40 C40,44 60,90 80,96 C100,90 120,44 160,40 Z" fill={C.gold} fillOpacity={0.5} />
           {[0, 1, 2].map((k) => <path key={k} d={`M${14 + k * 6},${44 + k * 2} C50,${50 + k * 12} 64,${80 + k * 4} 80,${84 + k * 3}`} fill="none" stroke={INK} strokeOpacity={0.4} />)}
@@ -402,7 +404,7 @@ export function DeltaTypesFig() {
           {[0, 1, 2].map((k) => <path key={k} d={`M10,${120 + k * 12} q35,-8 70,0 q35,8 70,0`} fill="none" stroke={C.blue} strokeWidth={1.6} />)}
           {T(80, 178, "波浪主導（弧形、平滑）", { size: 10.5, w: 800 })}
         </g>
-        <g transform="translate(490,10)">
+        <g transform="translate(178,206)">
           <rect x={0} y={0} width={145} height={150} fill={C.blue} fillOpacity={0.12} />
           <polygon points="0,40 70,40 120,120 145,128 145,150 0,150" fill={C.gold} fillOpacity={0.15} stroke={INK} strokeOpacity={0.3} />
           <polygon points="0,30 80,30 80,40 0,40" fill={C.sage} fillOpacity={0.6} stroke={INK} />
@@ -461,7 +463,7 @@ export function KarstFig() {
   );
   return (
     <Fig caption="石灰岩地形（喀斯特）的演化。① 雨水溶了 CO₂ 變成弱碳酸，沿著節理和層面往下滲，CaCO₃ + H₂O + CO₂ → Ca²⁺ + 2HCO₃⁻，把裂隙溶寬。② 在地下水面附近溶蝕最快，連成水平的洞穴系統；洞頂滴水時 CO₂ 逸出、CaCO₃ 又沉澱，長出鐘乳石（往下）、石筍（往上）、兩者相連成石柱。地表河流從陷穴（流入口）鑽進地下、成為下潛溪，在別處湧出。③ 地下水面下降、洞穴越來越大，洞頂塌陷成陷穴、連成谷地，最後只剩抗溶的岩塊立在平地上（塔狀喀斯特，如桂林）。" source="普地 葉老 L12 p.38–54">
-      <svg viewBox="0 0 640 190" className="ix-svg" role="img" aria-label="喀斯特地形的演化">
+      <svg viewBox="0 0 425 385" className="ix-svg" role="img" aria-label="喀斯特地形的演化" style={{ maxWidth: 600, margin: "0 auto", display: "block" }}>
         {lime(5)}
         {[45, 95, 145].map((x) => <path key={x} d={`M${5 + x},40 L${5 + x},110`} stroke={C.blue} strokeWidth={3} strokeOpacity={0.6} />)}
         <line x1={5} x2={205} y1={120} y2={120} stroke={C.blue} strokeDasharray="5 3" />
@@ -475,12 +477,14 @@ export function KarstFig() {
         {T(260, 34, "陷穴", { size: 9 })}
         {T(320, 92, "洞穴、鐘乳石、石筍", { size: 9 })}
         {T(320, 180, "② 地下水面附近形成洞穴", { size: 11, w: 800 })}
+        <g transform="translate(-322,195)">
         <rect x={435} y={130} width={200} height={30} fill={C.sky} fillOpacity={0.15} stroke={INK} />
         {[[450, 50], [505, 70], [570, 40], [610, 85]].map(([x, top], i) => (
           <path key={i} d={`M${x},130 C${x - 4},${top + 20} ${x + 4},${top} ${x + 15},${top} C${x + 26},${top} ${x + 32},${top + 20} ${x + 28},130 Z`} fill={C.sky} fillOpacity={0.3} stroke={INK} />
         ))}
         <line x1={435} x2={635} y1={150} y2={150} stroke={C.blue} strokeDasharray="5 3" />
         {T(535, 180, "③ 塌陷、剩下孤立的峰（塔狀）", { size: 11, w: 800 })}
+        </g>
       </svg>
     </Fig>
   );
@@ -491,7 +495,8 @@ export function PassiveMarginFig() {
   const prof: [number, number][] = [[0, 30], [20, 40], [120, 44], [150, 46], [200, 130], [260, 170], [300, 186], [380, 190], [400, 186], [410, 190], [420, 184], [430, 190], [450, 120], [462, 112], [470, 120], [490, 182], [520, 176], [560, 140], [590, 108], [600, 116], [610, 108], [640, 140]];
   return (
     <Fig caption="被動大陸邊緣（大西洋型，大陸和海洋在同一個板塊上，沒有隱沒）從岸邊到大洋中脊的海底地形（垂直方向誇大很多）。大陸棚：平緩（約 0.1°），水深到約 130–200 m 的陸棚邊緣；大陸坡：突然變陡（約 4°），被海底峽谷切穿，濁流沿峽谷往下流；大陸隆堆：濁流的沉積物在坡腳堆成深海扇；深海平原：水深 4–5 km，被細粒沉積物蓋平，是地球上最平的地方；再往外是深海丘陵、海底山（頂部被浪削平又沉下去的叫海桌山），最後到中洋脊和中間的裂谷。主動大陸邊緣（太平洋型）沒有寬的陸棚和隆堆，陸坡直接下到海溝。" source="普地 葉老 L14 p.9–18">
-      <svg viewBox="0 0 640 230" className="ix-svg" role="img" aria-label="被動大陸邊緣的海底地形">
+      <div style={{ overflowX: "auto" }}>
+      <svg viewBox="0 0 640 230" className="ix-svg" style={{ minWidth: 560 }} role="img" aria-label="被動大陸邊緣的海底地形">
         <rect x={0} y={40} width={640} height={160} fill={C.blue} fillOpacity={0.12} />
         <polygon points={poly([...prof, [640, 220], [0, 220]])} fill={C.gold} fillOpacity={0.3} stroke={INK} />
         <polygon points="0,40 0,26 20,30 20,40" fill={C.sage} />
@@ -508,6 +513,7 @@ export function PassiveMarginFig() {
         {T(4, 16, "大陸", { size: 9.5, a: "start" })}
         {T(636, 224, "垂直誇大約 100 倍", { size: 8.5, a: "end" })}
       </svg>
+      </div>
     </Fig>
   );
 }
@@ -547,7 +553,7 @@ export function ReefFig() {
       {show && <path d={`M30,150 C60,${60 + sink} 80,${30 + sink} 100,${30 + sink} C120,${30 + sink} 140,${60 + sink} 170,150 Z`} fill={C.brown} fillOpacity={0.45} stroke={INK} />}
       <path d={`M${sink ? 26 : 52},60 l14,0 l${sink ? -6 : 0},40`} fill="none" stroke={C.rose} strokeWidth={6} />
       <path d={`M${sink ? 174 : 148},60 l-14,0 l${sink ? 6 : 0},40`} fill="none" stroke={C.rose} strokeWidth={6} />
-      {T(100, 172, title, { size: 11.5, w: 800 })}
+      {T(100, 172, title, { size: 16, w: 800 })}
     </g>
   );
   return (
@@ -558,9 +564,9 @@ export function ReefFig() {
         {panel(220, 40, "堡礁（有潟湖）", true)}
         {panel(430, 80, "環礁", false)}
         <path d="M530,150 C560,110 580,96 590,96" fill="none" stroke={INK} strokeOpacity={0.4} strokeDasharray="4 3" />
-        {T(320, 82, "潟湖", { size: 9.5 })}
-        {T(530, 82, "潟湖", { size: 9.5 })}
-        {T(320, 16, "島下沉、珊瑚往上長 →", { size: 10 })}
+        {T(320, 82, "潟湖", { size: 13 })}
+        {T(530, 82, "潟湖", { size: 13 })}
+        {T(320, 20, "島下沉、珊瑚往上長 →", { size: 14 })}
       </svg>
     </Fig>
   );
@@ -570,7 +576,7 @@ export function ReefFig() {
 export function GlacialFormsFig() {
   return (
     <Fig caption="冰川侵蝕與堆積地形。左：河流切的是 V 形谷；冰川整個谷都塞滿冰、從底部和兩側一起磨，切成 U 形谷；支流冰川切得淺，冰融後支谷高掛在主谷壁上，成為懸谷（常有瀑布）。中：山頂的冰斗被挖得越來越深，兩個冰斗背靠背把中間的山脊削成刀刃狀的刃嶺，三個以上的冰斗圍出尖尖的角峰（馬特洪峰）；冰斗底部積水是冰斗湖。右：同樣是冰川方向上的小山，鼓丘是冰磧物堆成的，迎冰面（上游）陡、背冰面緩；羊背石是基岩，迎冰面被磨得平滑緩、背冰面被拔蝕成陡而粗糙——兩者的陡面方向相反。" source="普地 葉老 L15 p.36–53">
-      <svg viewBox="0 0 640 200" className="ix-svg" role="img" aria-label="冰川地形">
+      <svg viewBox="0 0 440 400" className="ix-svg" role="img" aria-label="冰川地形" style={{ maxWidth: 620, margin: "0 auto", display: "block" }}>
         <Marks p="gl" />
         <g>
           <path d="M10,40 L60,140 L110,40" fill="none" stroke={INK} strokeWidth={2} />
@@ -589,7 +595,7 @@ export function GlacialFormsFig() {
           {T(86, 136, "冰斗、冰斗湖", { size: 9.5 })}
           {T(105, 180, "山岳冰川侵蝕地形", { size: 10.5, w: 700 })}
         </g>
-        <g transform="translate(440,0)">
+        <g transform="translate(120,205)">
           <line x1={10} y1={22} x2={80} y2={22} stroke={C.blue} strokeWidth={2.2} markerEnd="url(#gl-b)" />
           {T(90, 26, "冰流方向", { size: 9.5, a: "start", c: C.blue })}
           <path d="M10,80 C20,48 40,44 60,50 C90,58 120,72 150,80 Z" fill={C.gold} fillOpacity={0.5} stroke={INK} />
@@ -610,7 +616,8 @@ export function SubductionSectionFig() {
   const xs = Array.from({ length: 101 }, (_, i) => 150 + i * 4.3);
   return (
     <Fig caption="海洋岩石圈隱沒到大陸岩石圈下方的剖面（期末申論題，約 0–200 km）。海洋岩石圈：最上面是深海沉積物，下面是枕狀玄武岩、席狀岩脈、輝長岩（海洋地殼），再下面是橄欖岩（岩石圈地函）。海溝靠陸側是被刮下來的沉積物和海洋地殼碎片擠成的增積岩體（混同層）。變質相：隱沒帶冷的板塊被快速帶到深處，走低溫高壓的藍色片岩相，再深變成榴輝岩相（玄武岩→榴輝岩，密度變大、把板塊往下拉）；岩漿弧底下溫度高，是綠色片岩→角閃岩→粒變岩相（高溫），岩體旁邊是角頁岩。岩漿：板塊到約 100 km 深時，含水礦物脫水，水進入上方的地函楔，降低橄欖岩的熔點而部分熔融（助熔熔融），產生玄武岩質岩漿；岩漿上升到大陸地殼底部，和地殼混合、結晶分異，在地表噴出安山岩（火山弧），在地下冷卻成花崗閃長岩、閃長岩的岩基。地震：淺的地震在海溝附近和上覆地殼；沿著隱沒板塊往下排成傾斜的班尼奧夫帶，最深約 700 km。" source="普地 期末申論題；L02、L04、L06、葉老 L09 綜合">
-      <svg viewBox="0 0 640 330" className="ix-svg" role="img" aria-label="隱沒帶剖面">
+      <div style={{ overflowX: "auto" }}>
+      <svg viewBox="0 0 640 330" className="ix-svg" style={{ minWidth: 560 }} role="img" aria-label="隱沒帶剖面">
         <rect x={0} y={Y(0)} width={640} height={Y(220) - Y(0)} fill={C.clay} fillOpacity={0.12} />
         {T(80, Y(160), "軟流圈", { size: 10.5, w: 700 })}
         {/* 海洋岩石圈 */}
@@ -658,6 +665,7 @@ export function SubductionSectionFig() {
         ))}
         {T(600, Y(214), "深度（km）", { size: 9 })}
       </svg>
+      </div>
     </Fig>
   );
 }

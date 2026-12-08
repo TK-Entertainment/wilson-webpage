@@ -735,7 +735,7 @@ export function StratSequenceDemo() {
                 ))}
                 {step >= 3 && (
                   <g>
-                    <path d="M138,460 C128,300 150,212 196,204 C246,196 262,250 262,460 Z" fill={C.rose} fillOpacity={0.55} stroke={INK} strokeWidth={1.2} />
+                    <path d="M138,460 C128,300 150,212 196,204 C246,196 262,250 262,460 Z" fill={C.rose} fillOpacity={0.9} stroke={INK} strokeWidth={1.2} />
                     {Array.from({ length: 34 }, (_, i) => (
                       <circle key={i} cx={160 + ((i * 37) % 90)} cy={222 + ((i * 53) % 120)} r={1.3} fill={INK} fillOpacity={0.5} />
                     ))}

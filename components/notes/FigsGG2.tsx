@@ -82,10 +82,10 @@ export function EpicenterDemo() {
             {STA.map((s, i) => (
               <Trace key={s.n} n={s.n} tP={d[i] / VP} tS={d[i] / VS} y={20 + i * 36} />
             ))}
-            {[0, 10, 20, 30, 40, 50, 60].map((t) => (
+            {[0, 10, 20, 30, 40, 50].map((t) => (
               <text key={t} x={26 + t * 4.4} y={114} textAnchor="middle" style={{ fontSize: 8.5 }}>{t}</text>
             ))}
-            <text x={296} y={114} textAnchor="end" style={{ fontSize: 8.5 }}>秒</text>
+            <text x={298} y={114} textAnchor="end" style={{ fontSize: 8.5 }}>60 秒</text>
           </svg>
         </div>
         <div className="ix-panel">
@@ -713,7 +713,7 @@ export function MilankovitchDemo() {
     return { e, eps, th, Q: q65(e, eps, th) };
   };
   const vals = ts.map(get);
-  const a = axis(46, W - 10, 150, 262, -800, 0, 440, 560);
+  const a = axis(46, W - 10, 150, 262, -800, 0, 570, 420);
   const sE = axis(46, W - 10, 20, 50, -800, 0, 0.06, 0);
   const sO = axis(46, W - 10, 58, 88, -800, 0, 24.6, 22);
   const sP = axis(46, W - 10, 96, 126, -800, 0, 0.06, -0.06);
@@ -736,8 +736,8 @@ export function MilankovitchDemo() {
           {strip(sE, (v) => v.e, C.violet, "離心率", "e")}
           {strip(sO, (v) => v.eps, C.teal, "傾角", "o")}
           {strip(sP, (v) => v.e * Math.cos(v.th), C.orange, "歲差", "p")}
-          <Frame a={a} xt={[-800, -600, -400, -200, 0]} yt={[440, 500, 560]} xl="千年前（ka）" yl="W/m²" />
-          <polyline points={poly(vals.map((v, i) => [a.X(ts[i]), a.Y(clamp(v.Q, 440, 560))]))} fill="none" stroke={C.rose} strokeWidth={1.6} />
+          <Frame a={a} xt={[-800, -600, -400, -200, 0]} yt={[440, 500, 560]} xl="千年前（ka）" yl="W/m²" xf={(v) => `${-v}`} />
+          <polyline points={poly(vals.map((v, i) => [a.X(ts[i]), a.Y(clamp(v.Q, 420, 570))]))} fill="none" stroke={C.rose} strokeWidth={1.6} />
           <text x={a.x0 + 4} y={a.y0 + 10} style={{ fontSize: 9.5, fontWeight: 700, fill: C.rose, ...halo }}>北緯 65° 夏至日照</text>
           <line x1={a.X(tSel)} x2={a.X(tSel)} y1={20} y2={a.y1} stroke={INK} strokeOpacity={0.6} strokeDasharray="3 3" />
         </svg>
