@@ -31,7 +31,7 @@ export function RockCycleFig() {
   const arr = (a: [number, number], b: [number, number], lab: string, lx: number, ly: number, dash = false, key = lab) => (
     <g key={key}>
       <path d={`M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.18},${(a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.18} ${b[0]},${b[1]}`} fill="none" stroke={dash ? C.orange : INK} strokeWidth={1.8} strokeDasharray={dash ? "5 3" : undefined} markerEnd={dash ? "url(#rc-o)" : "url(#rc-k)"} />
-      {T(lx, ly, lab, { size: 9.5, c: dash ? C.orange : undefined })}
+      {T(lx, ly, lab, { size: 9.5, c: dash ? C.orange : undefined, a: lx < 20 ? "start" : lx > 380 ? "end" : "middle" })}
     </g>
   );
   return (
@@ -39,9 +39,11 @@ export function RockCycleFig() {
       <svg viewBox="0 0 400 300" className="ix-svg" role="img" aria-label="岩石循環">
         <Marks p="rc" />
         {arr([232, 46], [312, 110], "冷卻、結晶", 300, 64)}
-        {arr([338, 146], [318, 246], "風化、侵蝕、搬運", 372, 200)}
+        {arr([338, 146], [318, 246], "風化、侵蝕、", 396, 196)}
+        {T(396, 209, "搬運", { size: 9.5, a: "end" })}
         {arr([250, 266], [150, 266], "堆積、壓密、膠結", 200, 292)}
-        {arr([90, 248], [58, 146], "埋深：高溫高壓（固態）", 40, 212)}
+        {arr([90, 248], [58, 146], "埋深：高溫高壓", 4, 200)}
+        {T(4, 213, "（固態）", { size: 9.5, a: "start" })}
         {arr([78, 110], [166, 44], "熔融", 96, 62)}
         {arr([300, 128], [100, 128], "變質", 200, 122, true, "d1")}
         {arr([96, 142], [258, 250], "風化、侵蝕", 168, 176, true, "d2")}
@@ -58,10 +60,10 @@ export function PlateBoundaryFig() {
   const W = 155;
   return (
     <Fig caption="板塊邊界三型。張裂型：兩板塊分開，地函上湧、減壓熔融，在中洋脊生成新的海洋地殼（陸上剛開始張裂的是裂谷，如東非）。聚合型：海洋板塊比較重，隱沒到另一個板塊下面；上覆板塊是海洋就形成島弧（日本、菲律賓），是大陸就形成陸緣火山弧（安地斯）；兩個大陸都輕、沉不下去，就互撞造山（喜馬拉雅）。錯動型（轉型斷層）：板塊水平錯開，不生成也不消滅地殼（聖安德魯斯斷層）。" source="普地 L02 p.22–28">
-      <svg viewBox="0 0 640 190" className="ix-svg" role="img" aria-label="板塊邊界三型">
+      <svg viewBox="0 0 330 380" className="ix-svg" role="img" aria-label="板塊邊界三型" style={{ maxWidth: 520, margin: "0 auto", display: "block" }}>
         <Marks p="pb" />
         {/* 張裂 */}
-        <g transform="translate(5,10)">
+        <g transform="translate(5,5)">
           <polygon points={`0,60 60,52 70,40 80,52 ${W},60 ${W},90 0,90`} fill={C.sage} fillOpacity={0.4} stroke={INK} />
           <rect x={0} y={90} width={W} height={60} fill={C.clay} fillOpacity={0.15} />
           <path d="M70,150 C66,120 66,100 70,60 C74,100 74,120 70,150" fill={C.rose} fillOpacity={0.6} />
@@ -71,7 +73,7 @@ export function PlateBoundaryFig() {
           {T(W / 2, 30, "新地殼生成", { size: 9.5 })}
         </g>
         {/* 隱沒 */}
-        <g transform="translate(165,10)">
+        <g transform="translate(170,5)">
           <polygon points={`0,62 70,62 75,70 150,130 135,140 60,80 0,80`} fill={C.sage} fillOpacity={0.45} stroke={INK} />
           <polygon points={`80,52 100,44 ${W},48 ${W},100 110,88 80,62`} fill={C.gold} fillOpacity={0.5} stroke={INK} />
           <polygon points="98,44 104,30 110,44" fill={C.rose} />
@@ -83,7 +85,7 @@ export function PlateBoundaryFig() {
           {T(W / 2, 175, "聚合型：隱沒", { size: 11.5, w: 800 })}
         </g>
         {/* 碰撞 */}
-        <g transform="translate(325,10)">
+        <g transform="translate(5,195)">
           <polygon points={`0,60 60,58 78,22 96,58 ${W},60 ${W},100 96,100 78,140 60,100 0,100`} fill={C.gold} fillOpacity={0.5} stroke={INK} />
           <line x1={10} y1={82} x2={45} y2={82} stroke={INK} strokeWidth={2} markerEnd="url(#pb-k)" />
           <line x1={145} y1={82} x2={110} y2={82} stroke={INK} strokeWidth={2} markerEnd="url(#pb-k)" />
@@ -92,7 +94,7 @@ export function PlateBoundaryFig() {
           {T(W / 2, 175, "聚合型：大陸碰撞", { size: 11.5, w: 800 })}
         </g>
         {/* 錯動 */}
-        <g transform="translate(485,10)">
+        <g transform="translate(170,195)">
           <rect x={0} y={20} width={W} height={130} fill={C.sage} fillOpacity={0.25} stroke={INK} />
           <line x1={0} x2={W} y1={85} y2={85} stroke={C.rose} strokeWidth={3} />
           <line x1={40} y1={62} x2={95} y2={62} stroke={INK} strokeWidth={2} markerEnd="url(#pb-k)" />
@@ -129,7 +131,7 @@ export function PlutonFig() {
         {T(256, 70, "岩脈", { size: 10.5, w: 700, a: "start" })}
         {T(300, 120, "岩床", { size: 10.5, w: 700 })}
         {T(100, 92, "岩蓋", { size: 10.5, w: 700 })}
-        {T(237, 10, "火山", { size: 9.5 })}
+        {T(252, 22, "火山", { size: 9.5, a: "start" })}
         {T(350, 214, "捕獲岩", { size: 9.5 })}
         {T(390, 34, "圍岩（沉積岩層）", { size: 9.5, a: "end" })}
       </svg>
@@ -150,7 +152,7 @@ export function SoilProfileFig() {
   let y = 14;
   return (
     <Fig caption="土壤剖面由上往下分層（土層 horizon）。土壤形成的四個過程：流失（離子被水帶走）、位移（從 A、E 洗到 B）、加附（有機質、灰塵加進來）、轉變（原生礦物變成黏土）。影響土壤發育的六個因子：氣候、植被、生物、母岩、地形、時間。乾燥地區蒸發強，碳酸鈣反而往上堆積（旱境土）；濕熱地區只剩氧化鐵、鋁（紅土）。" source="普地 L05 p.16–24">
-      <svg viewBox="0 0 400 250" className="ix-svg" role="img" aria-label="土壤剖面">
+      <svg viewBox="0 0 440 250" className="ix-svg" role="img" aria-label="土壤剖面">
         {H.map(([n, h, c, o, d]) => {
           const y0 = y;
           y += h;
@@ -159,7 +161,7 @@ export function SoilProfileFig() {
               <rect x={30} y={y0} width={90} height={h} fill={c} fillOpacity={o} stroke={INK} strokeOpacity={0.5} />
               {n === "C" && [0, 1, 2, 3].map((k) => <rect key={k} x={40 + k * 20} y={y0 + 10 + (k % 2) * 14} width={12} height={9} fill={INK} fillOpacity={0.25} />)}
               {T(75, y0 + h / 2 + 5, n, { size: 14, w: 800 })}
-              {T(132, y0 + h / 2 + 4, d, { size: 10, a: "start" })}
+              {T(130, y0 + h / 2 + 4, d, { size: 11, a: "start" })}
             </g>
           );
         })}
@@ -185,7 +187,7 @@ export function UnconformityFig() {
           </g>
           {[0, 1, 2].map((k) => <rect key={k} x={0} y={30 + k * 20} width={W} height={20} fill={k % 2 ? C.sky : C.teal} fillOpacity={0.3} stroke={INK} strokeOpacity={0.3} />)}
           <line x1={0} x2={W} y1={90} y2={90} stroke={C.rose} strokeWidth={2.6} />
-          {T(W / 2, 186, "交角不整合", { size: 12, w: 800 })}
+          {T(W / 2, 186, "交角不整合", { size: 16, w: 800 })}
         </g>
         <g transform="translate(220,0)">
           {[0, 1].map((k) => <rect key={k} x={0} y={30 + k * 22} width={W} height={22} fill={C.sky} fillOpacity={k ? 0.2 : 0.35} stroke={INK} strokeOpacity={0.3} />)}
@@ -193,7 +195,7 @@ export function UnconformityFig() {
           {[100, 125, 150].map((y) => <line key={y} x1={0} x2={W} y1={y} y2={y} stroke={INK} strokeOpacity={0.3} />)}
           <path d={`M0,74 ${Array.from({ length: 11 }, (_, k) => `L${k * 20},${74 + (k % 3 === 1 ? 10 : k % 2 ? 4 : 0)}`).join(" ")} L${W},76`} fill="none" stroke={C.rose} strokeWidth={2.6} />
           {[20, 60, 110, 160].map((x) => <circle key={x} cx={x} cy={70} r={3.5} fill={INK} fillOpacity={0.45} />)}
-          {T(W / 2, 186, "假整合", { size: 12, w: 800 })}
+          {T(W / 2, 186, "假整合", { size: 16, w: 800 })}
         </g>
         <g transform="translate(430,0)">
           {[0, 1, 2].map((k) => <rect key={k} x={0} y={30 + k * 20} width={W} height={20} fill={k % 2 ? C.sky : C.teal} fillOpacity={0.3} stroke={INK} strokeOpacity={0.3} />)}
@@ -201,7 +203,7 @@ export function UnconformityFig() {
           {Array.from({ length: 50 }, (_, i) => <circle key={i} cx={8 + ((i * 41) % 186)} cy={98 + ((i * 29) % 66)} r={1.4} fill={INK} fillOpacity={0.5} />)}
           <line x1={0} x2={W} y1={90} y2={90} stroke={C.orange} strokeWidth={2.6} />
           {T(W / 2, 140, "花崗岩或變質岩", { size: 10 })}
-          {T(W / 2, 186, "非整合", { size: 12, w: 800 })}
+          {T(W / 2, 186, "非整合", { size: 16, w: 800 })}
         </g>
       </svg>
     </Fig>

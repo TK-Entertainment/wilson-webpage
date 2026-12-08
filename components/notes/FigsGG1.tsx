@@ -138,7 +138,6 @@ export function IsostasyDemo() {
         <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="地殼均衡的兩種模型">
           <rect x={30} y={Y(0)} width={W - 34} height={Y(105) - Y(0)} fill={C.clay} fillOpacity={0.16} />
           <line x1={30} x2={W - 4} y1={Y(0)} y2={Y(0)} stroke={C.blue} strokeOpacity={0.6} strokeDasharray="3 3" />
-          <text x={W - 6} y={Y(0) - 3} textAnchor="end" style={{ fontSize: 9, fill: C.blue, ...halo }}>海平面</text>
           {[0, 20, 40, 60, 80, 100].map((z) => (
             <g key={z}>
               <line x1={26} x2={30} y1={Y(z)} y2={Y(z)} stroke={INK} />
@@ -156,12 +155,13 @@ export function IsostasyDemo() {
                 <rect x={x} y={Y(g.top)} width={w} height={Y(g.bot) - Y(g.top)} fill={C.gold} fillOpacity={op} stroke={INK} strokeWidth={1.2} />
                 <text x={x + w / 2} y={Y(g.top) + 13} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>{fmt(g.rho, 2)}</text>
                 <text x={x + w / 2} y={Y(g.bot) + 12} textAnchor="middle" style={{ fontSize: 9, ...halo }}>{fmt(g.bot, 0)} km</text>
-                <text x={x + w / 2} y={Y(Math.min(-cols[i].e, 0)) - 5} textAnchor="middle" style={{ fontSize: 10, ...halo }}>{cols[i].n}</text>
+                <text x={x + w / 2} y={Y(Math.min(-cols[i].e, 0)) - (cols[i].e < 0 ? 15 : 5)} textAnchor="middle" style={{ fontSize: 10, ...halo }}>{cols[i].n}</text>
               </g>
             );
           })}
           <line x1={30} x2={W - 4} y1={Y(zc)} y2={Y(zc)} stroke={C.rose} strokeWidth={1.6} strokeDasharray="6 4" />
-          <text x={W - 6} y={Y(zc) + 13} textAnchor="end" style={{ fontSize: 9.5, fill: C.rose, fontWeight: 700, ...halo }}>補償面：每一柱壓力相同</text>
+          <text x={36} y={Y(zc) + 13} style={{ fontSize: 9.5, fill: C.rose, fontWeight: 700, ...halo }}>補償面：每一柱壓力相同</text>
+          <text x={36} y={Y(0) - 3} style={{ fontSize: 9, fill: C.blue, ...halo }}>海平面</text>
           <text x={W - 6} y={Y(100) + 14} textAnchor="end" style={{ fontSize: 9.5, ...halo }}>地函 ρₘ = 3.3</text>
         </svg>
         <div className="ix-panel">
@@ -209,9 +209,9 @@ const BOWEN_L = [
   { n: "黑雲母", t0: 900, t1: 760 },
 ];
 const BOWEN_B = [
-  { n: "鉀長石", t0: 770, t1: 660, x: 120 },
-  { n: "白雲母", t0: 730, t1: 640, x: 190 },
-  { n: "石英", t0: 700, t1: 600, x: 260 },
+  { n: "鉀長石", t0: 750, t1: 660, x: 150 },
+  { n: "白雲母", t0: 730, t1: 640, x: 218 },
+  { n: "石英", t0: 700, t1: 600, x: 286 },
 ];
 
 export function BowenCoolDemo() {
@@ -256,16 +256,16 @@ export function BowenCoolDemo() {
           ))}
           <line x1={40} x2={40} y1={Y(1300)} y2={Y(600)} stroke={INK} />
           <text x={10} y={Y(950)} transform={`rotate(-90 10 ${Y(950)})`} textAnchor="middle" style={{ fontSize: 10 }}>溫度（°C，示意）</text>
-          <text x={120} y={16} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700 }}>不連續系列（鐵鎂礦物）</text>
-          <text x={300} y={16} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700 }}>連續系列（斜長石）</text>
-          {BOWEN_L.map((m, i) => bar(m.n, m.t0, m.t1, 70 + i * 22, 72, m.n, C.sage))}
+          <text x={146} y={16} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700 }}>不連續系列（鐵鎂礦物）</text>
+          <text x={332} y={16} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700 }}>連續系列（斜長石）</text>
+          {BOWEN_L.map((m, i) => bar(m.n, m.t0, m.t1, 56 + i * 40, 62, m.n, C.sage))}
           {BOWEN_L.slice(0, -1).map((m, i) => (
-            <line key={`a${i}`} x1={108 + i * 22} y1={Y(m.t1) - 2} x2={126 + i * 22} y2={Y(BOWEN_L[i + 1].t0) + 10} stroke={INK} strokeOpacity={0.5} markerEnd="url(#bw-k)" />
+            <line key={`a${i}`} x1={100 + i * 40} y1={Y(m.t1) - 4} x2={112 + i * 40} y2={Y(BOWEN_L[i + 1].t0) + 4} stroke={INK} strokeOpacity={0.5} markerEnd="url(#bw-k)" />
           ))}
-          <rect x={268} y={Y(1250)} width={64} height={Y(760) - Y(1250)} rx={6} fill="url(#bw-pl)" fillOpacity={active(1250, 760) ? 0.6 : 0.15} stroke={INK} />
-          <text x={300} y={Y(1230)} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>富鈣</text>
-          <text x={300} y={Y(780)} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>富鈉</text>
-          <text x={300} y={Y(1000)} textAnchor="middle" style={{ fontSize: 10.5, fontWeight: 800, ...halo }}>斜長石</text>
+          <rect x={300} y={Y(1250)} width={64} height={Y(760) - Y(1250)} rx={6} fill="url(#bw-pl)" fillOpacity={active(1250, 760) ? 0.6 : 0.15} stroke={INK} />
+          <text x={332} y={Y(1230)} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>富鈣</text>
+          <text x={332} y={Y(780)} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>富鈉</text>
+          <text x={332} y={Y(1000)} textAnchor="middle" style={{ fontSize: 10.5, fontWeight: 800, ...halo }}>斜長石</text>
           {BOWEN_B.map((m) => bar(m.n, m.t0, m.t1, m.x, 62, m.n, C.rose))}
           <line x1={40} x2={W - 6} y1={Y(T)} y2={Y(T)} stroke={C.orange} strokeWidth={2} strokeDasharray="6 3" />
           <text x={W - 8} y={Y(T) - 4} textAnchor="end" style={{ fontSize: 10.5, fontWeight: 800, fill: C.orange, ...halo }}>{T} °C</text>
@@ -362,7 +362,7 @@ export function IgneousNameDemo() {
           {bands.map((b) => (
             <g key={b.n}>
               <polygon points={b.pts} fill={b.c} fillOpacity={b.o} stroke={INK} strokeOpacity={0.35} strokeWidth={0.6} />
-              {b.lab && <text x={b.lab[0]} y={b.lab[1]} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>{b.n}</text>}
+              {b.lab && <text x={clamp(b.lab[0], X(0) + 22, X(1) - 24)} y={b.lab[1]} textAnchor="middle" style={{ fontSize: 10, fontWeight: 700, ...halo }}>{b.n}</text>}
             </g>
           ))}
           {[0, 20, 40, 60, 80, 100].map((p) => (
@@ -497,15 +497,15 @@ export function GrainSizeDemo() {
 /* ═════════════ L06：變質相與地溫梯度 ═════════════ */
 
 type Pt = [number, number]; // (T °C, P kbar)
-const FACIES: { n: string; c: string; p: Pt[] }[] = [
-  { n: "沸石相", c: C.sky, p: [[0, 0], [250, 0], [320, 6], [0, 6]] },
-  { n: "藍色片岩相", c: C.blue, p: [[0, 6], [320, 6], [480, 11], [540, 16], [0, 16]] },
-  { n: "綠色片岩相", c: C.sage, p: [[250, 0], [400, 0], [420, 2], [500, 3], [520, 9], [480, 11], [320, 6]] },
-  { n: "角頁岩相", c: C.gold, p: [[400, 0], [1000, 0], [1000, 2], [420, 2]] },
-  { n: "綠簾角閃岩相", c: C.teal, p: [[420, 2], [560, 2], [580, 9], [520, 9], [500, 3]] },
-  { n: "角閃岩相", c: C.orange, p: [[560, 2], [750, 2], [800, 12], [600, 12], [580, 9]] },
-  { n: "粒變岩相", c: C.rose, p: [[750, 2], [1000, 2], [1000, 13], [800, 12]] },
-  { n: "榴輝岩相", c: C.violet, p: [[480, 11], [520, 9], [580, 9], [600, 12], [800, 12], [1000, 13], [1000, 16], [540, 16]] },
+const FACIES: { n: string; c: string; p: Pt[]; l: Pt; s?: string }[] = [
+  { n: "沸石相", c: C.sky, p: [[0, 0], [250, 0], [320, 6], [0, 6]], l: [120, 3.4] },
+  { n: "藍色片岩相", c: C.blue, p: [[0, 6], [320, 6], [480, 11], [540, 16], [0, 16]], l: [170, 11.5] },
+  { n: "綠色片岩相", c: C.sage, p: [[250, 0], [400, 0], [420, 2], [500, 3], [520, 9], [480, 11], [320, 6]], l: [405, 4.8] },
+  { n: "角頁岩相", c: C.gold, p: [[400, 0], [1000, 0], [1000, 2], [420, 2]], l: [700, 1.2] },
+  { n: "綠簾角閃岩相", c: C.teal, p: [[420, 2], [560, 2], [580, 9], [520, 9], [500, 3]], l: [543, 6.2], s: "綠簾" },
+  { n: "角閃岩相", c: C.orange, p: [[560, 2], [750, 2], [800, 12], [600, 12], [580, 9]], l: [678, 7.4] },
+  { n: "粒變岩相", c: C.rose, p: [[750, 2], [1000, 2], [1000, 13], [800, 12]], l: [890, 7.4] },
+  { n: "榴輝岩相", c: C.violet, p: [[480, 11], [520, 9], [580, 9], [600, 12], [800, 12], [1000, 13], [1000, 16], [540, 16]], l: [770, 14.4] },
 ];
 function inPoly(p: Pt, pts: Pt[]) {
   let inside = false;
@@ -549,13 +549,12 @@ export function FaciesDemo() {
       <div className="ix-body">
         <svg viewBox={`0 0 ${W} ${H}`} className="ix-svg" role="img" aria-label="變質相圖">
           {FACIES.map((f) => {
-            const cxp = f.p.reduce((s, q) => s + q[0], 0) / f.p.length;
-            const cyp = f.p.reduce((s, q) => s + q[1], 0) / f.p.length;
+            const [cxp, cyp] = f.l;
             const on = seq.includes(f.n);
             return (
               <g key={f.n}>
                 <polygon points={poly(f.p.map(([T, P]) => [a.X(T), a.Y(P)]))} fill={f.c} fillOpacity={on ? 0.34 : 0.12} stroke={INK} strokeOpacity={0.4} strokeWidth={0.8} />
-                <text x={a.X(cxp)} y={a.Y(cyp) + 4} textAnchor="middle" style={{ fontSize: f.n.length > 5 ? 9 : 10.5, fontWeight: on ? 800 : 500, ...halo }}>{f.n}</text>
+                <text x={a.X(cxp)} y={a.Y(cyp) + 4} textAnchor="middle" style={{ fontSize: f.s ? 9 : 10.5, fontWeight: on ? 800 : 500, ...halo }}>{f.s ?? f.n}</text>
               </g>
             );
           })}
@@ -567,7 +566,7 @@ export function FaciesDemo() {
           <polyline points={poly(solidus.map(([T, P]) => [a.X(T), a.Y(P)]))} fill="none" stroke={C.rose} strokeWidth={2} strokeDasharray="5 3" />
           <text x={a.X(650) - 4} y={a.Y(14.8)} textAnchor="end" style={{ fontSize: 9, fill: C.rose, fontWeight: 700, ...halo }}>含水花崗岩開始熔融 →</text>
           <line x1={a.X(0)} y1={a.Y(0)} x2={a.X(g * KM_PER_KBAR * pMax)} y2={a.Y(pMax)} stroke={INK} strokeWidth={3} />
-          <text x={a.X(g * KM_PER_KBAR * pMax * 0.55) + 6} y={a.Y(pMax * 0.55)} style={{ fontSize: 10.5, fontWeight: 800, ...halo }}>{g} °C/km</text>
+          <text x={a.X(g * KM_PER_KBAR * Math.min(1.4, pMax * 0.3)) + 8} y={a.Y(Math.min(1.4, pMax * 0.3)) + 4} style={{ fontSize: 10.5, fontWeight: 800, ...halo }}>{g} °C/km</text>
         </svg>
         <div className="ix-panel">
           <div className="ix-row">
