@@ -20,6 +20,7 @@ const COURSE_COLORS: Record<string, { c: string; hs: string }> = {
   "earth-materials": { c: "var(--sage)", hs: "91 28%" },
   "earth-science": { c: "var(--rose)", hs: "6 45%" },
   geophysics: { c: "var(--gold)", hs: "41 70%" },
+  "earth-interior": { c: "var(--sky)", hs: "212 40%" },
   "general-geology": { c: "var(--rose)", hs: "6 45%" },
   astronomy: { c: "var(--gold)", hs: "41 70%" },
   research: { c: "var(--plum)", hs: "266 30%" },

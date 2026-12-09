@@ -1,9 +1,9 @@
 ---
 title: 名詞速查
-description: 地球物理（114-2）各講「先認識的名詞」彙整，依講次排列
+description: 地球物理原理（114-2）各講「先認識的名詞」彙整，依講次排列
 ---
 
-每一講開頭「先認識的名詞」表的彙整。同一個名詞在不同講出現時保留第一次的解釋；點標題回到那一講。
+每一講開頭「先認識的名詞」表的彙整。同一個名詞在不同講出現時保留第一次的解釋；點標題回到那一講。另一門課的名詞在〈[地球內部物理化學・名詞速查](/docs/earth-interior/glossary)〉。
 
 ## [導論　地球物理在問什麼、怎麼量](/docs/geophysics/intro)
 
@@ -22,6 +22,85 @@ description: 地球物理（114-2）各講「先認識的名詞」彙整，依�
 | 泊松比 | Poisson's ratio | 橫向應變 ÷ 軸向應變 |
 | Snell 定律 | Snell's law | 波在界面折射時 sin i / v 不變 |
 | 大陸漂移、海底擴張 | continental drift / sea-floor spreading | Wegener 1915 / Hess 1962 |
+
+## [重力 1　萬有引力、重力位與地球的質量分布](/docs/geophysics/gravity-1-field)
+
+| 名詞 | English | 一句話 |
+|---|---|---|
+| 萬有引力常數 | gravitational constant G | 6.674×10⁻¹¹ m³ kg⁻¹ s⁻² |
+| 重力加速度 | gravitational acceleration g | 單位質量受到的引力，地表約 9.8 m/s² |
+| 毫伽 | milligal (mGal) | 重力的常用單位，1 mGal = 10⁻⁵ m/s² |
+| 重力位 | gravitational potential V | 把單位質量從無窮遠搬到某處做的功，V = −GM/r |
+| 重力位能 | gravitational potential energy U | 有質量的物體才有，U = mV |
+| 等位面 | equipotential surface | 重力位相同的面；重力垂直於它 |
+| Poisson、Laplace 方程 | Poisson's / Laplace's equation | ∇²V = 4πGρ（有質量處）/ ∇²V = 0（質量外） |
+| 自由指標、啞指標 | free / dummy index | 只出現一次 / 出現兩次要求和的指標 |
+| Kronecker delta | δᵢⱼ | i = j 時 1，否則 0；就是單位矩陣 |
+| Levi-Civita 符號 | εᵢⱼₖ | 偶排列 +1、奇排列 −1、有重複 0；寫外積用 |
+| 散度為零 | divergence-free | ∇·u = 0：沒有源也沒有匯（不可壓縮） |
+| 轉動慣量 | moment of inertia I | ∫ x² dm，質量離轉軸越遠越大 |
+| 克卜勒第三定律 | Kepler's third law | T² = 4π²a³/GM |
+| 同步軌道 | geostationary orbit | 週期等於一個恆星日、停在赤道上空同一點的軌道 |
+| 逃逸速度 | escape velocity | 動能剛好等於重力位能深度的速度 √(2GM/R) |
+| 洛希極限 | Roche limit | 衛星被潮汐力撕開的臨界距離 |
+
+## [重力 2　地球的形狀：自轉、扁率、J₂、歲差與大地水準面](/docs/geophysics/gravity-2-figure)
+
+| 名詞 | English | 一句話 |
+|---|---|---|
+| 離心加速度 | centrifugal acceleration | 跟著地球轉時感受到往外的加速度 ω²·（到轉軸的距離） |
+| 扁率 | flattening f | (a − c)/a，赤道半徑和極半徑的相對差 |
+| 赤道隆起 | equatorial bulge | 自轉讓赤道多出的那一圈質量 |
+| 球諧函數 | spherical harmonics | 球面上的「傅立葉級數」，用來展開重力位 |
+| 勒壤得多項式 | Legendre polynomial Pₙ | 軸對稱的球諧函數；P₂(cosθ) = (3cos²θ − 1)/2 |
+| J₂ | dynamical form factor | (C − A)/Ma²，重力場「扁」的程度 |
+| 主轉動慣量 | principal moments A、C | 對赤道軸 / 對自轉軸的轉動慣量 |
+| 歲差 | precession | 日月對赤道隆起的力矩讓自轉軸繞黃道軸轉，週期約 2.6 萬年 |
+| 動力扁率 | dynamical ellipticity H | (C − A)/C，由歲差速率量出 |
+| 日長變化 | length of day (LOD) | 一天長度的微小變化，反映 I 的變化 |
+| 參考橢球 | reference ellipsoid | 和地球最吻合的旋轉橢球（GRS80、WGS84） |
+| 正常重力 | normal gravity | 參考橢球表面理論上的重力（國際重力公式） |
+| 大地水準面 | geoid | 和平均海面重合的等重力位面 |
+| 大地水準面高 | geoid height (undulation) N | 大地水準面在參考橢球上方多高 |
+| Bruns 公式 | Bruns' formula | N = ΔV/g：位的擾動除以重力 = 等位面上下移動的距離 |
+
+## [重力 3　重力測量、校正與重力異常](/docs/geophysics/gravity-3-anomalies)
+
+| 名詞 | English | 一句話 |
+|---|---|---|
+| 重力儀 | gravimeter | 量重力的儀器；相對式（彈簧）量差值，絕對式（落體）量絕對值 |
+| 漂移校正 | drift correction | 修正彈簧重力儀讀數隨時間慢慢偏移（回基站重測） |
+| 潮汐校正 | tidal correction | 扣掉日月引潮力造成的週期性變化（最多約 0.3 mGal） |
+| 緯度校正 | latitude correction | 扣掉正常重力隨緯度的變化 |
+| 自由空氣校正 | free-air correction | 補回測站比海平面高、離地心遠而少掉的重力 |
+| 布蓋校正 | Bouguer correction | 扣掉測站和海平面之間的岩石（無限板）的引力 |
+| 地形校正 | terrain correction | 修正布蓋校正「無限平板」假設和實際地形的差 |
+| Eötvös 校正 | Eötvös correction | 移動平台上量重力時，修正運動造成的離心力變化 |
+| 自由空氣異常 | free-air anomaly | 只做到自由空氣校正的異常，反映淨多餘質量 |
+| 布蓋異常 | Bouguer anomaly | 再扣掉地形質量後的異常，反映深部密度構造 |
+| 半寬 | half-width x½ | 異常降到最大值一半處離中心的距離 |
+| 非唯一性 | non-uniqueness | 同一個重力異常可由多種地下分布產生 |
+
+## [重力 4　地殼均衡、撓曲與冰後回彈](/docs/geophysics/gravity-4-isostasy)
+
+| 名詞 | English | 一句話 |
+|---|---|---|
+| 地殼均衡 | isostasy | 岩石圈浮在軟流圈上，補償深度以下壓力處處相同 |
+| 補償深度 | compensation depth | 壓力相等的那個深度 |
+| Airy、Pratt 模型 | Airy / Pratt isostasy | 用厚度變化 / 用密度變化來補償地形 |
+| 補償程度 | degree of compensation | 地形的質量被山根抵消的比例 |
+| 補償不足、過度補償 | under- / over-compensated | 山根不夠深 / 太深 |
+| 均衡異常 | isostatic anomaly | 布蓋異常扣掉假設的山根效應後剩下的異常 |
+| 撓曲 | flexure | 彈性板受負載而彎曲 |
+| 撓曲剛度 | flexural rigidity D | 板抵抗彎曲的能力，∝ 板厚的三次方 |
+| 有效彈性厚度 | effective elastic thickness Tₑ | 能撐住負載的那層彈性板的厚度 |
+| 撓曲參數 | flexural parameter α | 撓曲的特徵水平長度 |
+| 前緣隆起 | forebulge (flexural bulge) | 負載凹陷外側往上拱的地方 |
+| 彎矩 | bending moment | 板內應力造成的力矩，∝ 曲率 |
+| 楊氏模數、蒲松比 | Young's modulus E / Poisson's ratio ν | 彈性常數（70 GPa、0.25） |
+| 冰後回彈 | postglacial rebound | 冰蓋融化、負載移除後地面慢慢上升 |
+| 鬆弛時間 | relaxation time τ | 下陷減為 1/e 所需的時間 |
+| 黏滯度 | viscosity η | 流體抵抗流動的程度（Pa·s） |
 
 ## [熱 1　地球的熱從哪來、怎麼傳出來](/docs/geophysics/heat-1-conduction)
 
@@ -153,22 +232,7 @@ description: 地球物理（114-2）各講「先認識的名詞」彙整，依�
 | 錯動體 | asperity | 斷層面上滑移特別大、應力降特別高的區塊 |
 | b 值 | b value | G-R 定律的斜率 |
 
-## [礦物物理　在實驗室裡造一個地球內部](/docs/geophysics/mineral-physics)
-
-| 名詞 | English | 一句話 |
-|---|---|---|
-| 礦物物理 | mineral physics | 研究礦物在極端溫壓下的物理性質，連結地震觀測和地球組成 |
-| 活塞圓筒 | piston-cylinder press | 活塞把樣品壓在圓筒裡，可到約 4 GPa |
-| 多面砧壓機 | multi-anvil / large-volume press (LVP) | 六個外砧推八個內砧，壓一個八面體樣品腔 |
-| 鑽石高壓砧 | diamond anvil cell (DAC) | 兩顆鑽石尖對尖、中間夾墊片和樣品 |
-| 墊片 | gasket | DAC 裡夾在兩顆鑽石之間、圍住樣品的金屬片 |
-| 雷射加熱 | laser heating | 用 Nd:YAG 或 CO₂ 雷射把 DAC 裡的樣品加熱到數千 K |
-| 同步輻射 | synchrotron radiation | 加速器儲存環中的電子轉彎時發出的極強 X 光 |
-| 超聲波法 | ultrasonic method | 壓電換能器送出 MHz 級的聲波，量樣品裡的走時 |
-| 等熵 | isentropic | 熵不變（絕熱可逆） |
-| Ks、G | adiabatic bulk modulus / shear modulus | 絕熱體積模數 / 剪力模數 |
-
-## [地球內部 1　從地殼到地核：構造、組成、對流與地磁](/docs/geophysics/interior-1-earth)
+## [地球內部　從地殼到地核：構造、組成、對流與地磁](/docs/geophysics/interior-1-earth)
 
 | 名詞 | English | 一句話 |
 |---|---|---|
@@ -187,89 +251,3 @@ description: 地球物理（114-2）各講「先認識的名詞」彙整，依�
 | Rayleigh 數 | Rayleigh number Ra | 浮力驅動對流 vs 擴散抹平擾動的比值 |
 | 地球發電機 | geodynamo | 液態外核導電流體的運動維持磁場 |
 | 居禮溫度 | Curie point | 磁性礦物失去永久磁化的溫度（磁鐵礦 580 °C） |
-
-## [地球內部 2　地函：分層、礦物與過渡帶溫度計](/docs/geophysics/interior-2-mantle)
-
-| 名詞 | English | 一句話 |
-|---|---|---|
-| 成分層、力學層 | compositional / mechanical layers | 依化學成分分 / 依強度、流動行為分 |
-| 中氣層 | mesosphere | 軟流圈以下、較硬的地函 |
-| 鎂鋁榴石型石榴子石 | majorite garnet | 輝石溶進石榴子石形成的高壓石榴子石 |
-| CaSiO₃ 鈣鈦礦 | Ca-perovskite (davemaoite) | 下部地函含鈣的鈣鈦礦相 |
-| 地函固相線 | mantle solidus | 地函開始熔融的溫度–壓力線 |
-| 接收函數 | receiver function | 徑向 ÷ 垂直分量的頻譜，消掉震源與儀器，突顯測站下方的界面 |
-| P410s、P660s | — | 在 410、660 由 P 轉成 S 的轉換波 |
-| 雙重穿越 | double crossing | 溫度曲線兩次穿過後鈣鈦礦相邊界 |
-| SubMachine | — | 線上畫全球斷層掃描切片的工具（課堂實作） |
-
-## [地球內部 3　岩漿是看地函的窗：微量元素與同位素](/docs/geophysics/interior-3-geochem)
-
-| 名詞 | English | 一句話 |
-|---|---|---|
-| 微量元素 | trace element | 含量 \< 0.1 wt%（ppm 級）的元素 |
-| 分配係數 | partition coefficient D | 元素在礦物中的濃度 ÷ 在熔體中的濃度 |
-| 不相容元素 | incompatible element | D \< 1，部分熔融時優先進熔體 |
-| 高場強元素 | HFSE（Zr、Nb、Ta、Hf） | 電荷高、半徑小，緊抓氧，在流體中不易移動 |
-| 大離子親石元素 | LILE（Rb、Sr、Ba、Cs） | 半徑大、電荷低，容易被水帶走 |
-| 稀土元素 | REE（La → Lu） | 熔融時行為有系統地變化 |
-| 批次熔融 | batch melting | 熔體一直和殘留物保持平衡、最後一起分離 |
-| 蜘蛛圖 | spidergram | 依不相容性排列、以原始地函或球粒隕石標準化的微量元素圖 |
-| N-MORB、E-MORB | normal / enriched MORB | 正常（虧損）/ 富集的中洋脊玄武岩 |
-| OIB | ocean island basalt | 海洋島嶼玄武岩（夏威夷、冰島） |
-| CFB | continental flood basalt | 大陸溢流玄武岩（Paraná、Deccan、西伯利亞） |
-| 地函柱 | mantle plume | 從深處上升、幾乎垂直的熱物質柱（Wilson 1963） |
-| R<sub>A</sub> | — | 大氣的 ³He/⁴He = 1.39×10⁻⁶ |
-| εNd | epsilon Nd | 樣品 ¹⁴³Nd/¹⁴⁴Nd 相對球粒隕石的偏差（萬分之幾） |
-| DMM、ERC | depleted MORB mantle / enriched recycled crust | 虧損地函 / 回收的富集地殼 |
-
-## [地球內部 4　地函最底下：LLSVP、ULVZ 與核幔邊界](/docs/geophysics/interior-4-lowermost)
-
-| 名詞 | English | 一句話 |
-|---|---|---|
-| 體積聲速 | bulk sound speed v_Φ | √(K/ρ)，只受體積模數控制的速度 |
-| LLSVP（LLVP） | large low shear velocity province | 地函底部兩大塊低剪切波速區 |
-| Tuzo、Jason | — | 非洲、太平洋 LLSVP 的暱稱，紀念 J. Tuzo Wilson 與 W. Jason Morgan |
-| 大火成岩區 | large igneous province (LIP) | 短時間內大量噴發的基性岩漿（溢流玄武岩等），不是一般海底擴張產生的 |
-| 地函柱生成帶 | plume generation zone (PGZ) | LLSVP 邊緣、地函柱最常升起的地方 |
-| 大地水準面 | geoid | 和平均海平面一致的重力等位面 |
-| 動態地形 | dynamic topography | 地函流動（上湧、下沉）撐起或拉下的地表起伏 |
-| 多路徑 | multipathing | 波前碰到銳利邊界，一部分延遲、走不同路徑，波形變寬 |
-| ULVZ | ultra-low velocity zone | 核幔邊界上方幾到幾十 km 的極低速薄層 |
-| SPO、LPO | shape / lattice preferred orientation | 形狀（熔體、異質物）/ 晶格（晶體）的定向排列 |
-| 熱化學堆 | thermochemical pile | 又熱、成分又不同（較重）的地函物質堆 |
-| 大氧化事件 | Great Oxidation Event (GOE) | 約 2.4 Ga 大氣氧氣大增的事件 |
-| 富氧區塊 | oxygen-rich patch (ORP) | 核幔邊界上 FeO₂Hₓ 等富氧物質的層 |
-
-## [地球內部 5　地核：發現、成分、非均向與轉動](/docs/geophysics/interior-5-core)
-
-| 名詞 | English | 一句話 |
-|---|---|---|
-| J 波 | J wave | 在內核裡以 S 波傳播的段落（PKJKP） |
-| 地震波干涉法 | seismic interferometry | 把兩站記錄互相關，得到兩站之間的波（不用新的震源） |
-| 尾波 | coda | 主要震相之後拖很長的散射波 |
-| bcc、fcc、hcp | body-centered cubic / face-centered cubic / hexagonal close-packed | 體心立方 / 面心立方 / 六方最密堆積 |
-| 超離子態 | superionic state | 晶格骨架是固體，部分離子（H、O、C）像液體一樣快速擴散 |
-| 雙胞胎地震 | earthquake doublet | 同一地點、波形幾乎相同、相隔多年的兩個地震 |
-| 超轉 | super-rotation | 內核比地函轉得快 |
-| 日長 | length of day (LOD) | 一天的長度；隨時間有毫秒級的變化 |
-| IMIC | innermost inner core | 最內內核，非均向性的快軸方向和外面不同 |
-
-## [地球內部 6　岩石圈與軟流圈：板塊的底在哪裡](/docs/geophysics/interior-6-las)
-
-| 名詞 | English | 一句話 |
-|---|---|---|
-| 板片拉力、脊推力 | slab pull / ridge push | 冷而重的板片下沉拉著板塊 / 高的中洋脊讓板塊順坡往外滑 |
-| 海溝後退 | trench retreat (rollback) | 板片下沉時，海溝往海洋方向退 |
-| LAB | lithosphere–asthenosphere boundary | 岩石圈和軟流圈的界線 |
-| LAS | lithosphere–asthenosphere system | 岩石圈–軟流圈系統 |
-| G、L 不連續面 | Gutenberg / Lehmann discontinuity | 海洋下約 60 km 的負跳 / 大陸下約 220 km 的正跳 |
-| MLD | mid-lithospheric discontinuity | 大陸岩石圈內部 80–100 km 的負速度跳 |
-| 低速帶 | low velocity zone (LVZ) | 岩石圈下方 S 波速度較低的層 |
-| 運動學邊界層 | kinematic boundary layer (KBL) | 和板塊以相同速度移動的層 |
-| 有效彈性厚度 | effective elastic thickness (EET, Tₑ) | 由撓曲反推的「等效彈性板」厚度 |
-| 撓曲剛度 | flexural rigidity D | 板抵抗彎曲的能力，∝ Tₑ³ |
-| 牛頓流體 | Newtonian fluid | 剪應力和應變率成正比 |
-| Maxwell 時間 | Maxwell time | η/μ：比它短的過程像彈性、比它長像黏性 |
-| 方位、徑向非均向性 | azimuthal / radial anisotropy | 速度隨水平方位 / 隨 SH、SV 偏振不同 |
-| APM、FSD | absolute plate motion / fossil spreading direction | 板塊絕對運動方向 / 古擴張方向 |
-| OBS、OBEM | ocean-bottom seismometer / electromagnetometer | 海底地震儀 / 海底電磁儀 |

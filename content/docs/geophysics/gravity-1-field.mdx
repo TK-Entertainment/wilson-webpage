@@ -1,0 +1,361 @@
+---
+title: 重力 1　萬有引力、重力位與地球的質量分布
+description: 萬有引力與重力位、g = −∇V、高斯定律推 Poisson／Laplace 方程、指標記法與向量微積分、地球內部的 g(r)、轉動慣量（均勻球 2/5、密度向內增加、兩層地核模型）、克卜勒第三定律、同步軌道、第一與逃逸速度、洛希極限
+---
+
+**這講在回答**：只量地表的重力，能知道地球多重、裡面怎麼分布嗎？「重力」和「重力位」差在哪裡，為什麼地球物理比較喜歡用重力位？地球的轉動慣量 0.3307 這個數字在說什麼？衛星的軌道怎麼拿來秤行星？
+
+**考前 30 秒**
+
+1. 萬有引力 $F = Gm_1m_2/r^2$，$G = 6.674\times10^{-11}$ m³ kg⁻¹ s⁻²；地表 $g = GM/R^2 \approx 9.8$ m/s²，反推平均密度 $\bar\rho = 3g/4\pi GR \approx 5510$ kg/m³。
+2. 重力**位** $V = -GM/r$（單位 J/kg = m²/s²）；重力位**能** $U = mV$（J）。**$\vec g = -\nabla V$**：重力是重力位的負梯度。
+3. 高斯定律：$\nabla\cdot\vec g = -4\pi G\rho$ → **Poisson** $\nabla^2V = 4\pi G\rho$；質量外面 **Laplace** $\nabla^2V = 0$。
+4. 指標記法：**自由指標的個數 = 張量的階數**；$\delta_{ii} = 3$、$\delta_{ij}\delta_{ij} = 3$；$(\vec A\times\vec B)_i = \epsilon_{ijk}A_jB_k$。梯度作用在純量，散度、旋度作用在向量。
+5. 地球內部 $g(r) = GM(r)/r^2$：地函中大致不變（約 10 m/s²），**核幔邊界最大約 10.7**，往內遞減，內核邊界約 4.4，地心 0。
+6. 轉動慣量 $I = \int x^2\,dm$；**均勻球 $I = \tfrac25Ma^2$**；密度向內增加 → $I/Ma^2 < 0.4$。地球 **0.3307** → 質量集中在中心（地核）。
+7. 兩層模型 + 地核半徑 3480 km + 0.3307 → 地函約 4150、地核約 12,500 kg/m³（PREM 平均約 4450、10,900）。
+8. $I/Ma^2$：地球 0.331 < 金星 0.337 < 火星 0.364 < 月球 0.393 → 地核佔的質量比例由大到小剛好相反。
+9. 克卜勒第三定律 $T^2 = 4\pi^2a^3/GM$：只和**中心天體的質量**、**軌道半徑**有關，和衛星本身、行星半徑無關。同步軌道半徑 42,164 km。
+10. 第一宇宙速度 $\sqrt{gR} \approx 7.9$ km/s；逃逸速度 $\sqrt{2gR} \approx 11.2$ km/s；洛希極限 $r = a(3M/m)^{1/3}$。
+
+### 先認識的名詞
+
+| 名詞 | English | 一句話 |
+|---|---|---|
+| 萬有引力常數 | gravitational constant G | 6.674×10⁻¹¹ m³ kg⁻¹ s⁻² |
+| 重力加速度 | gravitational acceleration g | 單位質量受到的引力，地表約 9.8 m/s² |
+| 毫伽 | milligal (mGal) | 重力的常用單位，1 mGal = 10⁻⁵ m/s² |
+| 重力位 | gravitational potential V | 把單位質量從無窮遠搬到某處做的功，V = −GM/r |
+| 重力位能 | gravitational potential energy U | 有質量的物體才有，U = mV |
+| 等位面 | equipotential surface | 重力位相同的面；重力垂直於它 |
+| Poisson、Laplace 方程 | Poisson's / Laplace's equation | ∇²V = 4πGρ（有質量處）/ ∇²V = 0（質量外） |
+| 自由指標、啞指標 | free / dummy index | 只出現一次 / 出現兩次要求和的指標 |
+| Kronecker delta | δᵢⱼ | i = j 時 1，否則 0；就是單位矩陣 |
+| Levi-Civita 符號 | εᵢⱼₖ | 偶排列 +1、奇排列 −1、有重複 0；寫外積用 |
+| 散度為零 | divergence-free | ∇·u = 0：沒有源也沒有匯（不可壓縮） |
+| 轉動慣量 | moment of inertia I | ∫ x² dm，質量離轉軸越遠越大 |
+| 克卜勒第三定律 | Kepler's third law | T² = 4π²a³/GM |
+| 同步軌道 | geostationary orbit | 週期等於一個恆星日、停在赤道上空同一點的軌道 |
+| 逃逸速度 | escape velocity | 動能剛好等於重力位能深度的速度 √(2GM/R) |
+| 洛希極限 | Roche limit | 衛星被潮汐力撕開的臨界距離 |
+
+### 這一講的邏輯地圖
+
+<LogicMap
+  core={{ label: "從重力反推地球的質量分布", sub: "總質量 → 怎麼分布 → 轉動慣量" }}
+  rows={[
+    [{ id: "newton", label: "萬有引力與重力位", sub: "g = −∇V；位 vs 位能", to: "1.", tone: 5 }],
+    [
+      { id: "math", label: "數學工具", sub: "指標記法、δ、ε、梯度散度旋度", to: "2.", tone: 0 },
+      { id: "poisson", label: "Poisson 與 Laplace", sub: "高斯定律 → ∇²V = 4πGρ", to: "3.", tone: 0 },
+    ],
+    [{ id: "inside", label: "地球裡面的 g", sub: "核幔邊界最大、地心為零", to: "4.", tone: 1 }],
+    [{ id: "inertia", label: "轉動慣量", sub: "2/5；0.3307；兩層模型", to: "5.", tone: 2 }],
+    [{ id: "orbit", label: "軌道：秤行星", sub: "克卜勒、同步軌道、逃逸、洛希", to: "6.", tone: 3 }],
+  ]}
+  links={[
+    { from: "core", to: "newton" },
+    { from: "newton", to: "math", label: "寫成向量" },
+    { from: "math", to: "poisson" },
+    { from: "poisson", to: "inside", label: "M(r)" },
+    { from: "inside", to: "inertia", label: "質量怎麼分布" },
+    { from: "newton", to: "orbit", label: "GM" },
+    { from: "orbit", to: "inertia", label: "總質量" },
+  ]}
+  note="讀法：重力只給兩個「積分」的資訊：總質量 M（從 g 或衛星軌道）和轉動慣量 I（從歲差，重力 2）。兩個積分合起來，就能約束密度隨深度的分布，這是地震學出現之前就知道地球有重核的原因。"
+/>
+
+★ = 考試重點。這是洪淑蕙老師重力篇的第一部分（期中考前，Quiz 1–2、HW 1）。投影片沒有留在課程資料夾裡，這一講依我的期中複習筆記和作業整理，推導對照 Fowler《The Solid Earth》第 5 章、Lowrie《Fundamentals of Geophysics》第 2 章。
+
+## 1. 萬有引力與重力位 ★
+
+兩個質量相距 r 的引力：
+
+$$
+\vec F = -\frac{Gm_1m_2}{r^2}\,\hat r,\qquad G = 6.674\times10^{-11}\ \text{m}^3\,\text{kg}^{-1}\,\text{s}^{-2}
+$$
+
+負號表示吸引（指向對方）。單位檢查：m³ kg⁻¹ s⁻² × kg² / m² = kg m s⁻² = N。
+
+地表的**重力加速度**（地球質量 M、半徑 R）：$g = GM/R^2 \approx 9.8$ m/s²。把 $M = \tfrac43\pi\bar\rho R^3$ 代入：
+
+$$
+g = \frac43\pi G\bar\rho R
+\quad\Longrightarrow\quad
+\bar\rho = \frac{3g}{4\pi GR} = \frac{3\times9.81}{4\pi\times6.674\times10^{-11}\times6.371\times10^6} \approx 5510\ \text{kg/m}^3
+$$
+
+比地表岩石（2700–3300）重得多，所以深處一定有更重的東西（〈[導論](/docs/geophysics/intro)〉）。
+
+**單位**：重力異常常常只有 g 的百萬分之幾，所以用 **mGal**（毫伽）：1 Gal = 1 cm/s²，1 mGal = 10⁻⁵ m/s² ≈ g 的一百萬分之一。
+
+### 重力位
+
+**重力位**（gravitational potential）V：把**單位質量**從無窮遠搬到某點，重力做的功（取無窮遠為 0）：
+
+$$
+V(r) = -\int_\infty^r \vec g\cdot d\vec r = -\frac{GM}{r}
+$$
+
+單位 J/kg = m²/s²。**重力位能** $U = mV = -GMm/r$，單位 J。兩個常被搞混：位（potential）是「每單位質量」的，位能（potential energy）要乘上質量。
+
+**重力是重力位的負梯度**：
+
+$$
+\boxed{\vec g = -\nabla V}
+\qquad\left(g_x = -\frac{\partial V}{\partial x},\ g_y = -\frac{\partial V}{\partial y},\ g_z = -\frac{\partial V}{\partial z}\right)
+$$
+
+驗證：$-\dfrac{d}{dr}\left(-\dfrac{GM}{r}\right) = -\dfrac{GM}{r^2}$，大小 GM/r²、方向朝內 ✓。
+
+**為什麼要用位**：V 是**純量**，多個質量的位可以直接相加（向量的 g 要分量相加）；而且重力永遠垂直於**等位面**，海面靜止時就是一個等位面（大地水準面，重力 2）。
+
+## 2. 數學工具：指標記法與向量微積分 ★
+
+重力和後面地震學的應力、應變都用到這套寫法（Quiz 1 的題型）。
+
+### 指標記法（Einstein 求和約定）
+
+- 同一項中**出現兩次**的指標要對它求和（1 到 3），叫**啞指標**：$a_ib_i = a_1b_1 + a_2b_2 + a_3b_3$。
+- **只出現一次**的是**自由指標**，結果有幾個自由指標，就是幾階張量：
+
+| 式子 | 啞指標 | 自由指標 | 結果 |
+|---|---|---|---|
+| $a_{ij}b_j$ | j | i | 一階（向量） |
+| $a_{ij}b_{ij}$ | i、j | 無 | 純量 |
+| $a_{ij}b_{kj}$ | j | i、k | 二階張量 |
+| $c_{ijk}a_jb_{kn}$ | j、k | i、n | 二階張量 |
+| $a_{ij}b_jc_i$ | i、j | 無 | 純量 |
+
+### Kronecker delta 與 Levi-Civita 符號
+
+$\delta_{ij} = 1$（i = j）、0（i ≠ j），就是 3×3 的單位矩陣。
+
+- $\delta_{ii} = \delta_{11} + \delta_{22} + \delta_{33} = 3$（單位矩陣的跡）。
+- $\delta_{ij}\delta_{ij}$：對 i、j 都求和，九項中只有 i = j 的三項是 1×1，其他是 0，所以 = 3。
+- $\delta_{ij}a_j = a_i$（「換指標」）。
+
+$\epsilon_{ijk}$：(1,2,3) 的偶排列 +1、奇排列 −1、有重複的指標 0。外積 $(\vec A\times\vec B)_i = \epsilon_{ijk}A_jB_k$。常用恆等式 $\epsilon_{ijk}\epsilon_{ilm} = \delta_{jl}\delta_{km} - \delta_{jm}\delta_{kl}$。
+
+### 梯度、散度、旋度
+
+| 運算 | 作用在 | 得到 | 指標寫法 |
+|---|---|---|---|
+| 梯度 ∇f | 純量 | 向量 | $\partial_i f$ |
+| 散度 ∇·u | 向量 | 純量 | $\partial_i u_i$ |
+| 旋度 ∇×u | 向量 | 向量 | $\epsilon_{ijk}\partial_j u_k$ |
+| Laplacian ∇²f | 純量 | 純量 | $\partial_i\partial_i f$ |
+
+V 是純量，所以「∇·V」「∇×V」沒有意義；能做的是 ∇V（梯度，得到 −g）和 ∇²V（Laplacian，下一節）。
+
+**散度為零**（沒有源也沒有匯，不可壓縮）：例如 $\vec u = y\hat i + 2x\hat j$：$\partial(y)/\partial x + \partial(2x)/\partial y = 0$ ✓；$\vec u = xy\hat i + x\hat j$：$\partial(xy)/\partial x + \partial(x)/\partial y = y \ne 0$，不是。
+
+<details>
+<summary>自我檢測：$\epsilon_{ijk}\delta_{jk}$ 等於多少？為什麼？</summary>
+
+對 j、k 求和時，δ<sub>jk</sub> 只在 j = k 時不為零，這時 ε<sub>ijj</sub> 有兩個相同指標 = 0。所以整個式子 = 0（一個對稱張量和一個反對稱張量縮併，一定是 0）。
+
+</details>
+
+## 3. Poisson 與 Laplace 方程（推導）★
+
+**高斯定律**：重力場穿過任意封閉曲面的「通量」，只和曲面裡面的總質量有關：
+
+$$
+\oint_S \vec g\cdot d\vec A = -4\pi G\,M_\text{內}
+$$
+
+（驗證：以點質量為中心的球面，$g = GM/r^2$ 朝內，面積 $4\pi r^2$，通量 $= -GM/r^2\times4\pi r^2 = -4\pi GM$ ✓。）
+
+用散度定理把左邊換成體積分，右邊 $M_\text{內} = \int\rho\,dV$：
+
+$$
+\int_V \nabla\cdot\vec g\,dV = -4\pi G\int_V\rho\,dV
+\quad\Longrightarrow\quad
+\nabla\cdot\vec g = -4\pi G\rho
+$$
+
+再代入 $\vec g = -\nabla V$：
+
+$$
+\boxed{\nabla^2V = 4\pi G\rho}\ \ \text{（Poisson，質量裡面）}
+\qquad
+\boxed{\nabla^2V = 0}\ \ \text{（Laplace，質量外面）}
+$$
+
+（符號依約定：有些書取 V = +GM/r、g = +∇V，這時 Poisson 寫成 ∇²V = −4πGρ，物理一樣。）
+
+**意義**：在地表外面，V 滿足 Laplace 方程，它的解可以用**球諧函數**展開（重力 2 的 J₂ 就是其中一項）。也因為這樣，只從地表外的重力場**不能唯一**決定內部的密度分布：同一個外部場可以由無限多種內部分布產生（重力反演的非唯一性），需要震波、轉動慣量等額外資訊。
+
+## 4. 地球裡面的重力 g(r)
+
+在半徑 r 的球面上，只有裡面的質量 M(r) 有作用（外面的球殼對內部的淨引力為零，牛頓的殼層定理，也可以從高斯定律直接得到）：
+
+$$
+g(r) = \frac{GM(r)}{r^2}
+$$
+
+- **均勻球**：$M(r) \propto r^3$ → $g \propto r$，從地表線性減到地心的 0。
+- **真實地球**（PREM）：因為重的地核集中在中央，g 在整個地函中**幾乎不變**（約 9.8–10 m/s²），在**核幔邊界達到最大約 10.7 m/s²**；進入地核後才逐漸變小，**內外核邊界約 4.4 m/s²**，地心 0。
+
+（Quiz：哪個不連續面的 g 和地表差最多？410、660 km 處和地表差不多；核幔邊界只多約 0.7；**內外核邊界**少了約 5.4 m/s²，差最多。）
+
+## 5. 轉動慣量 ★
+
+**轉動慣量**：$I = \int x^2\,dm = \int x^2\rho\,dV$，x 是質量元到轉軸的距離。質量離轉軸越遠，I 越大。
+
+### (a) 均勻球（推導）
+
+取 z 軸為轉軸，球座標下質量元到軸的距離 $x = r\sin\theta$，$dV = r^2\sin\theta\,dr\,d\theta\,d\phi$：
+
+$$
+I = \rho\int_0^{2\pi}d\phi\int_0^{\pi}\sin^3\theta\,d\theta\int_0^a r^4\,dr
+= \rho\cdot2\pi\cdot\frac43\cdot\frac{a^5}{5} = \frac{8\pi\rho a^5}{15}
+$$
+
+（$\int_0^\pi\sin^3\theta\,d\theta = \int_{-1}^1(1-u^2)\,du = 4/3$，令 u = cosθ。）用 $M = \tfrac43\pi\rho a^3$：
+
+$$
+\boxed{I = \frac25Ma^2}\qquad\frac{I}{Ma^2} = 0.4
+$$
+
+### (b) 密度往內增加（推導）
+
+設 $\rho(r) = \rho_0 + b(a - r)$，b ≥ 0（地表 ρ<sub>0</sub>，越深越重）。一個球對過球心的軸，$I = \tfrac{8\pi}{3}\int_0^a\rho r^4\,dr$（把 (a) 的角度部分先積掉）：
+
+$$
+M = 4\pi\left[\frac{\rho_0a^3}{3} + \frac{ba^4}{12}\right],\qquad
+I = \frac{8\pi}{3}\left[\frac{\rho_0a^5}{5} + \frac{ba^6}{30}\right]
+$$
+
+$$
+\frac{I}{Ma^2} = \frac23\cdot\frac{\rho_0/5 + ba/30}{\rho_0/3 + ba/12}
+$$
+
+b = 0 時 = (2/3)(1/5)/(1/3) = 0.4；地心密度是地表的 2 倍（ba = ρ<sub>0</sub>）時 = 0.373；4 倍（ba = 3ρ<sub>0</sub>）時 = 0.343。**質量越往中心集中，I/Ma² 越小**。
+
+### (c) 地球：0.3307
+
+地球的 $C/Ma^2 = 0.3307$（C 是對自轉軸的轉動慣量，怎麼量見重力 2）。它比 0.4 小很多，表示質量強烈集中在中心。
+
+**兩層模型**（地函密度 ρ<sub>m</sub>、地核密度 fρ<sub>m</sub>、地核半徑 ka）：把地球看成「整顆 ρ<sub>m</sub> 的球」加上「半徑 ka、多出 (f − 1)ρ<sub>m</sub> 的球」：
+
+$$
+M = \frac43\pi\rho_ma^3\left[1 + (f-1)k^3\right],\qquad
+I = \frac{8\pi\rho_ma^5}{15}\left[1 + (f-1)k^5\right]
+$$
+
+$$
+\frac{I}{Ma^2} = \frac25\cdot\frac{1 + (f-1)k^5}{1 + (f-1)k^3}
+$$
+
+只有 I/Ma² 一個方程，解不出 f 和 k 兩個未知數；**地震學**給了地核半徑 3480 km（k = 0.546），就能解：
+
+$$
+f - 1 = \frac{0.4 - 0.3307}{0.3307k^3 - 0.4k^5} = \frac{0.0693}{0.05387 - 0.01944} \approx 2.01
+$$
+
+f ≈ 3.0；再用 M = 5.972×10²⁴ kg 求 ρ<sub>m</sub> ≈ **4150**、ρ<sub>c</sub> ≈ **12,500 kg/m³**。PREM 的平均值約 4450 和 10,900：方向對（地核約 2.5–3 倍重），差距來自「地函均勻」的假設（真實地函本身也越深越重，承擔了一部分集中質量）。
+
+<TwoLayerInertiaDemo />
+
+**行星比較**：地球 0.331、金星 0.337、火星 0.364、月球 0.393。I/Ma² 越接近 0.4，表示越均勻、地核佔的質量越小。所以**地核質量比例：地球 > 金星 > 火星 > 月球**（Quiz 的排序題，容易排反）。
+
+## 6. 軌道：用衛星秤行星 ★
+
+### 克卜勒第三定律（推導）
+
+圓軌道上，引力提供向心力：
+
+$$
+\frac{GMm}{r^2} = m\omega^2r = m\left(\frac{2\pi}{T}\right)^2r
+\quad\Longrightarrow\quad
+\boxed{T^2 = \frac{4\pi^2}{GM}\,r^3}
+$$
+
+（橢圓軌道把 r 換成半長軸 a。）衛星的質量 m **約掉了**，地球半徑也**沒出現**：週期只由中心天體的質量和軌道半徑決定（Quiz：「哪個量和人造衛星的週期無關？」→ 衛星質量、地球半徑）。反過來，量衛星的週期和距離就能**秤出中心天體的質量**：
+
+- 火星的兩個衛星：Phobos（T = 0.319 天、a = 9380 km）、Deimos（1.262 天、23,460 km）。驗證定律：(1.262/0.319)² = 15.65，(23460/9380)³ = 15.6 ✓。用 Phobos 算：$GM = 4\pi^2a^3/T^2 = 4.29\times10^{13}$ m³/s² → 火星質量 6.4×10²³ kg。
+- **同步軌道**：週期等於一個**恆星日**（86,164 s，不是 86,400 s）：$r = (GMT^2/4\pi^2)^{1/3} = (3.986\times10^{14}\times86164^2/4\pi^2)^{1/3} \approx$ **42,164 km**，離地表約 35,786 km。
+
+**火星的密度**（Quiz）：火星表面重力約地球的 3/8、半徑約 1/2。由 $g = \tfrac43\pi G\rho R$：$\rho_\text{火}/\rho_\text{地} = (g_\text{火}/g_\text{地})/(R_\text{火}/R_\text{地}) = (3/8)/(1/2) = 3/4$。
+
+### 第一宇宙速度與逃逸速度
+
+**貼地飛行的圓軌道**（臨界速度，赤道上人會「飄起來」的速度）：$GMm/R^2 = mv^2/R$ → $v = \sqrt{GM/R} = \sqrt{gR} \approx 7.9$ km/s。
+
+**逃逸速度**：動能等於把物體從地表搬到無窮遠需要的功（重力位能的深度）：
+
+$$
+\frac12mv_\text{esc}^2 = \frac{GMm}{R}
+\quad\Longrightarrow\quad
+v_\text{esc} = \sqrt{\frac{2GM}{R}} = \sqrt{2gR} \approx 11.2\ \text{km/s} = \sqrt2\,v_\text{圓}
+$$
+
+### 洛希極限（推導）
+
+半徑 a、質量 m 的衛星，在距離 r 處繞質量 M 的行星同步轉動。衛星面向行星那一點受到：
+
+1. **潮汐加速度**（行星對近側和對衛星中心的引力差）：$\dfrac{GM}{(r-a)^2} - \dfrac{GM}{r^2} \approx \dfrac{2GMa}{r^3}$，往外（朝行星）。
+2. **同步轉動的離心加速度差**：$\omega^2a = \dfrac{GM}{r^3}a$，往外。
+3. **衛星自己的重力**：$Gm/a^2$，往內。
+
+往外的總和超過往內時，表面的物質被撕走：
+
+$$
+\frac{3GMa}{r^3} \ge \frac{Gm}{a^2}
+\quad\Longrightarrow\quad
+r \le r_\text{crit} = a\left(\frac{3M}{m}\right)^{1/3}
+$$
+
+寫成密度：$r_\text{crit} = R_p(3\rho_p/\rho_s)^{1/3} \approx 1.44R_p(\rho_p/\rho_s)^{1/3}$。這是剛體的版本；流體衛星會變形，係數變成約 2.44。土星環就在土星的洛希極限之內。
+
+<details>
+<summary>自我檢測：月球（ρ = 3340 kg/m³）的剛體洛希極限離地心多遠？</summary>
+
+r = 1.44 × 6371 km × (5510/3340)^(1/3) = 1.44 × 6371 × 1.18 ≈ 10,800 km，遠小於月球現在的軌道（384,000 km）。
+
+</details>
+
+## 容易混淆的地方
+
+| 容易搞混 | 正確理解 |
+|---|---|
+| 重力位 = 重力位能？ | 位是每單位質量（J/kg），位能 U = mV（J） |
+| g = ∇V 還是 −∇V？ | 取 V = −GM/r 時 g = −∇V；換符號約定時兩邊一起換 |
+| ∇·V 是什麼？ | V 是純量，不能取散度或旋度；只能取梯度或 Laplacian |
+| 自由指標 vs 啞指標？ | 出現一次的是自由指標，決定階數；出現兩次的求和 |
+| 地心的重力最大？ | 地心 g = 0；地球裡面最大在核幔邊界（約 10.7 m/s²） |
+| I/Ma² 越小地核越小？ | 相反：越小代表質量越集中在中心，地核越重越大 |
+| 衛星週期和衛星質量有關？ | 無關，只和中心天體質量與軌道半徑有關 |
+| 同步軌道用 24 小時？ | 用恆星日 23 小時 56 分 4 秒 |
+
+## 章末綜合題
+
+<details>
+<summary>1.（推導）從高斯定律推出 Poisson 方程，並說明為什麼只量地表外的重力場，無法唯一決定地球內部的密度。</summary>
+
+高斯定律 ∮g·dA = −4πGM<sub>內</sub>；散度定理把左邊寫成 ∫∇·g dV，右邊寫成 −4πG∫ρdV，兩邊對任意體積成立 → ∇·g = −4πGρ；代入 g = −∇V → ∇²V = 4πGρ。在質量外，∇²V = 0，外部的 V 由 Laplace 方程和邊界條件決定，不同的內部分布（例如同心殼層的質量往內或往外挪、總質量不變）可以給出完全相同的外部場，所以需要震波、轉動慣量等資訊。
+
+</details>
+
+<details>
+<summary>2.（計算）假設地球是均勻的地函（4450 kg/m³）包著半徑 3480 km、密度 10,900 kg/m³ 的地核，I/Ma² 是多少？總質量和實際的 5.97×10²⁴ kg 差多少？</summary>
+
+f = 10900/4450 = 2.449，k = 0.546（k³ = 0.1629，k⁵ = 0.0486）。I/Ma² = 0.4 × (1 + 1.449×0.0486)/(1 + 1.449×0.1629) = 0.4 × 1.0704/1.2360 = 0.3464。M = 1.0832×10²¹ × 4450 × 1.2360 = 5.96×10²⁴ kg，和實際幾乎一樣；但 I/Ma² = 0.346 比觀測的 0.331 大，表示地函也要越深越重（質量更集中）。
+
+</details>
+
+<details>
+<summary>3.（計算）2004 年蘇門答臘地震讓一天縮短了 6.8 µs。如果把它想成地球的質量往中心挪了一點，等效半徑變了多少？</summary>
+
+角動量 L = Iω 守恆：ΔI/I = −Δω/ω = ΔT/T = −6.8×10⁻⁶/86400 = −7.9×10⁻¹¹。I ∝ r²，Δr/r = ½ΔI/I ≈ −3.9×10⁻¹¹，Δr ≈ −6.371×10⁶ × 3.9×10⁻¹¹ ≈ −0.25 mm。大型逆衝地震讓質量往地心集中、I 變小，自轉變快、一天變短。
+
+</details>
+
+<details>
+<summary>4.（計算）用月球的軌道（a = 384,400 km、恆星月 27.32 天）估計地球的質量。</summary>
+
+GM = 4π²a³/T² = 39.48 × (3.844×10⁸)³ / (27.32 × 86400)² = 39.48 × 5.680×10²⁵ / 5.572×10¹² ≈ 4.02×10¹⁴ m³/s²，M ≈ 6.0×10²⁴ kg（嚴格來說得到的是地球 + 月球的總質量，月球約 1.2%）。
+
+</details>

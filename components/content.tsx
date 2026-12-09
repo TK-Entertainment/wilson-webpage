@@ -29,6 +29,7 @@ import * as FigsGeophys from "@/components/notes/FigsGeophys";
 import * as FigsGG1 from "@/components/notes/FigsGG1";
 import * as FigsGG2 from "@/components/notes/FigsGG2";
 import * as FigsGG3 from "@/components/notes/FigsGG3";
+import * as FigsGrav from "@/components/notes/FigsGrav";
 import { DailyReview } from "@/components/notes/DailyReview";
 import { StateFunctionDemo, MeltingGDemo, GraphiteDiamondDemo } from "@/components/notes/Thermo";
 import { StarLink } from "@/components/stars/StarLink";
@@ -74,6 +75,7 @@ const components = {
   ...FigsGG1,
   ...FigsGG2,
   ...FigsGG3,
+  ...FigsGrav,
   DailyReview,
   StateFunctionDemo,
   MeltingGDemo,

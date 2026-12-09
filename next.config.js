@@ -38,6 +38,22 @@ const config = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // 2026-12-09：114-2 的兩門課拆開，〈地球內部物理化學〉的六講從 /docs/geophysics 搬到 /docs/earth-interior
+  async redirects() {
+    const moved = {
+      "mineral-physics": "mineral-physics",
+      "interior-2-mantle": "mantle",
+      "interior-3-geochem": "mantle-geochem",
+      "interior-4-lowermost": "lowermost-mantle",
+      "interior-5-core": "core",
+      "interior-6-las": "lithosphere-asthenosphere",
+    };
+    return Object.entries(moved).map(([from, to]) => ({
+      source: `/docs/geophysics/${from}`,
+      destination: `/docs/earth-interior/${to}`,
+      permanent: true,
+    }));
+  },
 };
 
 const { withContentlayer } = require("next-contentlayer2");
