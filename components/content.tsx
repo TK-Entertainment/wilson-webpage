@@ -33,6 +33,7 @@ import * as FigsPhase from "@/components/notes/FigsPhase";
 import * as FigsCryst from "@/components/notes/FigsCryst";
 import * as FigsSpace from "@/components/notes/FigsSpace";
 import { DailyReview } from "@/components/notes/DailyReview";
+import { TermQuiz } from "@/components/notes/TermQuiz";
 import { StateFunctionDemo, MeltingGDemo, GraphiteDiamondDemo } from "@/components/notes/Thermo";
 import { StarLink } from "@/components/stars/StarLink";
 import type { HTMLAttributes } from "react";
@@ -81,6 +82,7 @@ const components = {
   ...FigsCryst,
   ...FigsSpace,
   DailyReview,
+  TermQuiz,
   StateFunctionDemo,
   MeltingGDemo,
   GraphiteDiamondDemo,
