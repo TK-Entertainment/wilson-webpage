@@ -608,11 +608,11 @@ type FormDef = { hkl: V; name: string; en: string; hex?: number[] };
 type GroupDef = { id: string; cell: string; forms: FormDef[]; note: string };
 const FORM_GROUPS: GroupDef[] = [
   { id: "m-3m", cell: "iso", note: "石榴子石、螢石、岩鹽、方鉛礦、鑽石", forms: [
-    { hkl: [1, 0, 0], name: "立方體（六面體）", en: "cube" },
+    { hkl: [1, 0, 0], name: "立方體（六方體）", en: "cube" },
     { hkl: [1, 1, 1], name: "八面體", en: "octahedron" },
     { hkl: [1, 1, 0], name: "菱形十二面體", en: "dodecahedron" },
     { hkl: [2, 1, 0], name: "四六面體", en: "tetrahexahedron" },
-    { hkl: [2, 1, 1], name: "偏方三八面體", en: "trapezohedron" },
+    { hkl: [2, 1, 1], name: "偏方四面（四角三八面體）", en: "trapezohedron" },
     { hkl: [2, 2, 1], name: "三八面體", en: "trisoctahedron" },
     { hkl: [3, 2, 1], name: "六八面體", en: "hexoctahedron" },
   ] },
@@ -627,7 +627,7 @@ const FORM_GROUPS: GroupDef[] = [
   ] },
   { id: "m-3", cell: "iso", note: "黃鐵礦", forms: [
     { hkl: [2, 1, 0], name: "五角十二面體", en: "pyritohedron" },
-    { hkl: [3, 2, 1], name: "偏方二十四面體", en: "diploid" },
+    { hkl: [3, 2, 1], name: "偏方二十四面體（偏方複十二面體）", en: "diploid" },
     { hkl: [1, 0, 0], name: "立方體", en: "cube" },
     { hkl: [1, 1, 1], name: "八面體", en: "octahedron" },
   ] },
