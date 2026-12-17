@@ -269,7 +269,7 @@ export function orbit(G: M[], n: V): V[] {
 export type Face = { n: V; d: number; poly: V[]; tag: number };
 
 /** 半空間 n·x ≤ d 的交集（凸多面體）。若有面碰到外框代表晶型沒有封閉，回傳 open = true */
-export function polyhedron(planes: { n: V; d: number; tag: number }[], box = 3): { faces: Face[]; open: boolean } {
+export function polyhedron(planes: { n: V; d: number; tag: number }[], box = 12): { faces: Face[]; open: boolean } {
   const all = [...planes];
   const B: V[] = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   B.forEach((n) => all.push({ n, d: box, tag: -1 }));

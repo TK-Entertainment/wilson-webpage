@@ -619,8 +619,8 @@ const FORM_GROUPS: GroupDef[] = [
   { id: "-43m", cell: "iso", note: "閃鋅礦、黝銅礦", forms: [
     { hkl: [1, 1, 1], name: "四面體（正）", en: "tetrahedron" },
     { hkl: [-1, -1, 1], name: "四面體（負）", en: "tetrahedron" },
-    { hkl: [2, 2, 1], name: "三四面體", en: "tristetrahedron" },
-    { hkl: [2, 1, 1], name: "偏菱十二面體", en: "deltoid dodecahedron" },
+    { hkl: [2, 1, 1], name: "三四面體", en: "tristetrahedron" },
+    { hkl: [2, 2, 1], name: "偏菱十二面體", en: "deltoid dodecahedron" },
     { hkl: [3, 2, 1], name: "六四面體", en: "hextetrahedron" },
     { hkl: [1, 0, 0], name: "立方體", en: "cube" },
     { hkl: [1, 1, 0], name: "菱形十二面體", en: "dodecahedron" },
