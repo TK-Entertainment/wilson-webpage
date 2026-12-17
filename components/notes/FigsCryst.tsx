@@ -861,3 +861,181 @@ export function SystemKeyFig() {
     </Fig>
   );
 }
+
+/* ═════════════ 期末題型：HCP 晶胞數原子 ═════════════ */
+
+export function HcpCellFig() {
+  const mounted = useMounted();
+  const cx = 130, R = 72, yT = 62, yB = 200, sq = 0.36;
+  const hp = (k: number, y: number) => [cx + R * Math.cos((k * Math.PI) / 3), y + sq * R * Math.sin((k * Math.PI) / 3)];
+  const front = (k: number) => Math.sin((k * Math.PI) / 3) > -0.01; // 靠讀者那一側
+  const atom = (x: number, y: number, col: string, key: string, o = 1) => <circle key={key} cx={x} cy={y} r={11} fill={col} stroke={INK} strokeWidth={1.2} opacity={o} />;
+  const mid = (yT + yB) / 2;
+  const inner = [30, 150, 270].map((d) => [cx + (R / Math.sqrt(3)) * Math.cos((d * Math.PI) / 180), mid + sq * (R / Math.sqrt(3)) * Math.sin((d * Math.PI) / 180)]);
+  const edges: ReactNode[] = [];
+  for (let k = 0; k < 6; k++) {
+    const a = hp(k, yT), b = hp(k + 1, yT), c = hp(k, yB), d = hp(k + 1, yB);
+    const fr = front(k) && front(k + 1);
+    edges.push(<line key={`t${k}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={INK} strokeWidth={1.3} />);
+    edges.push(<line key={`b${k}`} x1={c[0]} y1={c[1]} x2={d[0]} y2={d[1]} stroke={INK} strokeWidth={1.3} strokeDasharray={fr ? undefined : "4 3"} strokeOpacity={fr ? 1 : 0.5} />);
+    edges.push(<line key={`v${k}`} x1={a[0]} y1={a[1]} x2={c[0]} y2={c[1]} stroke={INK} strokeWidth={1.3} strokeDasharray={front(k) ? undefined : "4 3"} strokeOpacity={front(k) ? 1 : 0.5} />);
+  }
+  return (
+    <Fig caption="六方最密堆積（HCP）的六角柱晶胞。數原子要看每個位置被幾個晶胞共用：上下兩面的 12 個角，每個被 6 個六角柱共用（⅙）；上下兩個面心各被 2 個共用（½）；中間那一層的 3 個完全在柱子裡（1）。12 × ⅙ + 2 × ½ + 3 × 1 = 6 個原子。每個原子周圍：同層 6 個、上層 3 個、下層 3 個 → 配位數 12；等大的球才能這樣堆，所以 R陽/R陰 = 1（半徑比 1.0 → 12 配位）。CCP（FCC）的立方晶胞同理：8 × ⅛ + 6 × ½ = 4。" source="礦物學 L09 p.28–66">
+      <svg viewBox="0 0 360 270" className="ix-svg" role="img" aria-label="六方最密堆積晶胞的原子數">
+        {mounted ? <>{edges}
+        {[0, 1, 2, 3, 4, 5].filter((k) => !front(k)).map((k) => { const p = hp(k, yB); return atom(p[0], p[1], C.gold, `bb${k}`, 0.55); })}
+        {atom(cx, yB, C.gold, "bc", 0.8)}
+        {inner.map((p, i) => atom(p[0], p[1], C.teal, `in${i}`))}
+        {[0, 1, 2, 3, 4, 5].filter((k) => front(k)).map((k) => { const p = hp(k, yB); return atom(p[0], p[1], C.gold, `bf${k}`); })}
+        {[0, 1, 2, 3, 4, 5].map((k) => { const p = hp(k, yT); return atom(p[0], p[1], C.gold, `t${k}`); })}
+        {atom(cx, yT, C.gold, "tc")}
+        {T(262, 58, "角 12 × ⅙ = 2", { size: 11, a: "start", w: 700 })}
+        {T(262, 78, "面心 2 × ½ = 1", { size: 11, a: "start", w: 700 })}
+        {T(262, 98, "柱內 3 × 1 = 3", { size: 11, a: "start", w: 700, c: C.teal })}
+        <line x1={262} x2={350} y1={108} y2={108} stroke={INK} />
+        {T(262, 126, "共 6 個原子", { size: 12, a: "start", w: 900 })}
+        {T(262, 160, "配位數 12", { size: 11, a: "start", w: 700 })}
+        {T(262, 178, "（同層 6 + 上 3 + 下 3）", { size: 9.5, a: "start" })}
+        {T(262, 206, "R陽/R陰 = 1.0", { size: 11, a: "start", w: 700 })}
+        {T(262, 224, "（等大球最密堆積）", { size: 9.5, a: "start" })}
+        {T(130, 258, "ABAB 堆疊：中間那層（藍綠）落在凹洞上", { size: 10 })}</> : null}
+      </svg>
+    </Fig>
+  );
+}
+
+/* ═════════════ 期末題型：五個對稱符號怎麼畫 ═════════════ */
+
+export function SymbolOpsFig() {
+  const mounted = useMounted();
+  const hook = (x: number, y: number, flip: boolean, up: boolean, key: string, label?: string) => (
+    <g key={key}>
+      {up ? <circle cx={x} cy={y} r={4.5} fill={INK} /> : <circle cx={x} cy={y} r={5.5} fill="none" stroke={INK} strokeWidth={1.4} />}
+      <path d={`M${x + (flip ? -3 : 3)},${y - 3} q${flip ? -6 : 6},${1} ${flip ? -4 : 4},${8}`} fill="none" stroke={INK} strokeWidth={1.4} />
+      {label ? T(x + (flip ? -10 : 10), y - 8, label, { size: 9.5, a: flip ? "end" : "start", w: 700 }) : null}
+    </g>
+  );
+  const P = [
+    { x: 62, y: 12, t: "3　3 次旋轉軸", s1: "轉 120° 重複一次，", s2: "轉一圈出現 3 個" },
+    { x: 182, y: 12, t: "m　鏡面", s1: "對面反射：左右相反", s2: "（右手變左手）" },
+    { x: 302, y: 12, t: "3̄　3 次旋反軸", s1: "轉 120° 再倒反，6 個；", s2: "上下交替（= 3 + i）" },
+    { x: 92, y: 212, t: "3₁　3 次螺旋軸", s1: "轉 120° 並沿軸前進 ⅓ t", s2: "（右旋；3₂ 為左旋）" },
+    { x: 262, y: 212, t: "n　對角滑移面", s1: "反射 + 沿兩軸各移 ½", s2: "（點劃線表示）" },
+  ];
+  const ccy = 100;
+  const tri = (x: number, y: number, s: number) => `${x},${y - s} ${x - s * 0.87},${y + s / 2} ${x + s * 0.87},${y + s / 2}`;
+  return (
+    <Fig caption="五個符號的畫法（上：圖示符號；中：操作後圖式的位置，● 在上半球、○ 在下半球、勾的方向代表手性）。3 次旋轉軸畫實心三角形；鏡面在赤平投影上畫實線（水平鏡面畫實線圓）；3̄ 畫三角形中間一個白點；3₁ 是三角形三個角各帶一條「尾巴」（螺旋），旁邊寫高度 0、⅓、⅔；n 滑移面垂直紙面時畫點劃線，鏡像的圖式高度多 ½。旋轉、螺旋不改變手性；鏡面、旋反、滑移面會改變手性。" source="礦物學 L12 p.20–36、L14 p.7–10、p.52–62">
+      <svg viewBox="0 0 360 420" className="ix-svg" role="img" aria-label="3、m、3̄、3₁、n 的符號與意義">
+        {mounted && P.map((p, i) => {
+          const cx = p.x, cy = p.y + ccy;
+          return (
+            <g key={i}>
+              {T(cx, p.y + 14, p.t, { size: 11.5, w: 800 })}
+              <circle cx={cx} cy={cy} r={40} fill="none" stroke={INK} strokeOpacity={0.4} strokeDasharray="3 3" />
+              {i === 0 ? (
+                <g>
+                  <polygon points={tri(cx, cy, 9)} fill={INK} />
+                  {[90, 210, 330].map((d, k) => hook(cx + 28 * Math.cos((d * Math.PI) / 180), cy - 28 * Math.sin((d * Math.PI) / 180), false, true, `a${k}`))}
+                </g>
+              ) : i === 1 ? (
+                <g>
+                  <line x1={cx} x2={cx} y1={cy - 44} y2={cy + 44} stroke={INK} strokeWidth={2.6} />
+                  {hook(cx - 20, cy - 10, false, true, "m1")}
+                  {hook(cx + 20, cy - 10, true, true, "m2")}
+                </g>
+              ) : i === 2 ? (
+                <g>
+                  <polygon points={tri(cx, cy, 10)} fill={INK} />
+                  <circle cx={cx} cy={cy + 1.5} r={3} fill="hsl(var(--card))" />
+                  {[0, 1, 2, 3, 4, 5].map((k) => hook(cx + 28 * Math.cos(((90 + 60 * k) * Math.PI) / 180), cy - 28 * Math.sin(((90 + 60 * k) * Math.PI) / 180), k % 2 === 1, k % 2 === 0, `r${k}`))}
+                </g>
+              ) : i === 3 ? (
+                <g>
+                  <polygon points={tri(cx, cy, 9)} fill={INK} />
+                  {[0, 1, 2].map((k) => {
+                    const a = ((90 + 120 * k) * Math.PI) / 180;
+                    const vx = cx + 9 * Math.cos(a), vy = cy - 9 * Math.sin(a);
+                    return <path key={k} d={`M${vx},${vy} q${6 * Math.cos(a - 1.2)},${-6 * Math.sin(a - 1.2)} ${9 * Math.cos(a - 1.9)},${-9 * Math.sin(a - 1.9)}`} fill="none" stroke={INK} strokeWidth={2} />;
+                  })}
+                  {[90, 210, 330].map((d, k) => hook(cx + 28 * Math.cos((d * Math.PI) / 180), cy - 28 * Math.sin((d * Math.PI) / 180), false, true, `s${k}`))}
+                  {[90, 210, 330].map((d, k) => <g key={`sl${k}`}>{T(cx + 50 * Math.cos((d * Math.PI) / 180), cy - 50 * Math.sin((d * Math.PI) / 180) + 4, ["+0", "+⅓", "+⅔"][k], { size: 10.5, w: 800, c: C.teal })}</g>)}
+                </g>
+              ) : (
+                <g>
+                  <line x1={cx} x2={cx} y1={cy - 44} y2={cy + 44} stroke={INK} strokeWidth={2.2} strokeDasharray="9 4 2 4" />
+                  {hook(cx - 20, cy - 18, false, true, "n1", "+")}
+                  {hook(cx + 20, cy + 14, true, true, "n2", "½+")}
+                  <line x1={cx - 12} y1={cy - 14} x2={cx + 12} y2={cy + 10} stroke={C.teal} strokeDasharray="3 3" />
+                </g>
+              )}
+              {T(cx, cy + 60, p.s1, { size: 10 })}
+              {T(cx, cy + 74, p.s2, { size: 10 })}
+            </g>
+          );
+        })}
+      </svg>
+    </Fig>
+  );
+}
+
+/* ═════════════ 期末題型：坡面、楔面、三八面體 ═════════════ */
+
+function FormSnap({ gid, hkl, yaw = 24, size = 74 }: { gid: string; hkl: V; yaw?: number; size?: number }) {
+  const mounted = useMounted();
+  const pg = PGS.find((p) => p.id === gid)!;
+  const gd = FORM_GROUPS.find((g) => g.id === gid)!;
+  const cell = CELLS[gd.cell];
+  if (!mounted) return <rect x={0} y={0} width={1} height={1} fill="none" />;
+  const G = gen(pg.gens);
+  const n0 = unit(hklVec(cell, hkl));
+  const res = polyhedron(orbit(G, n0).map((n) => ({ n, d: 1, tag: 0 })));
+  const pr = view((yaw * Math.PI) / 180, (16 * Math.PI) / 180);
+  const vs = res.faces.flatMap((f) => f.poly);
+  const rmax = Math.max(...vs.map((v) => { const q = pr(v); return Math.hypot(q.x, q.y); })) || 1;
+  const S = size / rmax;
+  return (
+    <g>
+      {res.faces.map((f, i) => {
+        const pts = f.poly.map((v) => { const q = pr(v); return `${(S * q.x).toFixed(1)},${(S * q.y).toFixed(1)}`; }).join(" ");
+        const qn = pr(f.n);
+        if (qn.depth <= 1e-6) return <polygon key={i} points={pts} fill="none" stroke={INK} strokeOpacity={0.3} strokeDasharray="3 3" strokeWidth={0.8} />;
+        return null;
+      })}
+      {res.faces.map((f, i) => {
+        const qn = pr(f.n);
+        if (qn.depth <= 1e-6) return null;
+        const pts = f.poly.map((v) => { const q = pr(v); return `${(S * q.x).toFixed(1)},${(S * q.y).toFixed(1)}`; }).join(" ");
+        const sh = 0.3 + 0.6 * Math.max(0, -0.45 * qn.x - 0.55 * qn.y + 0.7 * qn.depth);
+        return <polygon key={`f${i}`} points={pts} fill={C.orange} fillOpacity={sh} stroke={INK} strokeWidth={1.1} strokeLinejoin="round" />;
+      })}
+    </g>
+  );
+}
+
+export function TwoFaceFormsFig() {
+  return (
+    <Fig caption="左：坡面（dome）——兩個不平行的面，由一面鏡面（灰色，通過兩面的交線）聯繫，晶族 m。中：楔面（sphenoid）——兩個不平行的面，由一根 2 次軸（橢圓）聯繫，兩面像轉了 180° 的楔子，晶族 2。兩者都只有兩個面、圍不起空間，是開放晶型。右：三八面體（trisoctahedron，{221}）——八面體的每一面換成 3 個三角形，共 24 面，有 4 次軸、3̄ 軸，屬等軸 4/m 3̄ 2/m，是封閉晶型。" source="礦物學 L13 p.27、p.32">
+      <svg viewBox="0 0 360 170" className="ix-svg" role="img" aria-label="坡面、楔面、三八面體">
+        {/* 坡面 */}
+        <polygon points="12,20 108,20 108,128 12,128" fill={INK} fillOpacity={0.12} stroke={INK} strokeOpacity={0.4} />
+        {T(100, 34, "m", { size: 12, w: 800, a: "end" })}
+        <polygon points="30,50 94,50 74,110 10,110" fill={C.orange} fillOpacity={0.45} stroke={INK} strokeWidth={1.3} />
+        <polygon points="30,50 94,50 112,104 48,104" fill={C.orange} fillOpacity={0.25} stroke={INK} strokeWidth={1.3} />
+        {T(60, 148, "坡面 dome（開放）", { size: 11, w: 800 })}
+        {/* 楔面 */}
+        <line x1={178} x2={178} y1={14} y2={132} stroke={INK} strokeWidth={1.3} strokeDasharray="5 3" />
+        <ellipse cx={178} cy={14} rx={3.5} ry={7} fill={INK} transform="rotate(90 178 14)" />
+        <polygon points="146,48 204,58 184,114 126,104" fill={C.orange} fillOpacity={0.45} stroke={INK} strokeWidth={1.3} />
+        <polygon points="146,48 204,58 226,100 168,90" fill={C.orange} fillOpacity={0.25} stroke={INK} strokeWidth={1.3} />
+        {T(178, 148, "楔面 sphenoid（開放）", { size: 11, w: 800 })}
+        {/* 三八面體 */}
+        <g transform="translate(300 72)">
+          <FormSnap gid="m-3m" hkl={[2, 2, 1]} size={58} />
+        </g>
+        {T(300, 148, "三八面體（封閉）", { size: 11, w: 800 })}
+      </svg>
+    </Fig>
+  );
+}

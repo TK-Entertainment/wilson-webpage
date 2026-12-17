@@ -428,7 +428,7 @@ function buildSegs(sys: Sys, proc: Proc, X0: number): Seg[] {
 }
 
 const SYS_INFO: Record<Sys, { nm: string; ends: [string, string]; xl: string; lo: number; hi: number; X0: number; presets: [string, number][] }> = {
-  eut: { nm: "一致系統（二元共融）：透輝石–鈣長石", ends: ["Di", "An"], xl: "鈣長石含量（mol %）", lo: 1150, hi: 1650, X0: 0.75, presets: [["X₀ = 75", 0.75], ["b = 80", 0.8], ["30", 0.3]] },
+  eut: { nm: "一致系統（二元共融）：透輝石–鈣長石", ends: ["Di", "An"], xl: "鈣長石含量（mol %）", lo: 1150, hi: 1650, X0: 0.75, presets: [["X₀ = 75", 0.75], ["b = 80", 0.8], ["70", 0.7], ["30", 0.3]] },
   ss: { nm: "完全固溶體：鈉長石–鈣長石（斜長石）", ends: ["Ab", "An"], xl: "鈣長石含量（mol %）", lo: 1050, hi: 1650, X0: 0.65, presets: [["65", 0.65], ["30", 0.3]] },
   inc: { nm: "不一致系統：鎂橄欖石–SiO₂", ends: ["Fo", "SiO₂"], xl: "SiO₂ 比例（En 在正中間）", lo: 1450, hi: 1950, X0: 0.3, presets: [["f（Fo + En 區）", 0.3], ["a（= En）", 0.5], ["j（En 與 P 之間）", 0.54], ["En 與 E 之間", 0.65], ["E 右邊", 0.85]] },
 };
