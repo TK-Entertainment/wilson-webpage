@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import "./notes.css";
 import { INK, C, fmt, halo, Marks } from "./ggKit";
@@ -9,7 +9,15 @@ import type { V } from "./crystKit";
 
 // 礦物學 L14（點群與空間群）的互動圖：螺旋軸、滑移面、14 種布拉菲晶格、空間群符號拆解。全部自繪。
 
+// 圖裡用到 sin、cos：Node 和瀏覽器算出的最後一位小數可能不同，SSR 時先放空白，掛載後才畫，避免 hydration 不一致
+function useMounted() {
+  const [m, setM] = useState(false);
+  useEffect(() => setM(true), []);
+  return m;
+}
+
 function Shell({ title, sub, svg, children }: { title: string; sub: string; svg: ReactNode; children: ReactNode }) {
+  const mounted = useMounted();
   return (
     <figure className="nd-not-prose ix-wrap">
       <figcaption className="ix-head">
@@ -17,7 +25,7 @@ function Shell({ title, sub, svg, children }: { title: string; sub: string; svg:
         <span>{sub}</span>
       </figcaption>
       <div className="ix-body">
-        <div>{svg}</div>
+        <div>{mounted ? svg : <div style={{ aspectRatio: "1 / 0.95" }} />}</div>
         <div className="ix-panel">{children}</div>
       </div>
     </figure>
@@ -156,14 +164,15 @@ export function GlidePlaneDemo() {
     const y = top + 20 + L * m;
     items.push(mot(px - 52, y, 0, false, `o${m}`, m === 0));
     const yy = y + L * G.ty;
-    if (yy < top + 20 + L * 2.6) items.push(mot(px + 52, yy, G.tz, true, `g${m}`, m === 0));
+    if (yy < top + 20 + L * 2.2) items.push(mot(px + 52, yy, G.tz, true, `g${m}`, m === 0));
   }
   const svg = (
     <svg viewBox="0 0 300 300" className="ix-svg" role="img" aria-label="滑移面的投影">
       <Marks p="gl" />
       {g === "m" ? <line x1={px} x2={px} y1={top} y2={top + L * 2.7} stroke={INK} strokeWidth={2.6} /> : g === "a" ? <line x1={px} x2={px} y1={top} y2={top + L * 2.7} stroke={INK} strokeWidth={2.2} strokeDasharray="7 5" /> : g === "c" ? <line x1={px} x2={px} y1={top} y2={top + L * 2.7} stroke={INK} strokeWidth={2.2} strokeDasharray="2 4" /> : g === "n" ? <line x1={px} x2={px} y1={top} y2={top + L * 2.7} stroke={INK} strokeWidth={2.2} strokeDasharray="10 4 2 4" /> : <line x1={px} x2={px} y1={top} y2={top + L * 2.7} stroke={INK} strokeWidth={2.2} strokeDasharray="10 4 2 4 2 4" />}
       {[0, 1, 2].map((m) => <line key={m} x1={40} x2={260} y1={top + 20 + L * m} y2={top + 20 + L * m} stroke={INK} strokeOpacity={0.12} />)}
-      <line x1={px - 40} y1={top + 20} x2={px + 40} y2={top + 20 + L * G.ty} stroke={C.teal} strokeWidth={1.6} strokeDasharray="4 3" markerEnd="url(#gl-t)" />
+      <line x1={px - 40} y1={top + 20} x2={px + 38} y2={top + 20 + L * G.ty} stroke={C.teal} strokeWidth={1.6} strokeDasharray="4 3" markerEnd="url(#gl-t)" />
+      {items}
       <line x1={22} y1={top + 20} x2={22} y2={top + 20 + L} stroke={INK} strokeWidth={1.2} markerEnd="url(#gl-k)" />
       {T(18, top + 20 + L / 2, "t", { size: 11, a: "end" })}
       {T(px, top - 10, "滑移面（垂直紙面，看到的是一條線）", { size: 10 })}

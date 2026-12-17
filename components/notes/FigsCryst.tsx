@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import "./notes.css";
 import { Fig } from "./Figs";
@@ -10,7 +10,15 @@ import type { V, M, SysKey, Cell } from "./crystKit";
 
 // 礦物學 L12（外部對稱）、L13（Miller 指數與晶型）的互動圖與示意圖。全部自繪。
 
+// 圖裡用到 sin、cos：Node 和瀏覽器算出的最後一位小數可能不同，SSR 時先放空白，掛載後才畫，避免 hydration 不一致
+function useMounted() {
+  const [m, setM] = useState(false);
+  useEffect(() => setM(true), []);
+  return m;
+}
+
 function Shell({ title, sub, svg, children }: { title: string; sub: string; svg: ReactNode; children: ReactNode }) {
+  const mounted = useMounted();
   return (
     <figure className="nd-not-prose ix-wrap">
       <figcaption className="ix-head">
@@ -18,7 +26,7 @@ function Shell({ title, sub, svg, children }: { title: string; sub: string; svg:
         <span>{sub}</span>
       </figcaption>
       <div className="ix-body">
-        <div>{svg}</div>
+        <div>{mounted ? svg : <div style={{ aspectRatio: "1 / 0.95" }} />}</div>
         <div className="ix-panel">{children}</div>
       </div>
     </figure>
@@ -350,22 +358,23 @@ export function PointGroupAtlasDemo({ start = "m-3m" }: { start?: string }) {
 
 export function CrystalAxesFig() {
   const panels: { t: string; c1: string; c2: string; ax: [number, number, string, boolean?][] }[] = [
-    { t: "三斜 Triclinic", c1: "a ≠ b ≠ c", c2: "α ≠ β ≠ γ ≠ 90°", ax: [[-26, 30, "+a"], [52, 8, "+b"], [6, -60, "+c"]] },
-    { t: "單斜 Monoclinic", c1: "a ≠ b ≠ c", c2: "α = γ = 90°，β > 90°", ax: [[-24, 34, "+a"], [58, 0, "+b"], [0, -60, "+c"]] },
-    { t: "斜方 Orthorhombic", c1: "a ≠ b ≠ c", c2: "α = β = γ = 90°", ax: [[-30, 26, "+a"], [58, 0, "+b"], [0, -60, "+c"]] },
-    { t: "正方 Tetragonal", c1: "a₁ = a₂ ≠ c", c2: "α = β = γ = 90°", ax: [[-30, 26, "+a₁"], [50, 0, "+a₂"], [0, -66, "+c"]] },
-    { t: "六方 Hexagonal", c1: "a₁ = a₂ = a₃ ≠ c", c2: "a 軸互夾 120°，c ⟂ a", ax: [[-30, 26, "+a₁"], [50, 0, "+a₂"], [-22, -24, "+a₃", true], [0, -66, "+c"]] },
-    { t: "等軸 Isometric", c1: "a₁ = a₂ = a₃", c2: "三軸互相垂直", ax: [[-30, 26, "+a₁"], [50, 0, "+a₂"], [0, -50, "+a₃"]] },
+    { t: "三斜 Triclinic", c1: "a ≠ b ≠ c", c2: "α ≠ β ≠ γ ≠ 90°", ax: [[-26, 28, "+a"], [52, 8, "+b"], [6, -52, "+c"]] },
+    { t: "單斜 Monoclinic", c1: "a ≠ b ≠ c", c2: "α = γ = 90°，β > 90°", ax: [[-22, 32, "+a"], [55, 0, "+b"], [0, -52, "+c"]] },
+    { t: "斜方 Orthorhombic", c1: "a ≠ b ≠ c", c2: "α = β = γ = 90°", ax: [[-30, 26, "+a"], [55, 0, "+b"], [0, -52, "+c"]] },
+    { t: "正方 Tetragonal", c1: "a₁ = a₂ ≠ c", c2: "α = β = γ = 90°", ax: [[-30, 26, "+a₁"], [46, 0, "+a₂"], [0, -56, "+c"]] },
+    { t: "六方 Hexagonal", c1: "a₁ = a₂ = a₃ ≠ c", c2: "a 軸互夾 120°，c ⟂ a", ax: [[-30, 26, "+a₁"], [46, 0, "+a₂"], [-22, -22, "+a₃", true], [0, -56, "+c"]] },
+    { t: "等軸 Isometric", c1: "a₁ = a₂ = a₃", c2: "三軸互相垂直", ax: [[-30, 26, "+a₁"], [46, 0, "+a₂"], [0, -46, "+a₃"]] },
   ];
   return (
     <Fig caption="六大晶系的晶軸（右手座標：+a 朝讀者、+b 朝右、+c 朝上）。軸角 α 在 b、c 之間，β 在 c、a 之間，γ 在 a、b 之間。單斜的 b 軸垂直 a–c 平面，只有 β 不是 90°。六方晶系用三條水平 a 軸（互夾 120°，+a₁ 左下、+a₂ 右、+a₃ 左上）加一條垂直的 c 軸，所以指數有四個；三方（菱面體）是六方晶系的亞系。對稱越高，限制越多：等軸三軸等長互相垂直，三斜什麼都不相等。" source="礦物學 L12 p.54–60；Klein & Dutrow">
-      <svg viewBox="0 0 360 450" className="ix-svg" role="img" aria-label="六大晶系的晶軸">
+      <svg viewBox="0 0 360 540" className="ix-svg" role="img" aria-label="六大晶系的晶軸">
         <Marks p="cx" />
         {panels.map((p, i) => {
-          const ox = 90 + (i % 2) * 180, oy = 92 + Math.floor(i / 2) * 150;
+          const x0 = (i % 2) * 180, y0 = Math.floor(i / 2) * 180;
+          const ox = x0 + 90, oy = y0 + 98;
           return (
             <g key={p.t}>
-              <rect x={ox - 86} y={oy - 84} width={172} height={144} fill="none" stroke={INK} strokeOpacity={0.2} />
+              <rect x={x0 + 4} y={y0 + 2} width={172} height={174} fill="none" stroke={INK} strokeOpacity={0.2} />
               {p.ax.map(([dx, dy, nm, dash]) => (
                 <g key={nm}>
                   <line x1={ox - dx * 0.55} y1={oy - dy * 0.55} x2={ox} y2={oy} stroke={INK} strokeOpacity={0.35} strokeDasharray="3 3" />
@@ -373,9 +382,9 @@ export function CrystalAxesFig() {
                   {T(ox + dx * 1.22, oy + dy * 1.18 + 4, nm, { size: 10.5, w: 700, c: dash ? C.teal : undefined })}
                 </g>
               ))}
-              {T(ox, oy - 70, p.t, { size: 11.5, w: 800 })}
-              {T(ox, oy + 40, p.c1, { size: 10 })}
-              {T(ox, oy + 53, p.c2, { size: 10 })}
+              {T(ox, y0 + 20, p.t, { size: 11.5, w: 800 })}
+              {T(ox, y0 + 152, p.c1, { size: 10 })}
+              {T(ox, y0 + 166, p.c2, { size: 10 })}
             </g>
           );
         })}
@@ -569,8 +578,8 @@ export function ZoneAxisDemo() {
     <svg viewBox={`0 0 ${W} 210`} className="ix-svg" role="img" aria-label="晶帶軸的交叉相乘">
       {T(18, 64, "面 1", { size: 10, a: "middle" })}
       {T(18, 124, "面 2", { size: 10, a: "middle" })}
-      {top.map((v, i) => T(col[i], 68, bar(v), { size: 17, w: 800, c: i === 0 || i === 5 ? undefined : undefined }))}
-      {bot.map((v, i) => T(col[i], 128, bar(v), { size: 17, w: 800 }))}
+      {top.map((v, i) => <g key={`t${i}`}>{T(col[i], 68, bar(v), { size: 17, w: 800 })}</g>)}
+      {bot.map((v, i) => <g key={`b${i}`}>{T(col[i], 128, bar(v), { size: 17, w: 800 })}</g>)}
       <line x1={col[0] - 10} x2={col[0] - 10} y1={46} y2={136} stroke={INK} strokeOpacity={0.5} />
       <line x1={col[5] + 10} x2={col[5] + 10} y1={46} y2={136} stroke={INK} strokeOpacity={0.5} />
       {[1, 2, 3].map((i) => (
@@ -580,7 +589,7 @@ export function ZoneAxisDemo() {
         </g>
       ))}
       {T(col[0], 30, "第一欄、最後一欄不用", { size: 9.5, a: "start" })}
-      {[0, 1, 2].map((i) => T((col[i + 1] + col[i + 2]) / 2, 160, `${bar(z[i])}`, { size: 15, w: 900, c: C.orange }))}
+      {[0, 1, 2].map((i) => <g key={`z${i}`}>{T((col[i + 1] + col[i + 2]) / 2, 160, `${bar(z[i])}`, { size: 15, w: 900, c: C.orange })}</g>)}
       {T(W / 2, 192, `u = kr − lq，v = lp − hr，w = hq − kp → [${idx(z)}]`, { size: 10.5, w: 700 })}
     </svg>
   );
@@ -794,13 +803,16 @@ export function SystemKeyFig() {
       {s2 ? T(72, y + 13, s2, { size: 10.5, w: 700 }) : null}
     </g>
   );
-  const R = (y: number, sys: string, pgs: string) => (
-    <g>
-      <rect x={232} y={y - 15} width={122} height={28} fill={C.orange} fillOpacity={0.14} stroke={INK} />
-      {T(240, y - 1, sys, { size: 10.5, w: 800, a: "start" })}
-      {T(240, y + 10, pgs, { size: 9, a: "start" })}
-    </g>
-  );
+  const R = (y: number, sys: string, pgs: string) => {
+    const lines = pgs.split("|");
+    return (
+      <g>
+        <rect x={228} y={y - 15} width={128} height={18 + 11 * lines.length} fill={C.orange} fillOpacity={0.14} stroke={INK} />
+        {T(234, y - 1, sys, { size: 10.5, w: 800, a: "start" })}
+        {lines.map((l, k) => <g key={k}>{T(234, y + 10 + 11 * k, l, { size: 9, a: "start" })}</g>)}
+      </g>
+    );
+  };
   const arr = (x1: number, y1: number, x2: number, y2: number, lab?: string, lx?: number, ly?: number) => (
     <g>
       <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} strokeWidth={1.3} markerEnd="url(#sk-k)" />
@@ -812,38 +824,38 @@ export function SystemKeyFig() {
       <svg viewBox="0 0 360 470" className="ix-svg" role="img" aria-label="晶系判定流程圖">
         <Marks p="sk" />
         {Q(30, "有 6 次軸？")}
-        {arr(136, 26, 230, 26, "是")}
-        {R(28, "六方", "6、6/m、622、6mm、6/mmm")}
+        {arr(136, 26, 226, 26, "是")}
+        {R(22, "六方", "6、6/m、622|6mm、6/mmm")}
         {arr(72, 43, 72, 84, "否", 84, 68)}
         {Q(100, "有 3 次軸？")}
         {arr(136, 96, 180, 96, "是")}
         {T(195, 92, "幾條？", { size: 10, w: 700 })}
-        {arr(205, 86, 230, 72, "1", 214, 74)}
-        {R(74, "三方（菱面體）", "3、3̄、32、3m、3̄m、6̄、6̄m2")}
-        {arr(205, 102, 230, 122, "4", 214, 120)}
-        {R(124, "等軸", "23、m3̄、432、4̄3m、m3̄m")}
+        {arr(205, 86, 226, 70, "1", 212, 72)}
+        {R(68, "三方（菱面體）", "3、3̄、32、3m、3̄m|（6̄、6̄m2）")}
+        {arr(205, 102, 226, 124, "4", 210, 122)}
+        {R(122, "等軸", "23、m3̄、432|4̄3m、m3̄m")}
         {arr(72, 113, 72, 160, "否", 84, 140)}
         {Q(176, "只有一條", "4 次軸？")}
-        {arr(136, 178, 230, 178, "是")}
-        {R(180, "正方", "4、4/m、422、4mm、4/mmm")}
+        {arr(136, 178, 226, 178, "是")}
+        {R(176, "正方", "4、4/m、422|4mm、4/mmm")}
         {arr(72, 195, 72, 228, "否", 84, 214)}
         {Q(244, "三條互相垂直", "的 2 次軸？")}
-        {arr(136, 246, 230, 236, "是")}
+        {arr(136, 246, 226, 236, "是")}
         {R(236, "斜方", "222、mmm")}
         {arr(72, 263, 72, 298, "否", 84, 284)}
         {Q(314, "有一條", "2 次軸？")}
-        {arr(136, 310, 230, 282, "兩面 m ∥ 2", 186, 286)}
+        {arr(136, 310, 226, 282, "兩面 m ∥ 2", 186, 286)}
         {R(282, "斜方", "mm2")}
-        {arr(136, 316, 230, 324, "有 4̄", 176, 314)}
+        {arr(136, 316, 226, 324, "有 4̄", 176, 314)}
         {R(326, "正方", "4̄、4̄2m")}
-        {arr(136, 322, 230, 368, "都沒有", 174, 356)}
+        {arr(136, 322, 226, 368, "都沒有", 174, 356)}
         {R(370, "單斜", "2、2/m")}
         {arr(72, 333, 72, 388, "否", 84, 364)}
         {Q(404, "有鏡面？")}
-        {arr(136, 404, 230, 412, "是")}
+        {arr(136, 404, 226, 412, "是")}
         {R(414, "單斜", "m")}
         {arr(72, 417, 72, 446, "否", 84, 436)}
-        {arr(72, 452, 230, 452)}
+        {arr(72, 452, 226, 452)}
         {R(452, "三斜", "1、1̄")}
       </svg>
     </Fig>

@@ -156,7 +156,7 @@ export function SilicaPTDemo() {
       {T(A.X(500), A.Y(42), "柯石英", { size: 11, w: 700 })}
       {T(A.X(1450), A.Y(25), "β 石英", { size: 11, w: 700 })}
       {T(A.X(1160), A.Y(-0.3) - 4, "鱗石英", { size: 9 })}
-      {T(A.X(1560), A.Y(6), "方矽石", { size: 9.5 })}
+      {T(A.X(1600), A.Y(3.4), "方矽石", { size: 9 })}
       {T(A.X(1930), A.Y(4), "熔體", { size: 9.5 })}
       <circle cx={A.X(pt[0])} cy={A.Y(pt[1])} r={6} fill="hsl(var(--card))" stroke={C.orange} strokeWidth={3} />
     </svg>
@@ -221,22 +221,22 @@ export function ExpRunsFig() {
 
 export function LeverFig() {
   return (
-    <Fig caption="槓桿定律（投影片 p.19–22）。在兩相區畫一條水平的連結線（tie line），兩端是兩個相的成分 C_L（液體）和 C_α（晶體），整體成分 C₀ 是支點。質量守恆 C₀ = W_L C_L + W_α C_α、W_L + W_α = 1，解出 W_L = (C_α − C₀)/(C_α − C_L) = S/(R + S)：某一相的比例等於「對面那一段」除以全長，就像蹺蹺板 W_L × R = W_α × S。例：b 點（80 % An）在 e（62 % An 的液體）和 d（純 An）之間，An 晶體 = 18/38 = 47.4 %、液體 = 20/38 = 52.6 %。" source="礦物學 L11 p.19–22；Callister">
+    <Fig caption="槓桿定律（投影片 p.19–22）。在兩相區畫一條水平的連結線（tie line），兩端是兩個相的成分 Cₗ（液體）和 Cα（晶體），整體成分 C₀ 是支點。質量守恆 C₀ = Wₗ·Cₗ + Wα·Cα、Wₗ + Wα = 1，解出 Wₗ = (Cα − C₀)/(Cα − Cₗ) = S/(R + S)：某一相的比例等於「對面那一段」除以全長，就像蹺蹺板 Wₗ × R = Wα × S。例：b 點（80 % An）在 e（62 % An 的液體）和 d（純 An）之間，An 晶體 = 18/38 = 47.4 %、液體 = 20/38 = 52.6 %。" source="礦物學 L11 p.19–22；Callister">
       <svg viewBox="0 0 360 150" className="ix-svg" role="img" aria-label="槓桿定律">
         <Marks p="lv" />
         <line x1={50} x2={310} y1={70} y2={70} stroke={INK} strokeWidth={3} />
         <polygon points="166,74 156,98 176,98" fill={C.gold} stroke={INK} />
         <circle cx={50} cy={70} r={7} fill={C.blue} />
         <circle cx={310} cy={70} r={7} fill={C.rose} />
-        {T(50, 52, "C_L = 62", { size: 11, w: 800, c: C.blue })}
-        {T(310, 52, "C_α = 100", { size: 11, w: 800, c: C.rose })}
+        {T(50, 52, "Cₗ = 62", { size: 11, w: 800, c: C.blue })}
+        {T(310, 52, "Cα = 100", { size: 11, w: 800, c: C.rose })}
         {T(166, 52, "C₀ = 80", { size: 11, w: 800 })}
         <line x1={50} x2={166} y1={112} y2={112} stroke={C.teal} strokeWidth={1.5} markerStart="url(#lv-t)" markerEnd="url(#lv-t)" />
         <line x1={166} x2={310} y1={112} y2={112} stroke={C.orange} strokeWidth={1.5} markerStart="url(#lv-o)" markerEnd="url(#lv-o)" />
         {T(108, 128, "R = 18", { size: 11, w: 700, c: C.teal })}
         {T(238, 128, "S = 20", { size: 11, w: 700, c: C.orange })}
-        {T(50, 146, "液體 W_L = S/(R+S) = 52.6 %", { size: 10, a: "start" })}
-        {T(310, 146, "晶體 W_α = R/(R+S) = 47.4 %", { size: 10, a: "end" })}
+        {T(50, 146, "液體 Wₗ = S/(R+S) = 52.6 %", { size: 10, a: "start" })}
+        {T(310, 146, "晶體 Wα = R/(R+S) = 47.4 %", { size: 10, a: "end" })}
         {T(180, 22, "整體成分離哪一相近，那一相就多", { size: 10.5, w: 700 })}
       </svg>
     </Fig>
@@ -337,7 +337,7 @@ function buildSegs(sys: Sys, proc: Proc, X0: number): Seg[] {
           }
           tab.push([T, xl, xs, m, 1 - m > 1e-9 ? acc / (1 - m) : xS(Tl)]);
         }
-        add(3, (u) => { const k = Math.round(u * steps); const [T, xl, xs, mm, cum] = tab[k]; return { T, xL: xl, tsc: cum, fL: mm, ph: "L + 斜長石（晶體一出現就移走）", P: 2, note: `剛析出的晶體 An${fmt(xs * 100)}；液體越來越富 Ab，可以一路冷到 1118 °C 的純鈉長石（晶體留在液體裡就會長成環帶：核心富 An、外圍富 Ab）`, rem: 1 - mm }; });
+        add(3, (u) => { const k = Math.round(u * steps); const [T, xl, xs, mm, cum] = tab[k]; return { T, xL: xl, tsc: xs, fL: mm, ph: "L + 斜長石（晶體一出現就移走）", P: 2, note: `紅點是剛析出的晶體（An${fmt(xs * 100)}），已移出的晶體平均 An${fmt(cum * 100)}；液體越來越富 Ab，可以一路冷到 1118 °C 的純鈉長石（晶體留在液體裡就會長成環帶：核心富 An、外圍富 Ab）`, rem: 1 - mm }; });
       }
     }
   } else {
@@ -430,7 +430,7 @@ function buildSegs(sys: Sys, proc: Proc, X0: number): Seg[] {
 const SYS_INFO: Record<Sys, { nm: string; ends: [string, string]; xl: string; lo: number; hi: number; X0: number; presets: [string, number][] }> = {
   eut: { nm: "一致系統（二元共融）：透輝石–鈣長石", ends: ["Di", "An"], xl: "鈣長石含量（mol %）", lo: 1150, hi: 1650, X0: 0.75, presets: [["X₀ = 75", 0.75], ["b = 80", 0.8], ["30", 0.3]] },
   ss: { nm: "完全固溶體：鈉長石–鈣長石（斜長石）", ends: ["Ab", "An"], xl: "鈣長石含量（mol %）", lo: 1050, hi: 1650, X0: 0.65, presets: [["65", 0.65], ["30", 0.3]] },
-  inc: { nm: "不一致系統：鎂橄欖石–SiO₂", ends: ["Fo", "SiO₂"], xl: "X_SiO₂（En 在正中間）", lo: 1450, hi: 1950, X0: 0.3, presets: [["f（Fo + En 區）", 0.3], ["a（= En）", 0.5], ["j（En 與 P 之間）", 0.54], ["En 與 E 之間", 0.65], ["E 右邊", 0.85]] },
+  inc: { nm: "不一致系統：鎂橄欖石–SiO₂", ends: ["Fo", "SiO₂"], xl: "SiO₂ 比例（En 在正中間）", lo: 1450, hi: 1950, X0: 0.3, presets: [["f（Fo + En 區）", 0.3], ["a（= En）", 0.5], ["j（En 與 P 之間）", 0.54], ["En 與 E 之間", 0.65], ["E 右邊", 0.85]] },
 };
 
 export function BinaryPathDemo({ start = "eut" }: { start?: Sys }) {
@@ -510,11 +510,11 @@ export function BinaryPathDemo({ start = "eut" }: { start?: Sys }) {
       <path d={lc.join("")} fill="none" stroke={C.blue} strokeWidth={3} />
       {st.tsc !== null ? <circle cx={A.X(st.tsc)} cy={A.Y(st.T)} r={5.5} fill={C.rose} stroke={INK} /> : null}
       {st.xL !== null ? <circle cx={A.X(st.xL)} cy={A.Y(st.T)} r={5.5} fill={C.blue} stroke={INK} /> : null}
-      {T(W - 4, 26, "藍：液體成分　紅：總固體成分", { size: 9.5, a: "end" })}
+      {T(W - 4, 26, `藍：液體成分　紅：${proc === "fc" && sys === "ss" ? "剛析出的晶體" : "總固體成分"}`, { size: 9.5, a: "end" })}
     </svg>
   );
   const F = 3 - st.P;
-  const lever = sys !== "inc" && st.fL !== null && st.fL > 0 && st.fL < 1 ? `液體 ${fmt(st.fL * 100, 1)} %、固體 ${fmt((1 - st.fL) * 100, 1)} %` : null;
+  const lever = sys !== "inc" && (proc === "em" || proc === "ec") && st.fL !== null && st.fL > 0 && st.fL < 1 ? `液體 ${fmt(st.fL * 100, 1)} %、固體 ${fmt((1 - st.fL) * 100, 1)} %` : null;
   return (
     <Shell title="互動：二元相圖上的熔融與結晶" sub="選系統、過程和起始成分，拉進度（或按播放）看液體與固體成分怎麼走" svg={svg}>
       <Btns small opts={[["eut", "共融 Di–An"], ["ss", "固溶體 Ab–An"], ["inc", "不一致 Fo–SiO₂"]]} value={sys} onChange={(v) => { setSys(v); setX0(SYS_INFO[v].X0); setS(0); }} />
@@ -530,7 +530,7 @@ export function BinaryPathDemo({ start = "eut" }: { start?: Sys }) {
       <div className="ix-readout">
         <b>{st.ph}</b>　P = {st.P}，F = C − P + 1 = 2 − {st.P} + 1 = <b>{F}</b>
         {st.xL !== null ? <><br />液體成分：{sys === "inc" ? fmt(st.xL, 2) : `${fmt(st.xL * 100, 1)} % An`}</> : null}
-        {st.tsc !== null ? <><br />總固體成分：{sys === "inc" ? fmt(st.tsc, 2) : `${fmt(st.tsc * 100, 1)} % An`}</> : null}
+        {st.tsc !== null ? <><br />{proc === "fc" && sys === "ss" ? "剛析出的晶體" : "總固體成分"}：{sys === "inc" ? fmt(st.tsc, 2) : `${fmt(st.tsc * 100, 1)} % An`}</> : null}
         {lever ? <><br />槓桿定律：{lever}</> : null}
         {st.rem !== undefined && (proc === "fm" || proc === "fc") ? <><br />已移出：{fmt(st.rem * 100, 1)} %（{proc === "fm" ? "熔體" : "晶體"}）</> : null}
         <br />{st.note}
@@ -614,9 +614,9 @@ export function TernaryPathDemo() {
       {T(P(apex.Di)[0], P(apex.Di)[1] + 16, "Di 透輝石 1392", { size: 10, a: "start" })}
       {T(P(apex.Fo)[0], P(apex.Fo)[1] + 16, "Fo 鎂橄欖石 1890", { size: 10, a: "end" })}
       {T(P(apex.An)[0], P(apex.An)[1] - 6, "An 鈣長石 1553", { size: 10 })}
-      {T(P([0.2, 0.15, 0.65])[0], P([0.2, 0.15, 0.65])[1], "Fo 區", { size: 10, w: 700 })}
+      {T(P([0.12, 0.32, 0.56])[0], P([0.12, 0.32, 0.56])[1], "Fo 區", { size: 10, w: 700 })}
       {T(P([0.18, 0.72, 0.1])[0], P([0.18, 0.72, 0.1])[1], "An 區", { size: 10, w: 700 })}
-      {T(P([0.76, 0.17, 0.07])[0] - 6, P([0.76, 0.17, 0.07])[1], "Di 區", { size: 10, w: 700 })}
+      {T(P([0.86, 0.1, 0.04])[0], P([0.86, 0.1, 0.04])[1], "Di 區", { size: 10, w: 700 })}
       {hit ? (
         <g>
           <line x1={ap[0]} y1={ap[1]} x2={pX[0]} y2={pX[1]} stroke={INK} strokeOpacity={0.3} strokeDasharray="3 3" />
