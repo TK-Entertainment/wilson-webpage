@@ -1,5 +1,6 @@
 // 首頁「最近動態」用：每篇筆記第一次加進 repo 的日期（筆記本身沒有日期欄位）
 // 從 git 紀錄算，寫進 components/home/notesAdded.json（有 commit 進 repo）。
+// 用 --no-renames：搬家（改名）的檔案也算新增，再用下面「之前記過的日期」保留原日期。
 // 建置環境如果只抓了淺層 git 紀錄，就保留 repo 裡現有的檔案不覆蓋。
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,7 +15,7 @@ if (count < 50) {
   process.exit(0);
 }
 const log = execSync(
-  'git log --diff-filter=A --name-only --format="@@%ad" --date=short -- content/docs',
+  'git log --no-renames --diff-filter=A --name-only --format="@@%ad" --date=short -- content/docs',
   { encoding: "utf8" },
 );
 const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
