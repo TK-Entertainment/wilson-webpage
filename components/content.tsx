@@ -33,6 +33,7 @@ import * as FigsGrav from "@/components/notes/FigsGrav";
 import * as FigsPhase from "@/components/notes/FigsPhase";
 import * as FigsCryst from "@/components/notes/FigsCryst";
 import * as FigsSpace from "@/components/notes/FigsSpace";
+import * as FigsNtnu from "@/components/notes/FigsNtnu";
 import { DailyReview } from "@/components/notes/DailyReview";
 import { TermQuiz } from "@/components/notes/TermQuiz";
 import { StateFunctionDemo, MeltingGDemo, GraphiteDiamondDemo } from "@/components/notes/Thermo";
@@ -83,6 +84,7 @@ const components = {
   ...FigsPhase,
   ...FigsCryst,
   ...FigsSpace,
+  ...FigsNtnu,
   DailyReview,
   TermQuiz,
   StateFunctionDemo,
