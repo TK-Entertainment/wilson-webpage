@@ -2,7 +2,17 @@
   "title": "地球化學",
   "pages": [
     "overview",
-    "daily-review",
+    "---期末（12/23）---",
+    "final-review",
+    "past-exam-2007",
+    "l8-radiometric-dating",
+    "l9-u-series",
+    "l10-upb-c14-mixing",
+    "l11-stable-clumped",
+    "l12-nontraditional-ms",
+    "l13-gas",
+    "---期中---",
+    "midterm-key-points",
     "l1-nucleosynthesis",
     "l2-differentiation",
     "l3-thermodynamics-1",
@@ -10,12 +20,10 @@
     "l5-aqueous",
     "l6-carbon-cycle",
     "l7-redox",
-    "l8-radiometric-dating",
-    "l9-u-series",
-    "l10-upb-c14-mixing",
-    "l11-stable-clumped",
+    "---複習工具---",
     "homework",
     "formula-sheet",
-    "practice"
+    "practice",
+    "daily-review"
   ]
 }

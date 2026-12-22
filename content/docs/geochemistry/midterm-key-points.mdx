@@ -1,0 +1,137 @@
+---
+title: 期中範圍重點（L1–L7）
+description: Abby 老師七講的核心推導、為什麼這樣選、容易考的比較；期末前快速複習用
+---
+
+期中（10/28）已經考過這七講。這頁的用途有兩個：期末如果用到前面的工具時查得到；時間不夠時，只看標 ★ 的「期末會再用到」。
+
+## 期末會再用到的前半工具 ★
+
+| 前半的概念 | 期末用在哪 |
+|---|---|
+| L1 結合能、不穩定核種 | 為什麼會衰變（L8） |
+| L2 離子替代（半徑、電荷） | 鋯石吃 U 排 Pb；Rb 進雲母；硼酸根取代 CO₃²⁻ |
+| L2 不相容元素、分配係數 | 地殼高 ⁸⁷Sr/⁸⁶Sr、低 ¹⁴³Nd/¹⁴⁴Nd |
+| L4 K 與 ΔG°、溫度 | α 就是 K；ln α 隨溫度變（L11） |
+| L5 碳酸系統、pH | 硼 pH 計（L12）、石筍 δ¹³C |
+| L6 滯留時間、質量守恆 | 海水 Li、U、Sr 收支；2007 年考古題 B6 |
+| L7 氧化還原 | U⁶⁺ 可溶、Th⁴⁺ 不溶 → ²³⁰Th 定年 |
+
+## L1 元素從哪來
+
+- 大霹靂只做出 H、He（和少量 Li）：²H 在高溫下會被拆開，延遲反應；又沒有穩定的 A = 5、8 核種可以接力。
+- 恆星融合到 Fe 停，因為每核子結合能最大。更重的靠中子捕獲：**s**（慢，紅巨星，沿穩定谷）、**r**（快，超新星等，先變很富中子再 β⁻ 回來）。
+- 太陽系豐度：偶數 Z 較多、Fe 峰、Li-Be-B 很少。凝結溫度決定內行星岩石、外行星冰與氣體。
+
+<details>
+<summary>計算：質量虧損與 Hubble 年齡</summary>
+
+BE = (N·mₙ + Z·m_p + Z·mₑ − M) × 931.5 MeV，再除以 A。例 ³⁶S：每核子約 8.6 MeV。
+Hubble：v = H₀d → t = d/v = 1/H₀。用 70 km/s/Mpc：3.08×10¹⁹ km ÷ 70 ÷ 3.16×10⁷ s ≈ 1.4×10¹⁰ 年。
+
+</details>
+
+[完整筆記](/docs/geochemistry/l1-nucleosynthesis)
+
+## L2 地球怎麼分層
+
+- Goldschmidt 分類：親鐵（地核）、親銅（硫化物）、親石（矽酸鹽）、親氣。
+- 替代規則：半徑差 15% 內、電荷差 1 以內；較小、電荷較高的先進晶格。
+- D = C_s/C_L；全岩 $\bar D=\sum x_iD_i$。
+
+<details>
+<summary>推導：batch melting（質量守恆＋D）</summary>
+
+F 是熔融比例：$C_0=FC_L+(1-F)C_s$，代入 $C_s=DC_L$：
+
+$$
+C_0=C_L[F+D(1-F)]\;\Rightarrow\;\frac{C_L}{C_0}=\frac{1}{F+D(1-F)}
+$$
+
+F → 0：1/D；F = 1：1。D ≪ 1 時約 1/F。**假設**熔體一直和殘餘固體平衡，最後才一次離開。
+
+</details>
+
+- MORB 虧損輕稀土（來源已經被抽過）；OIB 富輕稀土、重稀土低（石榴石留住 Yb，熔融深、程度低）。
+
+[完整筆記](/docs/geochemistry/l2-differentiation)
+
+## L3 反應會不會發生
+
+<details>
+<summary>推導：dG = VdP − SdT 與 Clapeyron</summary>
+
+$G=H-TS=U+PV-TS$。全微分後代入 $dU=TdS-PdV$：
+
+$$
+dG=(TdS-PdV)+PdV+VdP-TdS-SdT=VdP-SdT
+$$
+
+相界上兩相 G 一直相等，dG₁ = dG₂：$V_1dP-S_1dT=V_2dP-S_2dT$ → $\dfrac{dP}{dT}=\dfrac{\Delta S}{\Delta V}$。相界上 ΔG = 0 → ΔS = ΔH/T，所以也等於 $\Delta H/(T\Delta V)$。
+
+</details>
+
+- 加壓有利體積小的相，升溫有利熵大的相。
+- 相律 f = c − φ + 2：Al₂SiO₅ 三相共存時 f = 0。
+
+[完整筆記](/docs/geochemistry/l3-thermodynamics-1)
+
+## L4 平衡停在哪、多快
+
+<details>
+<summary>推導：ΔG° = −RT ln K 與 van't Hoff</summary>
+
+$\mu_i=\mu_i^\circ+RT\ln a_i$，產物減反應物：$\Delta G=\Delta G^\circ+RT\ln Q$。平衡時 ΔG = 0、Q = K → $\Delta G^\circ=-RT\ln K$。
+
+代入 $\Delta G^\circ=\Delta H^\circ-T\Delta S^\circ$：$\ln K=-\dfrac{\Delta H^\circ}{R}\dfrac1T+\dfrac{\Delta S^\circ}{R}$，ln K 對 1/T 是直線。
+
+</details>
+
+- 溫度計選 **ΔH 大、ΔV 小**的反應；壓力計選 **ΔV 大**的。
+- 一階動力學 $[A]=[A]_0e^{-kt}$，和放射性衰變同一條式子；差別是 k 隨溫度變（Arrhenius），**λ 不會**，所以能定年。
+- 穩態（進 = 出）不等於平衡（ΔG = 0）。長期平衡 secular equilibrium 其實是穩態。
+
+[完整筆記](/docs/geochemistry/l4-thermodynamics-2)
+
+## L5 在水裡怎麼走
+
+<details>
+<summary>推導：雨水 pH ≈ 5.6</summary>
+
+電荷平衡 [H⁺] ≈ [HCO₃⁻]。$[\mathrm{HCO_3^-}]=\dfrac{K_1K_{\mathrm{CO_2}}P_{\mathrm{CO_2}}}{[\mathrm{H^+}]}$ → $[\mathrm{H^+}]^2=10^{-6.35-1.47}\times10^{-3.43}=10^{-11.25}$ → pH ≈ **5.6**。
+
+</details>
+
+- 鹼度 = Σ保守陽離子 − Σ保守陰離子。**CO₂ 進出不改變鹼度**；CaCO₃ 沉澱 1 mol 使鹼度降 2、DIC 降 1。
+- 離子勢 Z/r 低（Na⁺）和高（SO₄²⁻）易溶，中間（Al、Fe³⁺、Th⁴⁺）形成氫氧化物不溶。
+
+[完整筆記](/docs/geochemistry/l5-aqueous)
+
+## L6 人為 CO₂ 去了哪
+
+- 滯留時間 τ = M/F（穩態）。
+- 緩衝由快到慢：海水溶解碳酸鹽（約 300 年）→ 海床 CaCO₃（約 4 千年）→ 陸地 CaCO₃（約 1 萬年）→ **矽酸鹽風化**（10⁴–10⁵ 年，唯一長期移除；δ⁷Li 就是在看它）。
+- 瓶頸是海洋環流（數百年），不是海氣交換。
+
+[完整筆記](/docs/geochemistry/l6-carbon-cycle)
+
+## L7 氧化還是還原
+
+<details>
+<summary>推導：Nernst、pε 與水的穩定界線</summary>
+
+$\Delta G=-zFE$ 代入 $\Delta G=\Delta G^\circ+RT\ln Q$，除以 −zF：$E=E^\circ-\dfrac{RT}{zF}\ln Q=E^\circ-\dfrac{0.0592}{z}\log Q$（25 °C）。
+
+水的上界：½O₂ + 2H⁺ + 2e⁻ ⇌ H₂O，log K = 41.5。pε = 20.75 + ¼ log P(O₂) − pH，P(O₂) = 1 → **pε = 20.75 − pH**。下界：2H⁺ + 2e⁻ ⇌ H₂，log K = 0 → **pε = −pH**。
+
+</details>
+
+- E 不能直接相加，要先換成 ΔG。
+- 微生物用電子接受者的順序：O₂ → NO₃⁻ → MnO₂ → Fe(III) → SO₄²⁻ → CH₄（能量由高到低）。
+- U：氧化 → UO₂²⁺ 可溶；還原 → UO₂ 沉澱。這一條同時支撐 ²³⁰Th 定年和 δ²³⁸U 缺氧指標。
+
+[完整筆記](/docs/geochemistry/l7-redox)
+
+## 前三份作業
+
+REE 與熔融、熱力學、碳酸系統的逐題解答在[作業頁](/docs/geochemistry/homework)。如果期末真的考前半，最值得看的是 1-2（bulk D）、2-2（ΔG 與 P、T）、3-2（當量點 pH）。
