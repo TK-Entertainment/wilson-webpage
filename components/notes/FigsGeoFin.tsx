@@ -115,7 +115,7 @@ export function HeMixFig() {
     return [X(m * 8 + c * 0.02 + a), Y(m * 0.001 + c * 0.001 + a * 3.145)];
   };
   const line = (p: number[], q: number[], k: string) => <line key={k} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke="currentColor" strokeOpacity={0.28} />;
-  const smp = [{ n: "例題（地函 85%）", r: 6.8, h: 10, k: C.orange, dx: -8, dy: -12, an: "end" as const }, { n: "換你算（地函 68%）", r: 5.6, h: 2, k: C.rose, dx: 12, dy: -6, an: "start" as const }];
+  const smp = [{ n: "例題（地函 85%）", r: 6.8, h: 10, k: C.orange, lx: 506, ly: 214 }, { n: "換你算（地函 68%）", r: 5.6, h: 2, k: C.rose, lx: 436, ly: 172 }];
   return (
     <Fig
       caption="氦的三端元混合圖。M 地函、C 地殼、A 空氣。兩軸的分母都是 ⁴He，所以混合線是直線，樣品落在三角形裡。往右＝地函氦多，往上＝混入空氣多。細線是地函比例 20、40、60、80%。大屯火山的噴氣大多落在 60% 線右側的底部。"
@@ -125,13 +125,14 @@ export function HeMixFig() {
         <path d={`M${X(ends.M[0])},${Y(ends.M[1])} L${X(ends.C[0])},${Y(ends.C[1])} L${X(ends.A[0])},${Y(ends.A[1])} z`} fill={C.gold} fillOpacity={0.12} stroke="currentColor" strokeWidth={1.8} />
         {[0.2, 0.4, 0.6, 0.8].map((m) => line(mix(m, 0), mix(m, 1 - m), `m${m}`))}
         {[0.2, 0.4, 0.6, 0.8].map((m) => <text key={m} x={mix(m, 0)[0]} y={280} textAnchor="middle" style={{ fontSize: 12 }}>{m * 100}%</text>)}
-        <text x={X(8) + 10} y={Y(0) + 4} style={B}>M 地函（8 Ra）</text>
+        <text x={X(8)} y={280} textAnchor="middle" style={B}>M 地函（8 Ra）</text>
         <text x={X(0) - 6} y={280} textAnchor="end" style={B}>C 地殼</text>
         <text x={X(1) + 12} y={Y(3.145) + 4} style={B}>A 空氣（1 Ra）</text>
         {smp.map((s) => (
           <g key={s.n}>
+            <line x1={X(s.r)} y1={Y(1 / s.h)} x2={s.lx - 3} y2={s.ly - 2} stroke={s.k} strokeWidth={1.4} />
             <circle cx={X(s.r)} cy={Y(1 / s.h)} r={6} fill={s.k} />
-            <text x={X(s.r) + s.dx} y={Y(1 / s.h) + s.dy} textAnchor={s.an} style={{ ...B, fill: s.k }}>{s.n}</text>
+            <text x={s.lx} y={s.ly} style={{ ...B, fill: s.k }}>{s.n}</text>
           </g>
         ))}
         <text x={X(4)} y={304} textAnchor="middle" style={B}>³He/⁴He →（底邊標的是地函比例）</text>
