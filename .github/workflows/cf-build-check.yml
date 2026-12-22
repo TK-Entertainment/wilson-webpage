@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - redesign-life-notes
+      - debug/cf-geochem
   workflow_dispatch:
 
 jobs:
