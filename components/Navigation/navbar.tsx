@@ -9,7 +9,7 @@ import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/logo";
 import SiteSearch from "@/components/search/sitesearch";
-import { allBlogs } from "contentlayer/generated";
+import { allBlogs } from "@/utils/blogs";
 
 const sections = [
   { href: "/blog", label: "日常碎念", no: "01", color: "var(--gold)" },

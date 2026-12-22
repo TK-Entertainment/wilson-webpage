@@ -5,7 +5,7 @@ import { FC, useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import { usePathname } from "next/navigation";
-import { allBlogs } from "contentlayer/generated";
+import { allBlogs } from "@/utils/blogs";
 
 interface ActionbarProps {
   showTagMenu: boolean | null;

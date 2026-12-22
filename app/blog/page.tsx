@@ -3,7 +3,7 @@ import TagSidebar from "@/components/Navigation/tagsidebar";
 import Actionbar from "@/components/Navigation/actionbar";
 import PostBlock from "@/components/PostLayout/postblock";
 import PageHeader from "@/components/PageHeader";
-import { allBlogs } from "contentlayer/generated";
+import { allBlogs } from "@/utils/blogs";
 import { useState, useEffect } from "react";
 
 export default function BlogPage() {

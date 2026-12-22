@@ -1,5 +1,5 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { allBlogs } from "@/.contentlayer/generated";
+import { allBlogs } from "@/utils/blogs";
 import { getTopicTagsMap, getTagsMapWithoutTopics, tagHref } from "@/utils/tags";
 import { usePathname } from "next/navigation";
 import getTopicTagsIcon from "@/utils/tagsicon";

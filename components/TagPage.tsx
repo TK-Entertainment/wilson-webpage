@@ -5,7 +5,7 @@ import Actionbar from "@/components/Navigation/actionbar";
 import TagSidebar from "@/components/Navigation/tagsidebar";
 import PostBlock from "@/components/PostLayout/postblock";
 import GlitchText from "@/components/glitchtext";
-import { allBlogs } from "contentlayer/generated";
+import { allBlogs } from "@/utils/blogs";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowLeft,

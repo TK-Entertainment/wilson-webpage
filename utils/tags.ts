@@ -1,4 +1,4 @@
-import { allBlogs } from "contentlayer/generated";
+import { allBlogs } from "@/utils/blogs";
 import { getTagExistance } from "./tagsicon";
 
 export type TagCount = {
