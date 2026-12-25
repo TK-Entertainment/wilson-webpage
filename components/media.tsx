@@ -25,7 +25,7 @@ export function Video({
         controls
         playsInline
         preload="metadata"
-        className="w-full border-2 border-foreground bg-bh-ink"
+        className="w-full border border-foreground/25 bg-bh-ink"
       />
       {caption ? (
         <figcaption className="mt-2 font-mono-label text-xs font-bold">
@@ -42,7 +42,7 @@ export function Video({
 export function YouTube({ id, caption }: { id: string; caption?: string }) {
   return (
     <figure className="nd-not-prose my-6">
-      <div className="aspect-video w-full border-2 border-foreground bg-bh-ink">
+      <div className="aspect-video w-full border border-foreground/25 bg-bh-ink">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${id}`}
           title={caption ?? "YouTube 影片"}

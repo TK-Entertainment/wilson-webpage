@@ -31,7 +31,7 @@ export default function BlogPage() {
           className={`${
             showTagMenu
               ? "col-span-full"
-              : "max-md:hidden col-span-2 border-r-4 border-foreground pr-4"
+              : "max-md:hidden col-span-2 border-r border-foreground/25 pr-4"
           }`}
         >
           <TagSidebar />
@@ -40,20 +40,18 @@ export default function BlogPage() {
           className={`${
             showTagMenu
               ? "hidden"
-              : "col-span-7 max-md:col-span-full px-6 sm:px-10 pt-10 max-w-3xl"
+              : "col-span-7 max-md:col-span-full sm:px-10 pt-10 max-w-3xl"
           }`}
         >
           <PageHeader
-            code="[01] 來杯好茶の"
+            kicker="來杯好茶の"
             title="日常碎念"
-            en="TEA"
             color="var(--gold)"
           />
-          <div className="border-b-2 border-foreground">
+          <div className="border-b border-foreground/25">
             {postSorted.length == 0 ? (
-              <p className="border-t-2 border-foreground py-6 font-mono-label text-sm font-bold">
-                {"> 第一杯茶正在泡，碎念即將上桌"}
-                <span className="caret" aria-hidden="true" />
+              <p className="border-t border-foreground/25 py-6 font-mono-label text-sm font-bold">
+                還沒有文章。
               </p>
             ) : (
               <></>

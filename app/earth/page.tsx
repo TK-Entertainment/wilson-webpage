@@ -15,14 +15,11 @@ export default function EarthPage() {
   return (
     <main className="px-6 py-10 md:px-12">
       <PageHeader
-        code="[EA] 此刻的"
         title="今日地球"
-        en="EARTH"
         color="var(--teal)"
       />
       <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
-        地球不會停下來等人。這一頁每 5 分鐘從 USGS、NASA、GDACS
-        抓一次資料，看看此刻哪裡在搖、哪裡在燒、哪裡有颱風。
+        現在哪裡有地震、野火和颱風。資料每 5 分鐘更新一次，來自 USGS、NASA、GDACS。
       </p>
       <EarthNow />
     </main>

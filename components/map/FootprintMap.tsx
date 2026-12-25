@@ -182,55 +182,6 @@ export default function FootprintMap({
     const gGeoLabels = svgEl("g", { class: "fm-geo-labels" }, svg);
     const gPins = svgEl("g", {}, svg);
 
-    // ---------- 故障風（同首頁 app/home.css 的 hm-rgb／hm-swap／空心字亂碼） ----------
-    const POOL = [
-      ...new Set(map.counties.map((c) => c.name).join("") + "▚▞▙▟"),
-    ];
-    const glyph = () => POOL[(Math.random() * POOL.length) | 0];
-    const scrambling = new Map<Element, number>();
-    function scramble(node: HTMLElement, text: string) {
-      node.dataset.c = text;
-      window.clearInterval(scrambling.get(node));
-      if (REDUCE || !text) {
-        node.textContent = text;
-        return;
-      }
-      let k = 0;
-      const id = window.setInterval(() => {
-        if (k++ >= 3) {
-          window.clearInterval(id);
-          scrambling.delete(node);
-          node.textContent = text;
-          return;
-        }
-        node.textContent = [...text]
-          .map(() => (Math.random() < 0.6 ? glyph() : ""))
-          .join("");
-      }, 70);
-      scrambling.set(node, id);
-    }
-    // 縣市名偶爾訊號不良：隨機一個字閃一下
-    timers.push(
-      window.setInterval(() => {
-        const text = ghostName.dataset.c;
-        if (REDUCE || !text || scrambling.has(ghostName)) return;
-        const i = (Math.random() * text.length) | 0;
-        ghostName.textContent = [...text]
-          .map((c, j) => (j === i ? glyph() : c))
-          .join("");
-        window.setTimeout(() => (ghostName.textContent = ghostName.dataset.c ?? ""), 150);
-      }, 700),
-    );
-    // 標題偶爾錯位（同首頁：2.4～5.2 秒一次）
-    const title = $(".fm-title");
-    let titleTimer = 0;
-    const glitchTitle = () => {
-      title.classList.remove("fm-glitching");
-      void title.offsetWidth;
-      title.classList.add("fm-glitching");
-      titleTimer = window.setTimeout(glitchTitle, 2400 + Math.random() * 2800);
-    };
-    if (!REDUCE) titleTimer = window.setTimeout(glitchTitle, 2000);
     const swap = (n: Element) => {
       if (REDUCE) return;
       n.classList.remove("fm-swap");
@@ -257,14 +208,6 @@ export default function FootprintMap({
       const [x, y, w, h] = ins.box;
       const L = 10;
       svgEl("rect", { class: "frame", x, y, width: w, height: h }, g);
-      svgEl(
-        "path",
-        {
-          class: "corner",
-          d: `M${x} ${y + L}V${y}H${x + L}M${x + w - L} ${y}H${x + w}V${y + L}M${x} ${y + h - L}V${y + h}H${x + L}M${x + w - L} ${y + h}H${x + w}V${y + h - L}`,
-        },
-        g,
-      );
       svgEl("text", { x: x + 8, y: y + h - 8 }, g).textContent = ins.label;
     }
 
@@ -275,11 +218,10 @@ export default function FootprintMap({
       const k = count(c.name);
       const p = svgEl("path", { class: "fm-county" + (k ? " on" : ""), d: c.d }, gCounties);
       // 打卡越多越亮：1～2 筆暗金、3～5 筆金、6 筆以上米白
-      if (k) p.style.setProperty("--lv", k >= 6 ? "#efe4c8" : k >= 3 ? "#d6a53c" : "#9c834b");
+      if (k) p.style.setProperty("--lv", k >= 6 ? "#f4f8f8" : k >= 3 ? "#f0b84a" : "#7fa3b3");
       svgEl("title", {}, p).textContent = c.name;
       on(p, "mouseenter", () => {
         setGhost(c.name);
-        rgbGlitch(p);
       });
       on(p, "mouseleave", () => setGhost(focus || selected?.county || null));
       on(p, "click", () => zoomTo(focus === c.name ? null : c.name));
@@ -287,20 +229,16 @@ export default function FootprintMap({
     }
 
     // ---------- 縣市名（地圖上方那一行） ----------
-    let ghostNow: string | null = null;
     function setGhost(county: string | null) {
       if (!county) {
         ghostName.textContent = "";
-        ghostName.dataset.c = "";
-        ghostMeta.innerHTML = "";
-        ghostNow = null;
+        ghostMeta.textContent = "";
         return;
       }
-      const name = county.replace(/[縣市]$/, "");
-      if (ghostNow !== county) scramble(ghostName, name);
-      ghostNow = county;
+      const name = county;
+      ghostName.textContent = name;
       const n = count(county);
-      ghostMeta.innerHTML = `<em>${n ? n + " CHECK-IN" : "LOCKED"}</em>`;
+      ghostMeta.textContent = n ? `打卡 ${n} 次` : "還沒去過";
     }
 
     // ---------- 打卡點 ----------
@@ -378,9 +316,18 @@ export default function FootprintMap({
         svgEl("circle", { class: "ring", cx: x, cy: y, r: s * 0.9 }, g);
         const [tag, a] = shapeAttrs(ci.cat, x, y, s);
         svgEl(tag, { ...a, class: "shape", fill: CAT[ci.cat].color }, g);
+        const left = x + s * 1.3 + ci.name.length * 13 * u > vb[0] + vb[2];
         svgEl(
           "text",
-          { class: "lbl", x: x + s * 1.3, y: y + s * 0.5, "font-size": 13 * u, "stroke-width": 4 * u },
+          {
+            class: "lbl",
+            // 靠右邊的點，字往左寫才不會被切掉
+            x: x + s * (left ? -1.3 : 1.3),
+            y: y + s * 0.5,
+            "text-anchor": left ? "end" : "start",
+            "font-size": 13 * u,
+            "stroke-width": 4 * u,
+          },
           g,
         ).textContent = ci.name;
         g.addEventListener("click", (e) => {
@@ -505,12 +452,12 @@ export default function FootprintMap({
       cardBody.replaceChildren();
       const m = document.createElement("div");
       m.className = "m";
-      m.innerHTML = `CHECK-IN // <em></em>`;
+      m.innerHTML = `<em></em>`;
       m.querySelector("em")!.textContent = fmtDate(ci.date);
       const h = document.createElement("h2");
       const where = document.createElement("div");
       where.className = "where";
-      where.textContent = `${ci.county} ・ ${CAT[ci.cat].zh} ・ ${ci.lat.toFixed(2)}N ${ci.lng.toFixed(2)}E`;
+      where.textContent = `${ci.county}・${CAT[ci.cat].zh}`;
       // 照片：大圖＋多張時下面一排小圖，點小圖換大圖
       if (ci.photos?.length) {
         const fig = document.createElement("figure");
@@ -581,33 +528,12 @@ export default function FootprintMap({
           });
         cardBody.appendChild(a);
       }
-      scramble(h, ci.name);
+      h.textContent = ci.name;
       swap(card);
       setGhost(ci.county);
       drawPins();
       renderList();
     }
-
-    // ---------- 十字準星＋即時經緯度 ----------
-    const hx = $(".fm-hud .hx");
-    const hy = $(".fm-hud .hy");
-    const hc = $(".fm-hud .hc");
-    on(mapbox, "mousemove", (e: MouseEvent) => {
-      const r = svg.getBoundingClientRect();
-      const b = mapbox.getBoundingClientRect();
-      const px = e.clientX - b.left;
-      const py = e.clientY - b.top;
-      hx.style.top = py + "px";
-      hy.style.left = px + "px";
-      hc.style.left = px + "px";
-      hc.style.top = py + "px";
-      const mx = vb[0] + ((e.clientX - r.left) / r.width) * vb[2];
-      const my = vb[1] + ((e.clientY - r.top) / r.height) * vb[3];
-      const P = map.proj;
-      const lng = P.lng0 + mx / (P.C * P.k);
-      const lat = P.lat1 - my / P.k;
-      hc.innerHTML = `N ${lat.toFixed(4)}° <em>/</em> E ${lng.toFixed(4)}°`;
-    });
 
     on(window, "resize", drawPins);
     // 網址帶 ?place=代號（例如從打卡相簿點「在地圖上看」）：直接選到那個點並放大到它的縣市
@@ -625,8 +551,6 @@ export default function FootprintMap({
 
     return () => {
       timers.forEach((t) => window.clearInterval(t));
-      window.clearTimeout(titleTimer);
-      scrambling.forEach((id) => window.clearInterval(id));
       cancelAnimationFrame(raf);
       cleanups.forEach((f) => f());
     };
@@ -635,21 +559,14 @@ export default function FootprintMap({
   return (
     <div className="fm" ref={root}>
       <i className="fm-slab" aria-hidden="true" />
-      <i className="fm-stripe" aria-hidden="true" />
-      <i className="fm-goldline" aria-hidden="true" />
 
       <div className="fm-left">
         <section className="fm-side">
-          <p className="fm-boot font-mono-label">
-            &gt; boot footprints.exe
-            <br />
-            &gt; 載入版圖 ........ {visited.size} / {TOTAL} <b>OK</b>
-          </p>
           <p className="fm-kicker font-mono-label">
-            [04] FOOTPRINTS {"//"} 帶著飲料出門の
+            帶著飲料出門の
           </p>
           <h1 className="fm-title">
-            足跡<em>地圖</em>
+            足跡地圖
           </h1>
 
           <div className="fm-progress">
@@ -659,9 +576,8 @@ export default function FootprintMap({
               ))}
             </div>
             <p>
-              <span className="font-mono-label">版圖 {"//"} TAIWAN</span>
               <b>
-                <em>{visited.size}</em> / {TOTAL} 縣市
+                去過 <em>{visited.size}</em> / {TOTAL} 縣市
               </b>
             </p>
           </div>
@@ -678,7 +594,7 @@ export default function FootprintMap({
             ))}
           </ul>
           <div className="fm-geo-note" hidden>
-            <p className="font-mono-label">GEOLOGY {"//"} 1:1,000,000</p>
+            <p className="font-mono-label">百萬分之一地質圖</p>
             <p>
               顏色是地層單位：西邊淡黃色是平原的沖積層，往東大致依序是西部麓山帶、雪山山脈帶、脊樑山脈的板岩、大南澳片岩，東海岸是海岸山脈；米白色的線是斷層。點縣市放大可以看細部。
             </p>
@@ -695,10 +611,6 @@ export default function FootprintMap({
         </section>
 
         <article className="fm-card" aria-live="polite">
-          <i />
-          <i />
-          <i />
-          <i />
           <div className="fm-card-body" />
         </article>
 
@@ -712,7 +624,7 @@ export default function FootprintMap({
           <p className="fm-credit font-mono-label">
             縣市界線：內政部國土測繪中心（政府資料開放授權）
             <br />
-            via taiwan-atlas {"//"} 簡化成幾何線條
+            taiwan-atlas，線條簡化過
           </p>
         </section>
       </div>
@@ -721,16 +633,11 @@ export default function FootprintMap({
         <div className="fm-mapbox">
           <div className="fm-ctl">
             <button type="button" className="fm-geo-btn font-mono-label" aria-pressed="false" title="疊上臺灣地質圖">
-              ▦ 地質
+              地質圖
             </button>
             <button type="button" className="fm-back font-mono-label">
               ← 回到全台
             </button>
-          </div>
-          <div className="fm-hud" aria-hidden="true">
-            <i className="hx" />
-            <i className="hy" />
-            <span className="hc font-mono-label" />
           </div>
           <div className="fm-ghost" aria-hidden="true">
             <b />

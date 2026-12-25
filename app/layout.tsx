@@ -1,10 +1,9 @@
 import { type Metadata } from "next";
 import { RootProvider } from "next-docs-ui/provider";
-import { Inter, Noto_Sans_TC, Space_Mono } from "next/font/google";
+import { Chocolate_Classical_Sans, Inter, Noto_Sans_TC, Space_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import Navbar from "@/components/Navigation/navbar";
 import Footer from "@/components/footer";
-import GlitchScroll from "@/components/glitchscroll";
 import BackToTop from "@/components/backtotop";
 import NoDocSearch from "@/components/search/nodocsearch";
 import {
@@ -22,12 +21,19 @@ const inter = Inter({
 });
 
 // 字型在建置時下載並由網站自己提供，不再讓 Google 字型擋住畫面
-// 只保留一般與特粗兩種粗細（粗體 700 會用特粗 900 顯示）
 const noto = Noto_Sans_TC({
-  weight: ["400", "900"],
+  weight: "variable",
   display: "swap",
   preload: false,
   variable: "--font-noto",
+});
+
+// 標題用
+const title = Chocolate_Classical_Sans({
+  weight: "400",
+  display: "swap",
+  preload: false,
+  variable: "--font-title",
 });
 
 const spaceMono = Space_Mono({
@@ -70,7 +76,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="zh-Hant-TW"
-      className={`${inter.className} ${noto.variable} ${spaceMono.variable}`}
+      className={`${inter.className} ${noto.variable} ${title.variable} ${spaceMono.variable}`}
     >
       <body>
         <Navbar />
@@ -78,7 +84,6 @@ export default function Layout({ children }: { children: ReactNode }) {
           {children}
         </RootProvider>
         <Footer />
-        <GlitchScroll />
         <BackToTop />
       </body>
     </html>

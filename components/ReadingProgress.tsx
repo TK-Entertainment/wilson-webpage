@@ -15,7 +15,7 @@ export default function ReadingProgress({
   color,
 }: {
   target?: string;
-  /** 指定單一顏色（筆記頁用課程色）；沒給就用橘／金／藍三段 */
+  /** 指定單一顏色（筆記頁用課程色）；沒給就用安全帽的橘紅 */
   color?: string;
 }) {
   const barRef = useRef<HTMLDivElement>(null);
@@ -71,7 +71,7 @@ export default function ReadingProgress({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={0}
-      className="pointer-events-none fixed inset-x-0 top-16 z-[60] h-1.5"
+      className="pointer-events-none fixed inset-x-0 top-16 z-[60] h-0.5"
     >
       <div
         ref={barRef}
@@ -80,7 +80,7 @@ export default function ReadingProgress({
           clipPath: "inset(0 100% 0 0)",
           background:
             color ??
-            "linear-gradient(to right, #e2782d 0 33.34%, #d6a53c 33.34% 66.67%, #26304f 66.67% 100%)",
+            "var(--orange)",
         }}
       />
     </div>

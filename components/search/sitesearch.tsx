@@ -257,7 +257,7 @@ export default function SiteSearch() {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex h-full w-full flex-col bg-background text-foreground sm:h-auto sm:max-h-[75vh] sm:max-w-2xl sm:border-4 sm:border-foreground sm:shadow-[8px_8px_0_#e2782d]"
+        className="relative flex h-full w-full flex-col bg-background text-foreground sm:h-auto sm:max-h-[75vh] sm:max-w-2xl sm:border-4 sm:border-foreground sm:"
         style={{
           paddingTop: "env(safe-area-inset-top)",
           paddingBottom: "env(safe-area-inset-bottom)",
@@ -266,7 +266,7 @@ export default function SiteSearch() {
         <h2 id={titleId} className="sr-only">
           全站搜尋
         </h2>
-        <div className="flex items-center gap-3 border-b-4 border-foreground px-4">
+        <div className="flex items-center gap-3 border-b border-foreground/25 px-4">
           <Search className="h-5 w-5 flex-none" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -289,7 +289,7 @@ export default function SiteSearch() {
             type="button"
             onClick={closePanel}
             aria-label="關閉搜尋"
-            className="flex h-11 flex-none items-center gap-2 border-2 border-foreground px-2 font-mono-label text-xs font-bold transition-colors hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-bh-blue"
+            className="flex h-11 flex-none items-center gap-2 border border-foreground/25 px-2 font-mono-label text-xs font-bold transition-colors hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-bh-blue"
           >
             <X className="h-4 w-4 sm:hidden" aria-hidden="true" />
             <span className="max-sm:hidden">ESC</span>
@@ -299,7 +299,7 @@ export default function SiteSearch() {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {query.trim() === "" ? (
             <div className="px-4 py-6 font-mono-label text-sm text-muted-foreground">
-              <p>&gt; 輸入關鍵字，搜尋日常碎念、學習日常與生活影像</p>
+              <p>輸入關鍵字，搜尋日常碎念、學習日常與生活影像</p>
               <ul className="mt-4 flex flex-wrap gap-4" aria-hidden="true">
                 {(Object.keys(SECTION_META) as SearchSection[]).map((k) => (
                   <li key={k} className="flex items-center gap-2">
@@ -311,11 +311,11 @@ export default function SiteSearch() {
             </div>
           ) : error ? (
             <p className="px-4 py-6 font-mono-label text-sm text-bh-red">
-              &gt; 索引載入失敗，請稍後再試
+              索引載入失敗，請稍後再試
             </p>
           ) : entries === null ? (
             <p className="px-4 py-6 font-mono-label text-sm text-muted-foreground">
-              &gt; 載入索引中
+              載入索引中
               <span className="caret" />
             </p>
           ) : results.length === 0 ? (
@@ -324,7 +324,7 @@ export default function SiteSearch() {
               role="status"
               aria-live="polite"
             >
-              &gt; 找不到符合「{query.trim()}」的內容
+              找不到符合「{query.trim()}」的內容
               <span className="caret" />
             </p>
           ) : null}
@@ -347,7 +347,7 @@ export default function SiteSearch() {
                   role="option"
                   aria-selected={selected}
                   data-index={i}
-                  className="border-b-2 border-foreground last:border-b-0"
+                  className="border-b border-foreground/25 last:border-b-0"
                 >
                   <Link
                     href={r.entry.url}
@@ -378,7 +378,7 @@ export default function SiteSearch() {
                         </span>
                         {external && (
                           <span className="font-mono-label text-[11px] opacity-70">
-                            {"// 外部文章"}
+                            外部文章
                           </span>
                         )}
                       </span>
@@ -411,7 +411,7 @@ export default function SiteSearch() {
           </ul>
         </div>
 
-        <div className="flex items-center gap-4 border-t-4 border-foreground px-4 py-2 font-mono-label text-[11px] text-muted-foreground max-sm:hidden">
+        <div className="flex items-center gap-4 border-t border-foreground/25 px-4 py-2 font-mono-label text-[11px] text-muted-foreground max-sm:hidden">
           <span>
             <kbd className="border border-foreground px-1">↑</kbd>{" "}
             <kbd className="border border-foreground px-1">↓</kbd> 選擇
@@ -444,7 +444,7 @@ export default function SiteSearch() {
         aria-label="搜尋全站"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K /"
-        className="nd-flex h-9 items-center gap-2 px-2 py-1 transition-colors hover:text-bh-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-bh-blue lg:border-2 lg:border-foreground"
+        className="nd-flex h-9 items-center gap-2 px-2 py-1 transition-colors hover:text-bh-red focus-visible:outline focus-visible:outline-2 focus-visible:outline-bh-blue lg:rounded-md lg:border lg:border-foreground/25"
       >
         <Search className="h-5 w-5" aria-hidden="true" />
         <span className="font-mono-label text-xs font-bold max-lg:hidden">

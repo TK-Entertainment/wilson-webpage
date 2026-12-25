@@ -2,7 +2,7 @@
 .fm {
   --fm-soft: hsl(var(--muted-foreground));
   --fm-line: hsl(var(--foreground) / 0.18);
-  --fm-navy2: #323d63;
+  --fm-navy2: #3d738c;
   position: relative;
   min-height: calc(100vh - 4rem);
   display: grid;
@@ -11,31 +11,13 @@
   overflow: clip;
 }
 
-/* ---------- 右邊的斜切深藍色塊＋橘條＋金線（同首頁） ---------- */
-.fm-slab,
-.fm-stripe,
-.fm-goldline {
-  position: absolute;
-  top: -10%;
-  height: 120%;
-  transform: skewX(-12deg);
-  transform-origin: bottom;
-  z-index: 0;
-}
+/* ---------- 右邊：一整片海 ---------- */
 .fm-slab {
-  right: -8vw;
-  width: 64vw;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(100% - 520px);
   background: var(--navy);
-}
-.fm-stripe {
-  right: calc(56vw + 18px);
-  width: 26px;
-  background: var(--orange);
-}
-.fm-goldline {
-  right: calc(56vw - 60px);
-  width: 4px;
-  background: var(--gold);
+  z-index: 0;
 }
 
 /* ---------- 左欄 ---------- */
@@ -49,15 +31,6 @@
 .fm-side-list {
   padding-bottom: 40px;
 }
-.fm-boot {
-  margin: 0 0 18px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.9;
-}
-.fm-boot b {
-  color: var(--teal);
-}
 .fm-kicker {
   margin: 0;
   font-size: 12px;
@@ -67,18 +40,13 @@
 }
 .fm-title {
   margin: 6px 0 0;
-  font-weight: 900;
-  font-size: clamp(56px, 5.4vw, 84px);
+  font-weight: 500;
+  font-size: clamp(42px, 4.4vw, 60px);
   line-height: 1;
-  letter-spacing: -0.03em;
   white-space: nowrap;
 }
-.fm-title em {
-  font-style: normal;
-  color: var(--gold);
-}
 
-/* 版圖進度：22 格斜切小色塊 */
+/* 版圖進度：22 格 */
 .fm-progress {
   margin-top: 26px;
 }
@@ -88,9 +56,9 @@
 }
 .fm-progress .bar i {
   flex: 1;
-  height: 14px;
+  height: 8px;
   background: var(--fm-line);
-  transform: skewX(-16deg);
+  border-radius: 3px;
 }
 .fm-progress .bar i.on {
   background: var(--gold);
@@ -105,11 +73,11 @@
 }
 .fm-progress p b {
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 500;
 }
 .fm-progress p b em {
   font-style: normal;
-  color: var(--orange);
+  color: var(--orange-t);
 }
 
 /* 圖例：點一下篩選分類 */
@@ -142,53 +110,19 @@
   color: var(--fm-soft);
 }
 
-/* 打卡卡片：深藍底＋金色四角對位記號 */
+/* 打卡卡片：深藍底 */
 .fm-card {
+  border-radius: 8px;
   position: relative;
   z-index: 3;
   margin: 28px 44px 28px;
   padding: 18px 20px 16px;
   color: var(--cream);
   background: var(--navy);
-  box-shadow:
-    inset 0 0 0 6px var(--navy),
-    inset 0 0 0 7px rgba(239, 228, 200, 0.5);
-}
-.fm-card > i {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border: 0 solid var(--gold);
-}
-.fm-card > i:nth-of-type(1) {
-  left: -8px;
-  top: -8px;
-  border-left-width: 3px;
-  border-top-width: 3px;
-}
-.fm-card > i:nth-of-type(2) {
-  right: -8px;
-  top: -8px;
-  border-right-width: 3px;
-  border-top-width: 3px;
-}
-.fm-card > i:nth-of-type(3) {
-  left: -8px;
-  bottom: -8px;
-  border-left-width: 3px;
-  border-bottom-width: 3px;
-}
-.fm-card > i:nth-of-type(4) {
-  right: -8px;
-  bottom: -8px;
-  border-right-width: 3px;
-  border-bottom-width: 3px;
 }
 .fm-card .m {
-  font-family: var(--font-mono), "Space Mono", monospace;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.06em;
 }
 .fm-card .m em {
   font-style: normal;
@@ -197,7 +131,7 @@
 .fm-card h2 {
   margin: 6px 0 2px;
   font-size: 24px;
-  font-weight: 900;
+  font-weight: 500;
   min-height: 1.3em;
 }
 /* 打卡照片：米白細框（同首頁照片） */
@@ -209,12 +143,10 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border: 2px solid var(--cream);
-  padding: 4px;
-  background: var(--navy);
+  border-radius: 4px;
 }
 .fm-photo.fm-swap {
-  animation: fm-swap 0.32s steps(2) 1;
+  animation: fm-swap 0.3s ease 1;
 }
 .fm-thumbs {
   display: flex;
@@ -261,7 +193,7 @@
   display: inline-flex;
   gap: 8px;
   margin-top: 12px;
-  font-weight: 900;
+  font-weight: 500;
   font-size: 14px;
   color: var(--gold);
 }
@@ -275,13 +207,13 @@
   align-items: baseline;
   justify-content: space-between;
   padding-bottom: 8px;
-  border-bottom: 3px solid hsl(var(--foreground));
+  border-bottom: 1px solid hsl(var(--foreground) / 0.25);
   font-size: 12px;
   font-weight: 700;
 }
 .fm-listhead b {
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 500;
 }
 .fm-list {
   margin: 0;
@@ -316,7 +248,7 @@
   position: relative;
   isolation: isolate;
   justify-self: start;
-  font-weight: 900;
+  font-weight: 500;
   font-size: 19px;
   padding-right: 6px;
 }
@@ -330,13 +262,13 @@
   bottom: 2%;
   background: var(--c);
   opacity: 0.85;
-  transform: skewX(-16deg) scaleX(0);
+  transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .fm-list button:hover .t::before,
 .fm-list li.active .t::before {
-  transform: skewX(-16deg) scaleX(1);
+  transform: scaleX(1);
 }
 .fm-list button:hover .t {
   animation: fm-rgb 0.3s steps(2) 1;
@@ -354,7 +286,7 @@
   border-bottom: 1px solid var(--fm-line);
 }
 .fm-more:hover {
-  color: var(--orange);
+  color: var(--orange-t);
 }
 .fm-credit {
   margin-top: 26px;
@@ -401,13 +333,10 @@
 }
 .fm-ghost b {
   display: inline-block;
-  transform: skewX(-12deg);
-  font-weight: 900;
-  font-size: 34px;
-  line-height: 1;
-  color: var(--navy);
-  -webkit-text-stroke: 1.5px var(--cream);
-  paint-order: stroke fill;
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--cream);
   white-space: nowrap;
 }
 .fm-ghost b:empty {
@@ -417,22 +346,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 13px;
   color: var(--cream);
-  letter-spacing: 0.06em;
   white-space: nowrap;
-}
-.fm-ghost span::before {
-  content: "";
-  width: 24px;
-  height: 2px;
-  background: var(--orange);
-  flex: none;
-}
-.fm-ghost span em {
-  font-style: normal;
-  color: var(--orange);
 }
 
 .fm-ctl {
@@ -528,12 +444,6 @@
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
-.fm-inset .corner {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 2.5;
-  vector-effect: non-scaling-stroke;
-}
 .fm-inset text {
   font-family: var(--font-mono), "Space Mono", monospace;
   font-size: 10px;
@@ -550,7 +460,7 @@
   fill: transparent;
 }
 .fm-pin .shape {
-  stroke: #1c2135;
+  stroke: #22323a;
   stroke-width: 1.3;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -589,7 +499,7 @@
   }
 }
 .fm-pin .lbl {
-  font-weight: 900;
+  font-weight: 500;
   fill: var(--cream);
   paint-order: stroke;
   stroke: var(--navy);
@@ -603,137 +513,32 @@
   opacity: 1;
 }
 .fm-pin.pop {
-  animation: fm-pop 0.5s steps(4) both;
+  animation: fm-pop 0.4s ease both;
   animation-delay: var(--d, 0ms);
 }
 .fm-pin.dim.pop {
   animation: none;
 }
 @keyframes fm-pop {
-  0% {
+  from {
     opacity: 0;
   }
-  25% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.2;
-  }
-  75%,
-  100% {
-    opacity: 1;
-  }
 }
 
-/* 十字準星＋即時經緯度 */
-.fm-hud {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.fm-mapbox:hover .fm-hud {
-  opacity: 1;
-}
-.fm-hud .hx,
-.fm-hud .hy {
-  position: absolute;
-  background: rgba(239, 228, 200, 0.28);
-}
-.fm-hud .hx {
-  left: 0;
-  right: 0;
-  height: 1px;
-}
-.fm-hud .hy {
-  top: 0;
-  bottom: 0;
-  width: 1px;
-}
-.fm-hud .hc {
-  position: absolute;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--cream);
-  white-space: nowrap;
-  transform: translate(10px, 8px);
-  text-shadow: 0 0 4px var(--navy);
-}
-.fm-hud .hc em {
-  font-style: normal;
-  color: var(--orange);
-}
-
-/* ---------- 故障風（同首頁 app/home.css 的 hm-rgb／hm-swap） ---------- */
-.fm-glitching {
-  animation: fm-rgb 0.3s steps(2) 1;
-}
-@keyframes fm-rgb {
-  0% {
-    text-shadow:
-      -4px 0 var(--orange),
-      4px 2px var(--teal);
-    translate: -3px 0;
-  }
-  50% {
-    text-shadow:
-      5px 0 var(--orange),
-      -4px 0 var(--teal);
-    translate: 3px 0;
-    clip-path: inset(20% 0 35% 0);
-  }
-}
 .fm-card.fm-swap,
 .fm-map g.fm-swap {
-  animation: fm-swap 0.32s steps(2) 1;
+  animation: fm-swap 0.3s ease 1;
 }
 @keyframes fm-swap {
-  50% {
-    filter: drop-shadow(-6px 0 var(--orange)) drop-shadow(6px 0 var(--teal));
-    translate: 6px 0;
+  from {
+    opacity: 0.3;
   }
 }
-/* 滑過縣市：橘、青兩色輪廓錯位閃一下 */
-.fm-rgb {
-  pointer-events: none;
-  fill: none;
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-  mix-blend-mode: screen;
-  animation: fm-rgbline 0.38s steps(3) forwards;
-}
-.fm-rgb.a {
-  stroke: var(--orange);
-}
-.fm-rgb.b {
-  stroke: var(--teal);
-}
-@keyframes fm-rgbline {
-  0% {
-    opacity: 1;
-    transform: translate(var(--dx), 0);
-  }
-  66% {
-    opacity: 0.8;
-    transform: translate(calc(var(--dx) * -0.6), 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .fm-rgb {
-    display: none;
-  }
   .fm-pin.pop,
   .fm-pin.active .ring,
   .fm-map g.fm-swap,
   .fm-card.fm-swap,
-  .fm-glitching,
   .fm-list button:hover .t {
     animation: none;
   }
@@ -757,6 +562,7 @@
     padding: 8px 20px 40px;
   }
   .fm-card {
+  border-radius: 8px;
     order: 3;
     margin: 20px 20px 8px;
   }
@@ -769,9 +575,7 @@
     padding: 24px 16px 20px;
     background: var(--navy);
   }
-  .fm-slab,
-  .fm-stripe,
-  .fm-goldline {
+  .fm-slab {
     display: none;
   }
   .fm-mapbox {
@@ -843,7 +647,7 @@
   line-height: 1.7;
 }
 .fm-geo-note > p:first-child {
-  color: var(--teal);
+  color: var(--teal-t);
   font-size: 11px;
   font-weight: 700;
   margin-bottom: 4px;

@@ -3,64 +3,71 @@
 
 /* 用 :root:root／:root.dark 提高優先權：Next 14.2 起 CSS 載入順序會變，否則會被 next-docs-ui 的預設顏色蓋掉 */
 :root:root {
-  --background: 42 22% 90%; /* 紙 #ebe7de */
-  --foreground: 229 31% 16%; /* 墨藍 #1c2135 */
-  --muted: 40 18% 85%;
-  --muted-foreground: 40 4% 41%;
-  --popover: 42 22% 93%;
-  --popover-foreground: 229 31% 16%;
-  --card: 42 25% 94%;
-  --card-foreground: 229 31% 16%;
-  --border: 229 31% 16%;
-  --input: 229 31% 16%;
-  --primary: 22 70% 40%; /* 文字用深橘 #ad5a1f，紙色底對比 4.6 */
+  /* 配色取自野外的照片：陰天的白、海的灰藍、山的綠、安全帽的橘紅 */
+  --background: 198 29% 97%; /* #f6f9fa */
+  --foreground: 200 26% 18%; /* #22323a */
+  --muted: 200 22% 92%;
+  --muted-foreground: 200 10% 40%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 200 26% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 200 26% 18%;
+  --border: 200 18% 82%;
+  --input: 200 18% 74%;
+  --primary: 12 75% 41%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 40 18% 85%;
-  --secondary-foreground: 229 31% 16%;
-  --accent: 40 65% 54%; /* 金 #d6a53c */
-  --accent-foreground: 229 31% 16%;
-  --ring: 227 35% 23%; /* 深藍 #26304f */
+  --secondary: 200 22% 92%;
+  --secondary-foreground: 200 26% 18%;
+  --accent: 200 30% 90%;
+  --accent-foreground: 200 26% 18%;
+  --ring: 199 46% 31%;
 
-  /* 故障效果的兩個色版 */
-  --glitch-a: #e2782d;
-  --glitch-b: #4cb8b0;
-  --glitch-blend: multiply;
-
-  /* 新配色（取自 Meridian）：深藍、米白、金、橘、青綠＋輔助色灰綠、灰紫、灰玫瑰、灰藍 */
-  --navy: #26304f;
-  --cream: #efe4c8;
-  --gold: #d6a53c;
-  --orange: #e2782d;
-  --teal: #4cb8b0;
+  /* 變數名稱沿用舊的（navy＝海的藍、orange＝安全帽） */
+  --navy: #2b5c73;
+  --cream: #f4f8f8;
+  --gold: #f0b84a;
+  --orange: #ef5f3c;
+  --teal: #3aa59b;
   /* 輔助色（低彩度，只用在色塊與點綴）：灰綠、灰紫、灰玫瑰、灰藍 */
-  --sage: #8fa878;
-  --plum: #9c88b6;
-  --rose: #c98b84;
-  --sky: #7f9dc0;
+  --sage: #6fa35a;
+  --plum: #9186c4;
+  --rose: #e0858d;
+  --sky: #6aaedb;
+
+  /* 上面那些顏色當文字用的時候（淺色底要壓深才看得清楚；深色模式用原色） */
+  --gold-t: #85580a;
+  --orange-t: #bd3a18;
+  --teal-t: #1b7168;
+  --sage-t: #47702f;
+  --rose-t: #ab4250;
+  --tx: 52%;
 }
 
 :root.dark {
-  --background: 229 35% 10%;
-  --foreground: 42 40% 88%;
-  --muted: 229 25% 16%;
-  --muted-foreground: 40 10% 64%;
-  --popover: 229 30% 12%;
-  --popover-foreground: 42 40% 88%;
-  --card: 229 28% 13%;
-  --card-foreground: 42 40% 88%;
-  --border: 42 40% 88%;
-  --input: 42 40% 88%;
-  --primary: 25 75% 60%;
-  --primary-foreground: 229 35% 10%;
-  --secondary: 229 25% 16%;
-  --secondary-foreground: 42 40% 88%;
-  --accent: 40 65% 54%;
-  --accent-foreground: 229 35% 10%;
-  --ring: 40 65% 54%;
+  --gold-t: var(--gold);
+  --orange-t: #ff8a6b;
+  --teal-t: #5cc4ba;
+  --sage-t: #93c47f;
+  --rose-t: var(--rose);
+  --tx: 100%;
 
-  --glitch-a: #e2782d;
-  --glitch-b: #4cb8b0;
-  --glitch-blend: screen;
+  --background: 201 38% 10%;
+  --foreground: 195 25% 91%;
+  --muted: 201 28% 16%;
+  --muted-foreground: 198 12% 66%;
+  --popover: 201 33% 13%;
+  --popover-foreground: 195 25% 91%;
+  --card: 201 32% 13%;
+  --card-foreground: 195 25% 91%;
+  --border: 201 20% 26%;
+  --input: 201 20% 32%;
+  --primary: 12 90% 70%;
+  --primary-foreground: 201 38% 10%;
+  --secondary: 201 28% 16%;
+  --secondary-foreground: 195 25% 91%;
+  --accent: 201 28% 20%;
+  --accent-foreground: 195 25% 91%;
+  --ring: 201 60% 70%;
 }
 
 html body {
@@ -71,75 +78,39 @@ html body {
   color: hsl(var(--foreground));
 }
 
+/* 標題：朱古力黑體（只有一種粗細，不要讓瀏覽器硬加粗） */
+:is(h1, h2, h3),
+.font-title {
+  font-family: var(--font-title), var(--font-noto), sans-serif;
+  font-weight: 400 !important;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+
+/* 圖示的尺寸寫在這裡：等 JS 載入才有尺寸的話，剛打開時會閃出超大的圖示 */
+.svg-inline--fa {
+  display: inline-block;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}
+
 .font-mono-label {
+  font-variant-numeric: tabular-nums;
+}
+/* 星圖是另外的場景，保留等寬字 */
+.rl .font-mono-label {
   font-family: var(--font-mono), "Space Mono", ui-monospace, monospace;
 }
 
-/* ---------- 故障標題：兩個色版偶爾錯位閃爍 ---------- */
-.glitch {
-  position: relative;
-  display: inline-block;
-}
-.glitch::before,
-.glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: var(--glitch-blend);
-  opacity: 0;
-}
-.glitch::before {
-  color: var(--glitch-a);
-  animation: glitch-a 7.5s steps(1) infinite;
-}
-.glitch::after {
-  color: var(--glitch-b);
-  animation: glitch-b 9.5s steps(1) infinite;
-}
-@keyframes glitch-a {
-  0%,
-  95%,
-  100% {
-    opacity: 0;
-    transform: none;
-    clip-path: none;
-  }
-  96% {
-    opacity: 0.85;
-    transform: translate(-2px, 0);
-    clip-path: inset(40% 0 35% 0);
-  }
-  97.5% {
-    opacity: 0.85;
-    transform: translate(2px, 0);
-    clip-path: inset(40% 0 35% 0);
-  }
-}
-@keyframes glitch-b {
-  0%,
-  92%,
-  100% {
-    opacity: 0;
-    transform: none;
-    clip-path: none;
-  }
-  93% {
-    opacity: 0.8;
-    transform: translate(2px, 0);
-    clip-path: inset(10% 0 70% 0);
-  }
-}
-
-/* 滑過時的紅藍錯位與浮起 */
+/* 滑過時的底線與浮起 */
 .split-hover {
-  transition: text-shadow 0.15s;
+  background: linear-gradient(var(--gold), var(--gold)) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.25s;
 }
 .group:hover .split-hover,
 .split-hover:hover {
-  text-shadow:
-    -2px 0 #e2782d,
-    2px 0 #26304f;
+  background-size: 100% 2px;
 }
 .jitter-hover {
   transition: translate 0.25s ease;
@@ -149,12 +120,6 @@ html body {
   translate: 0 -4px;
 }
 
-/* 捲動速度故障：--v（0～1）由 GlitchScroll 寫入 */
-.vsplit {
-  text-shadow:
-    calc(var(--v, 0) * -3px) 0 var(--glitch-a),
-    calc(var(--v, 0) * 3px) 0 var(--glitch-b);
-}
 /* next-docs-ui 在手機文章頁內建的回到頂端按鈕：網站已有 BackToTop，避免重複 */
 button[aria-label="Scroll to Top"] {
   display: none !important;
@@ -167,7 +132,7 @@ button[aria-label="Scroll to Top"] {
   height: 1.05em;
   margin-left: 4px;
   vertical-align: -0.15em;
-  background: #e2782d;
+  background: #ef5f3c;
   animation: blink 1s steps(1) infinite;
 }
 @keyframes blink {
@@ -202,12 +167,12 @@ button[aria-label="Scroll to Top"] {
   line-height: 1.9;
 }
 .nd-prose a:not(:where(.nd-not-prose *)) {
-  color: #ad5a1f; /* 深橘，紙色底對比 4.6 */
+  color: #b93a1a; /* 深橘，紙色底對比 4.6 */
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 .dark .nd-prose a:not(:where(.nd-not-prose *)) {
-  color: #f0a060; /* 深色底上的亮橘，對比 > 7 */
+  color: #ff9a7d; /* 深色底上的亮橘，對比 > 7 */
 }
 /* 小標題裡的錨點連結：跟標題同色，不吃連結的橘色 */
 .nd-prose :is(h1, h2, h3, h4, h5, h6) a:not(:where(.nd-not-prose *)),
@@ -215,21 +180,9 @@ button[aria-label="Scroll to Top"] {
   color: inherit;
   text-decoration: none;
 }
-.nd-prose h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.nd-prose h2::before {
-  content: "";
-  flex: none;
-  width: 0.55em;
-  height: 0.55em;
-  background: var(--course, #e2782d);
-  border-radius: 50%;
-}
 .nd-prose blockquote {
-  border-left: 4px solid var(--course, #26304f);
+  border-left: 0;
+  border-radius: 6px;
 }
 /* 不要斜體（中文沒有真斜體，只會被硬拉歪）和英文彎引號 */
 .nd-prose blockquote {
@@ -255,13 +208,11 @@ button[aria-label="Scroll to Top"] {
 .nd-prose blockquote.callout-warn {
   --course: var(--rose);
   background: color-mix(in srgb, var(--rose) 14%, transparent);
-  border-left-color: var(--rose);
   padding: 0.6em 1em;
 }
 .nd-prose blockquote.callout-tip {
   --course: var(--gold);
   background: color-mix(in srgb, var(--gold) 14%, transparent);
-  border-left-color: var(--gold);
   padding: 0.6em 1em;
 }
 
@@ -281,7 +232,7 @@ button[aria-label="Scroll to Top"] {
   aspect-ratio: 1 / 1;
   object-fit: cover;
   margin: 0;
-  border: 2px solid hsl(var(--foreground));
+  border: 1px solid hsl(var(--foreground) / 0.25);
 }
 
 /* 打卡相簿（足跡地圖打卡照片）：一律方格排列，照片下面有地點說明 */
@@ -329,7 +280,7 @@ button[aria-label="Scroll to Top"] {
 
 /* Handle on hover */
 ::-webkit-scrollbar-thumb:hover {
-  background: #e2782d;
+  background: #ef5f3c;
 }
 
 /* ---------- 圖片燈箱（components/lightbox.tsx） ---------- */
@@ -337,7 +288,7 @@ button[aria-label="Scroll to Top"] {
   cursor: zoom-in;
 }
 .zoomable:focus-visible {
-  outline: 4px solid #d6a53c;
+  outline: 4px solid #f0b84a;
   outline-offset: 2px;
 }
 .photos img.zoomable {
@@ -347,7 +298,7 @@ button[aria-label="Scroll to Top"] {
 }
 .photos img.zoomable:hover {
   transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 #e2782d;
+  box-shadow: 6px 6px 0 #ef5f3c;
 }
 .lb-btn {
   flex: none;
@@ -355,49 +306,27 @@ button[aria-label="Scroll to Top"] {
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border: 4px solid #ebe7de;
-  box-shadow: 4px 4px 0 #ebe7de;
+  border: 4px solid #f6f9fa;
+  box-shadow: 4px 4px 0 #f6f9fa;
   transition:
     translate 0.1s,
     box-shadow 0.1s;
 }
 .lb-btn:hover {
   translate: 2px 2px;
-  box-shadow: 2px 2px 0 #ebe7de;
+  box-shadow: 2px 2px 0 #f6f9fa;
 }
 .lb-btn:focus-visible {
-  outline: 4px solid #d6a53c;
+  outline: 4px solid #f0b84a;
   outline-offset: 3px;
 }
-/* 換圖時一下 RGB 錯位＋撕裂 */
+/* 換圖時淡入 */
 .lb-glitch {
-  animation: lb-glitch 180ms steps(1) both;
+  animation: lb-fade 220ms ease both;
 }
-@keyframes lb-glitch {
-  0% {
-    transform: translateX(-14px) skewX(-8deg);
-    clip-path: inset(8% 0 52% 0);
-    filter: drop-shadow(-10px 0 #e2782d) drop-shadow(10px 0 #26304f);
-  }
-  25% {
-    transform: translateX(10px);
-    clip-path: inset(48% 0 12% 0);
-    filter: drop-shadow(8px 0 #e2782d) drop-shadow(-8px 0 #26304f);
-  }
-  50% {
-    transform: translateX(-5px);
-    clip-path: inset(0 0 30% 0);
-    filter: drop-shadow(-5px 0 #d6a53c) drop-shadow(5px 0 #26304f);
-  }
-  75% {
-    transform: translateX(3px);
-    clip-path: none;
-    filter: drop-shadow(2px 0 #e2782d);
-  }
-  100% {
-    transform: none;
-    clip-path: none;
-    filter: none;
+@keyframes lb-fade {
+  from {
+    opacity: 0;
   }
 }
 
@@ -440,12 +369,12 @@ button[aria-label="Scroll to Top"] {
   z-index: 100;
   overflow: hidden;
   pointer-events: none;
-  color: #ebe7de;
+  color: #f6f9fa;
 }
 #tarot-portal .tp-disc {
   position: absolute;
   border-radius: 50%;
-  background: #4cb8b0;
+  background: #3aa59b;
   will-change: transform;
 }
 #tarot-portal .tp-body {
@@ -461,7 +390,7 @@ button[aria-label="Scroll to Top"] {
   width: min(34vw, 180px);
   aspect-ratio: 3 / 5;
   border-radius: 4.3% / 2.6%;
-  box-shadow: 10px 10px 0 #1c2135;
+  box-shadow: 10px 10px 0 #22323a;
 }
 #tarot-portal.is-opening .tp-card {
   animation: tp-spin 0.85s cubic-bezier(0.3, 0.7, 0.2, 1) both;
@@ -475,7 +404,7 @@ button[aria-label="Scroll to Top"] {
   font-weight: 700;
 }
 #tarot-portal .tp-ok {
-  color: #d6a53c;
+  color: #f0b84a;
   opacity: 0;
 }
 #tarot-portal.is-closing .tp-ok {
@@ -492,7 +421,7 @@ button[aria-label="Scroll to Top"] {
   left: 50%;
   width: 18px;
   aspect-ratio: 1;
-  background: #d6a53c;
+  background: #f0b84a;
   clip-path: polygon(
     50% 0,
     62% 38%,
@@ -513,11 +442,11 @@ button[aria-label="Scroll to Top"] {
   transform: rotate(var(--a)) translateX(min(42vw, 320px)) scale(1);
 }
 #tarot-portal .tp-stars i:nth-child(3n) {
-  background: #ebe7de;
+  background: #f6f9fa;
   width: 12px;
 }
 #tarot-portal .tp-stars i:nth-child(3n + 1) {
-  background: #e2782d;
+  background: #ef5f3c;
   width: 14px;
   clip-path: circle(50%);
 }
@@ -533,11 +462,11 @@ button[aria-label="Scroll to Top"] {
 }
 @keyframes tp-glitch {
   0% {
-    filter: drop-shadow(-6px 0 #e2782d) drop-shadow(6px 0 #26304f);
+    filter: drop-shadow(-6px 0 #ef5f3c) drop-shadow(6px 0 #2b5c73);
     clip-path: inset(10% 0 55% 0);
   }
   30% {
-    filter: drop-shadow(6px 0 #e2782d) drop-shadow(-6px 0 #26304f);
+    filter: drop-shadow(6px 0 #ef5f3c) drop-shadow(-6px 0 #2b5c73);
     clip-path: inset(60% 0 8% 0);
   }
   60% {
@@ -546,119 +475,44 @@ button[aria-label="Scroll to Top"] {
   }
 }
 
-/* ---------- 導覽列：欄目滑過或所在頁時，底下刷出一條斜切色帶 ---------- */
+/* ---------- 導覽列：欄目滑過或所在頁時，底下畫一條線 ---------- */
 .nav-sec::before {
   content: "";
   position: absolute;
-  z-index: -1;
-  left: 2px;
-  right: 2px;
-  top: 78%;
-  bottom: 4%;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
   background: var(--c);
-  transform: skewX(-16deg) scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
 }
 .nav-sec:hover::before,
 .nav-sec[aria-current="page"]::before {
-  transform: skewX(-16deg) scaleX(1);
-}
-/* 色條移到字下方，所在頁面的編號改成跟文字同色才看得清楚 */
-.nav-sec[aria-current="page"] > span:first-child {
-  color: hsl(var(--foreground));
+  transform: scaleX(1);
 }
 
 /* ---------- 共用頁首（components/PageHeader.tsx） ---------- */
 .ph {
-  position: relative;
-  isolation: isolate;
-  container-type: inline-size;
-  min-height: 200px;
-  padding: 36px 0 28px;
-  margin-bottom: 28px;
-  border-bottom: 4px solid hsl(var(--foreground));
-  overflow: hidden;
+  padding: 28px 0 0;
+  margin-bottom: 40px;
 }
 .ph-code {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: hsl(var(--muted-foreground));
 }
 .ph-title {
-  margin: 6px 0 0;
-  font-weight: 900;
-  font-size: clamp(44px, 6vw, 76px);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-.ph-title::after {
-  content: "";
-  display: block;
-  width: 64px;
-  height: 6px;
-  margin-top: 16px;
-  background: var(--c);
-  transform: skewX(-16deg);
-}
-.ph-slab {
-  position: absolute;
-  z-index: -1;
-  right: -40px;
-  top: -20px;
-  bottom: -20px;
-  width: min(42cqw, 380px);
-  background: var(--navy);
-  transform: skewX(-12deg);
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: 44px;
-}
-.ph-slab::before {
-  content: "";
-  position: absolute;
-  left: 16px;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: var(--gold);
-}
-.ph-slab::after {
-  content: "";
-  position: absolute;
-  left: -34px;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  background: var(--c);
-}
-.ph-slab span {
-  transform: skewX(12deg);
-  font-family: var(--font-inter, "Inter"), sans-serif;
-  font-weight: 900;
-  font-style: italic;
-  /* 字越多越小，塞得進色塊 */
-  font-size: min(
-    84px,
-    calc((min(42cqw, 380px) - 100px) * 1.45 / var(--len, 4))
-  );
-  letter-spacing: -0.03em;
-  color: var(--navy);
-  -webkit-text-stroke: 2px rgba(239, 228, 200, 0.55);
-  paint-order: stroke fill;
-}
-@media (max-width: 640px) {
-  .ph-slab {
-    width: 36%;
-  }
-  .ph-slab span {
-    display: none;
-  }
+  margin: 4px 0 0;
+  font-weight: 500;
+  font-size: clamp(42px, 5vw, 64px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
-/* ---------- 大字選單：滑過時底下刷出一條斜切色帶（404 等頁共用） ---------- */
+/* ---------- 大字選單：滑過時底下畫一條線（404 等頁共用） ---------- */
 .sweep-menu {
   list-style: none;
   margin: 0;
@@ -689,7 +543,7 @@ button[aria-label="Scroll to Top"] {
 }
 .sweep-menu a:hover::before,
 .sweep-menu a:focus-visible::before {
-  transform: skewX(-16deg) scaleX(1);
+  transform: scaleX(1);
 }
 .sweep-menu .n {
   font-size: 12px;
@@ -697,11 +551,11 @@ button[aria-label="Scroll to Top"] {
   color: hsl(var(--muted-foreground));
 }
 .sweep-menu .t {
-  font-weight: 900;
+  font-weight: 500;
   font-size: clamp(24px, 2.8vw, 36px);
 }
 .sweep-menu .a {
-  font-weight: 900;
+  font-weight: 500;
   transition: translate 0.2s;
 }
 .sweep-menu a:hover .a {

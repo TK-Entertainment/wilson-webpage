@@ -15,11 +15,11 @@
   overflow-y: hidden;
   margin: 1.5em 0;
   padding: 0.75em 0.75em 0.75em 1em;
-  border-left: 4px solid #26304f;
+  border-left: 4px solid #2b5c73;
   -webkit-overflow-scrolling: touch;
 }
 .dark .katex-display {
-  border-left-color: #d6a53c;
+  border-left-color: #f0b84a;
 }
 .katex-display > .katex {
   padding: 0.1em 0;

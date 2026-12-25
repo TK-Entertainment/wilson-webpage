@@ -178,7 +178,7 @@ export function MeltingGDemo() {
           <line x1={x(tMin)} y1={y(gL(tMin))} x2={x(tMax)} y2={y(gL(tMax))} stroke="var(--orange)" strokeWidth={3} />
           <text x={x(222)} y={y(gL(222)) - 8} style={{ fontWeight: 800 }}>水（較陡）</text>
           <text x={x(217)} y={y(gS(217)) + 20} style={{ fontWeight: 800 }}>冰（較平）</text>
-          <line x1={x(T)} y1={Tp} x2={x(T)} y2={H - B} stroke="var(--navy)" strokeWidth={2} />
+          <line x1={x(T)} y1={Tp} x2={x(T)} y2={H - B} stroke="#5b8bd9" strokeWidth={2} />
           <circle cx={x(T)} cy={y(gS(T))} r={5} fill="var(--teal)" />
           <circle cx={x(T)} cy={y(gL(T))} r={5} fill="var(--orange)" />
         </svg>

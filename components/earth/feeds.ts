@@ -79,27 +79,27 @@ export const NAT: Record<
   string,
   { zh: string; tag: string; c: string; shape: "tri" | "dia" | "cir" | "sq" }
 > = {
-  wildfires: { zh: "野火", tag: "FIRE", c: "var(--orange)", shape: "tri" },
+  wildfires: { zh: "野火", tag: "野火", c: "var(--orange)", shape: "tri" },
   severeStorms: {
     zh: "強烈風暴",
-    tag: "STORM",
+    tag: "強烈風暴",
     c: "var(--teal)",
     shape: "dia",
   },
-  volcanoes: { zh: "火山", tag: "VOLC", c: "var(--rose)", shape: "tri" },
-  seaLakeIce: { zh: "海冰與湖冰", tag: "ICE", c: "var(--sky)", shape: "cir" },
-  floods: { zh: "洪水", tag: "FLOOD", c: "var(--sky)", shape: "sq" },
-  landslides: { zh: "山崩", tag: "SLIDE", c: "var(--gold)", shape: "sq" },
-  drought: { zh: "乾旱", tag: "DRY", c: "var(--gold)", shape: "sq" },
-  dustHaze: { zh: "沙塵與霾", tag: "DUST", c: "var(--gold)", shape: "cir" },
-  snow: { zh: "雪", tag: "SNOW", c: "var(--cream)", shape: "cir" },
-  tempExtremes: { zh: "極端溫度", tag: "TEMP", c: "var(--rose)", shape: "sq" },
-  waterColor: { zh: "水色異常", tag: "WATER", c: "var(--teal)", shape: "cir" },
-  earthquakes: { zh: "地震", tag: "EQ", c: "var(--orange)", shape: "cir" },
-  manmade: { zh: "人為事件", tag: "MAN", c: "var(--plum)", shape: "sq" },
+  volcanoes: { zh: "火山", tag: "火山", c: "var(--rose)", shape: "tri" },
+  seaLakeIce: { zh: "海冰與湖冰", tag: "海冰與湖冰", c: "var(--sky)", shape: "cir" },
+  floods: { zh: "洪水", tag: "洪水", c: "var(--sky)", shape: "sq" },
+  landslides: { zh: "山崩", tag: "山崩", c: "var(--gold)", shape: "sq" },
+  drought: { zh: "乾旱", tag: "乾旱", c: "var(--gold)", shape: "sq" },
+  dustHaze: { zh: "沙塵與霾", tag: "沙塵與霾", c: "var(--gold)", shape: "cir" },
+  snow: { zh: "雪", tag: "雪", c: "var(--cream)", shape: "cir" },
+  tempExtremes: { zh: "極端溫度", tag: "極端溫度", c: "var(--rose)", shape: "sq" },
+  waterColor: { zh: "水色異常", tag: "水色異常", c: "var(--teal)", shape: "cir" },
+  earthquakes: { zh: "地震", tag: "地震", c: "var(--orange)", shape: "cir" },
+  manmade: { zh: "人為事件", tag: "人為事件", c: "var(--plum)", shape: "sq" },
 };
 export const natOf = (c: string) =>
-  NAT[c] ?? { zh: c, tag: "EVT", c: "var(--cream)", shape: "cir" as const };
+  NAT[c] ?? { zh: c, tag: "其他", c: "var(--cream)", shape: "cir" as const };
 
 // GDACS 事件種類
 export const GD: Record<string, string> = {
@@ -307,7 +307,7 @@ export function toEvents(
     out.push({
       key: `eq:${q.id}`,
       kind: "eq",
-      tag: "EQ",
+      tag: "地震",
       lng: q.lng,
       lat: q.lat,
       time: q.time,
@@ -391,7 +391,7 @@ export function toEvents(
     out.push({
       key: `alert:${a.id}`,
       kind: "alert",
-      tag: "ALERT",
+      tag: "警報",
       lng: a.lng,
       lat: a.lat,
       time: a.to,

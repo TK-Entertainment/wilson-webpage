@@ -40,12 +40,11 @@ export default function NotesIndex({ tree }: { tree: typeof Tree }) {
 
   let i = 0;
   return (
-    <section className="nd-not-prose mt-12 border-t-4 border-foreground pt-6">
-      <p className="font-mono-label text-xs font-bold tracking-widest">{"// 筆記目錄"}</p>
+    <section className="nd-not-prose mt-10">
       {sections.map((section) => (
         <div key={section.name ?? "_"} className="mt-6">
           {section.name ? (
-            <p className="font-mono-label mb-4 border-b border-foreground/30 pb-1 text-sm font-bold tracking-widest">
+            <p className="mb-4 text-sm font-bold text-muted-foreground">
               {section.name}
             </p>
           ) : null}
@@ -57,7 +56,7 @@ export default function NotesIndex({ tree }: { tree: typeof Tree }) {
                   <div
                     role="heading"
                     aria-level={2}
-                    className="flex items-center gap-3 border-b-2 border-foreground pb-2 text-xl font-black"
+                    className="flex items-center gap-3 border-b border-foreground/25 pb-2 text-xl font-black"
                     style={group.color ? { borderColor: group.color } : undefined}
                   >
                     <span className="h-4 w-4 flex-none" style={{ background: group.color ?? fallback }} aria-hidden="true" />

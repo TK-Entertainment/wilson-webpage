@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import GlitchText from "@/components/glitchtext";
 import { closePortal } from "@/components/tarot/portal";
 import { tarotCards, type TarotCard } from "@/utils/tarot";
 import { minorCards, suits } from "@/utils/tarotMinor";
@@ -203,43 +202,17 @@ export default function TarotTable() {
   return (
     <div className="tarot relative isolate overflow-hidden">
       {/* 包浩斯幾何色塊：開場時滾進來、掉下來（方塊和橫條在手機上會壓到按鈕，手機版不顯示） */}
-      <div
-        className="tarot-shapes pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px]"
-        aria-hidden="true"
-      >
-        <span className="tarot-circle absolute -right-24 top-10 h-72 w-72 rounded-full bg-bh-red md:right-[6%] md:h-[22rem] md:w-[22rem]" />
-        <span className="tarot-tri absolute right-[38%] top-4 hidden h-28 w-32 bg-bh-blue md:block" />
-        <span className="tarot-square absolute max-sm:hidden right-[4%] top-[22rem] h-24 w-24 border-4 border-foreground bg-bh-yellow md:h-32 md:w-32" />
-        <span className="tarot-bar absolute max-sm:hidden -left-8 top-[34rem] h-4 w-56 bg-foreground md:top-[37rem] md:w-80" />
-        <span className="tarot-half absolute left-[42%] top-[24rem] hidden h-20 w-40 rounded-t-full bg-bh-purple md:block" />
-      </div>
-
       <header className="tarot-head">
-        <p className="font-mono-label text-sm font-bold">
-          <span className="bg-bh-purple px-1.5 py-0.5 text-white">RUN</span>{" "}
-          [04] 喝完茶の
-        </p>
-        <h1 className="mt-3 text-6xl font-black leading-none tracking-tighter sm:text-8xl">
-          <GlitchText text="來抽" />
-          <br />
-          <GlitchText text="一張牌" />
-        </h1>
+        <p className="text-muted-foreground">喝完茶の</p>
+        <h1 className="mt-1 text-5xl leading-tight sm:text-6xl">來抽一張牌</h1>
 
-        <div className="mt-8 max-w-xl border-4 border-foreground bg-bh-ink p-4 font-mono-label text-sm leading-relaxed text-bh-paper shadow-[8px_8px_0_#26304f] sm:text-base">
-          <p>
-            {"> 載入牌組 ............ "}
-            <span className="text-bh-yellow">{fullDeck.length} 張 OK</span>
-          </p>
-          <p className="opacity-70">{"> 靜下心，想一個問題"}</p>
+        <div className="mt-5 text-lg text-muted-foreground">
+          <p>靜下心，想一個問題。</p>
           <p aria-live="polite">
-            {"> "}
             {phase === "idle" && "選一種抽法開始"}
             {phase === "shuffling" && (
               <>
-                洗牌中{" "}
-                <span className="tarot-blink bg-bh-red px-1 text-white">
-                  BUSY
-                </span>
+                洗牌中
               </>
             )}
             {phase === "picking" &&
@@ -253,11 +226,9 @@ export default function TarotTable() {
             {phase === "reading" && !allOpen && "點牌，翻開它"}
             {phase === "reading" && allOpen && (
               <>
-                完成 <span className="text-bh-yellow">OK</span>
-                ，想再問一次就重新選
+                想再問一次就重新選
               </>
             )}
-            <span className="caret" aria-hidden="true" />
           </p>
         </div>
 
@@ -271,7 +242,7 @@ export default function TarotTable() {
                 disabled={phase === "shuffling"}
               >
                 <span className="tarot-mode-code font-mono-label">
-                  [{m.code}] {m.sub}
+                  {m.sub}
                 </span>
                 <span className="tarot-mode-t text-2xl sm:text-3xl">
                   {m.label}
@@ -404,7 +375,7 @@ export default function TarotTable() {
           className="flex items-center gap-4 pb-4 text-4xl font-black sm:text-5xl"
         >
           <span className="h-8 w-8 flex-none bg-bh-yellow" aria-hidden="true" />
-          <GlitchText text="整副牌" />
+          整副牌
         </h2>
         <button
           type="button"

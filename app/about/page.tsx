@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import type { ReactNode } from "react";
 import PageHeader from "@/components/PageHeader";
 import Archive, { type ArchiveTab } from "@/components/about/Archive";
 import { pageMetadata } from "@/utils/seo";
@@ -48,13 +48,13 @@ const TMDB_IMG = (size: string, f: string) => `https://image.tmdb.org/t/p/${size
 const STILLS = (fs: string[]) => fs.map((f) => TMDB_IMG("w780", `${f}.jpg`));
 const BOOK = (id: string) => ({ label: "博客來", url: `https://www.books.com.tw/products/${id}` });
 const ARCHIVE: ArchiveTab[] = [
-  { key: "books", kanji: "本", en: "BOOKS", items: [
+  { key: "books", label: "書", items: [
     { title: "被討厭的勇氣", sub: "岸見一郎、古賀史健", img: "/img/shelf/courage.webp", src: BOOK("0010653153") },
     { title: "牧羊少年奇幻之旅", sub: "保羅・科爾賀", img: "/img/shelf/alchemist.webp", src: BOOK("0011067603") },
     { title: "三體", sub: "劉慈欣", img: "/img/shelf/three-body.webp", href: "/blog/three-body-1", note: "寫過一篇讀後心得", src: BOOK("0010950747") },
     { title: "我的神鬼人生", sub: "李家維、廖宏霖", img: "/img/shelf/shengui.webp", src: BOOK("0010973965") },
   ] },
-  { key: "music", kanji: "音", en: "MUSIC", items: [
+  { key: "music", label: "歌", items: [
     { title: "W/X/Y", sub: "Tani Yuuki", spotify: "3ZnMe3b6WeuZislPMmCTZN", img: SPOTIFY_IMG("ab67616d00001e02e0d7f6e80ce383cb2ccef66d"), src: { label: "Spotify", url: "https://open.spotify.com/track/3ZnMe3b6WeuZislPMmCTZN" } },
     { title: "もう一度", sub: "Tani Yuuki", spotify: "40gt89icqkSFqWWfMlqagb", img: SPOTIFY_IMG("ab67616d00001e027d9d131027e15c39857682ce"), src: { label: "Spotify", url: "https://open.spotify.com/track/40gt89icqkSFqWWfMlqagb" } },
     { title: "スケッチ", sub: "あいみょん", spotify: "2HCw2hGOPVUim9RWk3wh0C", img: SPOTIFY_IMG("ab67616d00001e02ce2db1dfb891b878060d7cf3"), src: { label: "Spotify", url: "https://open.spotify.com/track/2HCw2hGOPVUim9RWk3wh0C" } },
@@ -67,7 +67,7 @@ const ARCHIVE: ArchiveTab[] = [
     { title: "アオイ", sub: "サカナクション", spotify: "73TEyhGLxixHAwzOdoamgV", img: SPOTIFY_IMG("ab67616d00001e026dd4b6207e6e3780e50a24d6"), src: { label: "Spotify", url: "https://open.spotify.com/track/73TEyhGLxixHAwzOdoamgV" } },
     { title: "怪獣", sub: "サカナクション", spotify: "7sMRDjjwsB7wQEBOkdfg0i", img: SPOTIFY_IMG("ab67616d00001e022337f03620420d4561c7e6c9"), src: { label: "Spotify", url: "https://open.spotify.com/track/7sMRDjjwsB7wQEBOkdfg0i" } },
   ] },
-  { key: "films", kanji: "映", en: "FILMS", items: [
+  { key: "films", label: "電影", items: [
     { title: "星際效應", sub: "", year: "2014", img: TMDB_IMG("w342", "v7Iib57HHgSEI9B7XYRF6qrs11T.jpg"), poster: TMDB_IMG("w500", "v7Iib57HHgSEI9B7XYRF6qrs11T.jpg"), stills: STILLS(["8sNiAPPYU14PUepFNeSNGUTiHW", "vgnoBSVzWAV9sNQUORaDGvDp7wx", "5XNQBqnBwPA9yT0jZ0p3s8bbLh0", "rAiYTfKGqDCRIIqo664sY9XZIvQ", "xJHokMbljvjADYdit5fK5VQsXEG"]), src: { label: "TMDB", url: "https://www.themoviedb.org/movie/157336" } },
     { title: "奧德賽", sub: "", year: "2026", img: TMDB_IMG("w342", "d7MiRRamaAe58DacYEo2ZgziBBv.jpg"), poster: TMDB_IMG("w500", "d7MiRRamaAe58DacYEo2ZgziBBv.jpg"), stills: STILLS(["mIi99BK2mDpLp2lGsa8jCBDFit4", "twiVn9oFXOVR0uoYgawyEBlnFu8", "r57L2UBLPKcHdZQYg8tagv9XqK2", "bulFtfy3oBQtCnAMSi7g6DSSds3", "nVBzWBqHTB3XD0iqWiJLfKLo5fq"]), src: { label: "TMDB", url: "https://www.themoviedb.org/movie/1368337" } },
     { title: "陽光女子合唱團", sub: "", year: "2025", img: TMDB_IMG("w342", "ryCanTADyAo7bqRr1aca2ThuTeE.jpg"), poster: TMDB_IMG("w500", "ryCanTADyAo7bqRr1aca2ThuTeE.jpg"), stills: STILLS(["5K8zQhHIr6GiOIpM18DWsgy2COv", "8EaZzuA6DKAAJbWp6aTdIDzomg9", "21iGd9XfqAZJskCQNY1Nv70ksCH", "sWNSeqyxm7WouDFUDhedRPbRwvs", "lfk1PMzrtlSATGPljEpmqUUyUd5"]), src: { label: "TMDB", url: "https://www.themoviedb.org/movie/1481955" } },
@@ -83,7 +83,7 @@ const ARCHIVE: ArchiveTab[] = [
     { title: "海洋奇緣", sub: "", year: "2016", img: TMDB_IMG("w342", "zyldaLGUo7oZpI9Z1bYPg59uPQw.jpg"), poster: TMDB_IMG("w500", "zyldaLGUo7oZpI9Z1bYPg59uPQw.jpg"), stills: STILLS(["qLVNZFHYUR6Li64He67SWl6BHQe", "iYLKMV7PIBtFmtygRrhSiyzcVsF", "rPCvRf72tkMCao9mRT99DYJUZLE", "oWU6dgu3RgdSZElkhbZuoPtkWAJ", "dJ9wwB7MlOw0i9Omsz1Qb25WlqG"]), src: { label: "TMDB", url: "https://www.themoviedb.org/movie/277834" } },
     { title: "海洋奇緣2", sub: "", year: "2024", img: TMDB_IMG("w342", "zKFLEeUTO0nGwcff5HPddwZPk1q.jpg"), poster: TMDB_IMG("w500", "zKFLEeUTO0nGwcff5HPddwZPk1q.jpg"), stills: STILLS(["vYqt6kb4lcF8wwqsMMaULkP9OEn", "zo8CIjJ2nfNOevqNajwMRO6Hwka", "tElnmtQ6yz1PjN1kePNl8yMSb59", "rVlwDjh8Fw8m6HVJR7KRWmRdPZl", "z6H78tQNcryTO4sgDjg8Knc6H9W"]), src: { label: "TMDB", url: "https://www.themoviedb.org/movie/1241982" } },
   ] },
-  { key: "drama", kanji: "劇", en: "DRAMA", items: [
+  { key: "drama", label: "劇", items: [
     { title: "如果我不曾見過太陽", sub: "", year: "2025", img: TMDB_IMG("w342", "rq3Zj093CdVXT47JeDfhGb6ogxQ.jpg"), poster: TMDB_IMG("w500", "rq3Zj093CdVXT47JeDfhGb6ogxQ.jpg"), stills: STILLS(["b9nrdh1VaspBckmaDwftW4mcOyC", "mTsft56kw9FpOBOeSv4Rx4Qly6a", "wYx2bYP0xlXlH5Du5XP6idJAqh2", "4IDPntce9HQyazyOFwaAzqqFZEv", "zA00C63k7aiZcM8ZpP38t9JNE1J"]), src: { label: "TMDB", url: "https://www.themoviedb.org/tv/241576" } },
     { title: "影后", sub: "", year: "2024", img: TMDB_IMG("w342", "y0CGjq8HeFJZ5iPXiUEJDZpf9op.jpg"), poster: TMDB_IMG("w500", "y0CGjq8HeFJZ5iPXiUEJDZpf9op.jpg"), stills: STILLS(["pYppQQIDK9AJDSskRYZNqvSnpVu", "sYf17GmFslAVxRZuWqA7ho8abNw", "okgPPVPX1yjwVFOqaT7c7GVoKzj", "onvmuMqsaIfbl17XFHnKzhYaJap", "ahcU6La7NkY0GRbAEe27sUuERq1"]), src: { label: "TMDB", url: "https://www.themoviedb.org/tv/245264" } },
     { title: "俗女養成記", sub: "", year: "2019", note: "第一、二季", img: TMDB_IMG("w342", "sHXT7wXvTttEsBaLVcpdrzBPuQi.jpg"), poster: TMDB_IMG("w500", "sHXT7wXvTttEsBaLVcpdrzBPuQi.jpg"), stills: STILLS(["v4oKm7cHJseFjlBjKmPCdj1PAZo", "6AxFWiVRRctvYDBywaVlDN6M3uR", "wdIJqry3xTD4uGeVnfOUJV0xLY0", "qKamtaAlj4kG5Dgxpry44bJs9I8"]), src: { label: "TMDB", url: "https://www.themoviedb.org/tv/92925" } },
@@ -112,31 +112,18 @@ const MERIDIAN = [
   { k: "年齡", v: "看起來 23 歲，其實才 15 歲" },
   { k: "生日", v: "不可知" },
   { k: "怪癖", v: "一隻不愛吃肉的狼；整天拿著地質錘到處找東西敲，有點破壞狂" },
-  { k: "配色", v: "這個網站的深藍、米白、金、橘、青綠，都是從他身上取的" },
 ];
 
 const LIKES = ["畫畫", "烹飪", "看劇", "看電影", "收藏書"];
 
-const SECTIONS = [
-  { href: "/blog", no: "01", label: "日常碎念", c: "var(--gold)" },
-  { href: "/docs", no: "02", label: "學習日常", c: "var(--teal)" },
-  { href: "/gallery", no: "03", label: "生活影像", c: "var(--orange)" },
-  { href: "/map", no: "04", label: "足跡地圖", c: "var(--sage)" },
-  { href: "/docs/research", no: "05", label: "研究", c: "var(--plum)" },
-];
-
-function Label({ children }: { children: string }) {
-  return (
-    <p className="font-mono-label text-xs font-bold tracking-widest text-muted-foreground">
-      {children}
-    </p>
-  );
+function Heading({ children }: { children: ReactNode }) {
+  return <h2 className="text-2xl font-black">{children}</h2>;
 }
 
 export default function AboutPage() {
   return (
     <main className="px-6 py-10 md:px-12">
-      <PageHeader code="[06] 來杯什麼都好の" title="關於我" en="ABOUT" color="var(--rose)" />
+      <PageHeader kicker="來杯什麼都好の" title="關於我" color="var(--rose)" />
 
       <p className="max-w-3xl text-2xl font-black leading-relaxed md:text-3xl">
         出生自台中豐原的平凡小孩，
@@ -144,22 +131,22 @@ export default function AboutPage() {
         內心永遠住著一個 <span className="about-mark">15 歲的小屁孩</span>。
       </p>
 
-      <div className="mt-12 grid gap-12 md:grid-cols-[minmax(0,1fr)_300px] md:gap-16">
-        <div className="flex flex-col gap-12">
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-12 md:grid-cols-[minmax(0,1fr)_300px] md:gap-16">
+        <div className="flex min-w-0 flex-col gap-14">
           <section>
-            <Label>{"// 01 為什麼讀地科"}</Label>
-            <div className="mt-3 border-t-4 border-foreground pt-4 text-lg leading-loose">
+            <Heading>為什麼讀地科</Heading>
+            <div className="mt-3 text-lg leading-loose">
               原因真的很多，但最主要的是——
               <strong className="font-black">我想用不同的角度，好好看看這個我生活的世界。</strong>
             </div>
           </section>
 
           <section>
-            <Label>{"// 02 喜歡的事"}</Label>
-            <div className="mt-3 border-t-4 border-foreground pt-4">
+            <Heading>喜歡的事</Heading>
+            <div className="mt-3">
               <ul className="flex flex-wrap gap-2">
                 {LIKES.map((x) => (
-                  <li key={x} className="border-2 border-foreground px-3 py-1 font-bold">
+                  <li key={x} className="rounded-full bg-muted px-4 py-1.5">
                     {x}
                   </li>
                 ))}
@@ -171,16 +158,18 @@ export default function AboutPage() {
           </section>
 
           <section>
-            <Label>{`// 03 近況（更新於 ${UPDATED}）`}</Label>
-            <dl className="mt-3 border-t-4 border-foreground">
+            <Heading>
+              近況 <span className="text-sm font-normal text-muted-foreground">{UPDATED} 更新</span>
+            </Heading>
+            <dl className="mt-3">
               {NOW.map((n) => (
                 <div key={n.k} className="grid grid-cols-[4.5rem_1fr] gap-4 border-b border-foreground/20 py-3">
-                  <dt className="font-mono-label text-sm font-bold text-[var(--rose)]">{n.k}</dt>
+                  <dt className="text-sm font-bold text-[var(--rose-t)]">{n.k}</dt>
                   <dd className="font-bold">{n.v}</dd>
                 </div>
               ))}
               <div className="grid grid-cols-[4.5rem_1fr] gap-4 border-b border-foreground/20 py-3">
-                <dt className="font-mono-label text-sm font-bold text-[var(--rose)]">在聽</dt>
+                <dt className="text-sm font-bold text-[var(--rose-t)]">在聽</dt>
                 <dd className="flex flex-col gap-2">
                   {MUSIC.map((m) => (
                     <div key={m.when} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -191,7 +180,7 @@ export default function AboutPage() {
                           href={a.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-bold underline decoration-[var(--rose)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--rose)]"
+                          className="font-bold underline decoration-[var(--rose)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--rose-t)]"
                         >
                           {a.name} ↗
                         </a>
@@ -203,39 +192,16 @@ export default function AboutPage() {
             </dl>
           </section>
           <section>
-            <Label>{"// 04 住在心裡的那隻狼"}</Label>
-            <div className="mt-3 grid gap-6 border-t-4 border-foreground pt-6 sm:grid-cols-[240px_minmax(0,1fr)]">
-              <figure className="mx-auto w-60 sm:w-full">
-                {/* 逐格動畫（6 格）；偏好減少動態時只顯示最後一格 */}
-                <div className="relative">
-                  <div
-                    className="absolute inset-x-3 bottom-2 top-8 -skew-x-6 bg-[var(--navy)] dark:bg-[#2f3a5e]"
-                    aria-hidden="true"
-                  />
-                  <picture>
-                    <source srcSet="/img/meridian/hammer-still.webp" media="(prefers-reduced-motion: reduce)" />
-                    <img
-                      src="/img/meridian/hammer.webp"
-                      alt="子午線 Meridian：戴圓框眼鏡和白色棒球帽的灰狼，揮地質錘敲石頭，敲下碎片後得意地笑"
-                      width={480}
-                      height={485}
-                      loading="lazy"
-                      className="relative block h-auto w-full"
-                    />
-                  </picture>
-                </div>
-                <figcaption className="mt-3 font-mono-label text-xs text-muted-foreground">
-                  {"// 今天也在找東西敲"}
-                </figcaption>
-              </figure>
+            <Heading>住在心裡的那隻狼</Heading>
+            <div className="mt-4">
               <div>
                 <p className="text-2xl font-black">
-                  子午線 <span className="font-mono-label text-base text-muted-foreground">MERIDIAN</span>
+                  子午線
                 </p>
                 <dl className="mt-3">
                   {MERIDIAN.map((m) => (
                     <div key={m.k} className="grid grid-cols-[3.5rem_1fr] gap-3 border-b border-foreground/20 py-2.5">
-                      <dt className="font-mono-label text-sm font-bold text-[var(--rose)]">{m.k}</dt>
+                      <dt className="text-sm font-bold text-[var(--rose-t)]">{m.k}</dt>
                       <dd className="text-sm font-bold leading-relaxed">{m.v}</dd>
                     </div>
                   ))}
@@ -245,32 +211,31 @@ export default function AboutPage() {
           </section>
 
           <section>
-            <Label>{"// 05 收藏庫：讀過的、在聽的、看過的、追過的"}</Label>
+            <Heading>收藏庫</Heading>
             <Archive tabs={ARCHIVE} />
           </section>
         </div>
 
         <aside className="flex flex-col gap-10 md:sticky md:top-24 md:self-start">
-          <div className="border-2 border-foreground p-5 shadow-[6px_6px_0_var(--rose)]">
-            <p className="font-mono-label text-xs font-bold tracking-widest">ID CARD</p>
-            <p className="mt-2 text-3xl font-black">威爾森</p>
+          <div className="">
+            <p className="text-3xl font-black">威爾森</p>
             <dl className="mt-4 flex flex-col gap-2 text-sm">
               <div className="flex gap-3">
-                <dt className="w-12 flex-none font-mono-label font-bold text-muted-foreground">來自</dt>
+                <dt className="w-12 flex-none font-bold text-muted-foreground">來自</dt>
                 <dd className="font-bold">台中豐原</dd>
               </div>
               <div className="flex gap-3">
-                <dt className="w-12 flex-none font-mono-label font-bold text-muted-foreground">現在</dt>
+                <dt className="w-12 flex-none font-bold text-muted-foreground">現在</dt>
                 <dd className="font-bold">臺灣師範大學地球科學系</dd>
               </div>
               <div className="flex gap-3">
-                <dt className="w-12 flex-none font-mono-label font-bold text-muted-foreground">找我</dt>
+                <dt className="w-12 flex-none font-bold text-muted-foreground">找我</dt>
                 <dd>
                   <a
                     href="https://instagram.com/sleepy__wilson"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold underline decoration-[var(--rose)] decoration-2 underline-offset-4 hover:text-[var(--rose)]"
+                    className="font-bold underline decoration-[var(--rose)] decoration-2 underline-offset-4 hover:text-[var(--rose-t)]"
                   >
                     IG @sleepy__wilson
                   </a>
@@ -278,27 +243,6 @@ export default function AboutPage() {
               </div>
             </dl>
           </div>
-
-          <nav aria-label="網站分區">
-            <Label>{"// 在這裡逛逛"}</Label>
-            <ul className="mt-3 border-t-4 border-foreground">
-              {SECTIONS.map((s) => (
-                <li key={s.href}>
-                  <Link
-                    href={s.href}
-                    className="group flex items-center gap-3 border-b border-foreground/20 py-3 font-bold"
-                  >
-                    <span className="h-3 w-3 flex-none" style={{ background: s.c }} aria-hidden="true" />
-                    <span className="font-mono-label text-xs text-muted-foreground">{s.no}</span>
-                    <span className="split-hover">{s.label}</span>
-                    <span className="ml-auto transition-transform group-hover:translate-x-1" aria-hidden="true">
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
         </aside>
       </div>
     </main>

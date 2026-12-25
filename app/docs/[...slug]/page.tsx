@@ -12,7 +12,6 @@ import { DocsPage } from "next-docs-ui/page";
 import { findNeighbour, getTableOfContents } from "next-docs-zeta/server";
 import { notFound } from "next/navigation";
 import { Content } from "@/components/content";
-import GlitchText from "@/components/glitchtext";
 import ReadingProgress from "@/components/ReadingProgress";
 import { readingTimeLabel } from "@/utils/readingtime";
 import { pageMetadata } from "@/utils/seo";
@@ -43,27 +42,26 @@ export default async function Page(props: Props) {
 
   return (
     <DocsPage toc={toc} footer={neighbour}>
-      <ReadingProgress color={course} />
+      {(params.slug ?? []).length > 0 ? <ReadingProgress color={course} /> : null}
       <MDXContent>
         {(params.slug ?? []).length === 0 ? (
           <div className="nd-not-prose">
             <PageHeader
-              code="[02] 來杯咖啡の"
+              kicker="來杯咖啡の"
               title="學習日常"
-              en="COFFEE"
               color="var(--teal)"
             />
           </div>
         ) : (
           <h1 className="font-black">
-            <GlitchText text={page.title} />
+            {page.title}
           </h1>
         )}
         {(params.slug ?? []).length === 0 ? (
           <></>
         ) : (
-          <p className="nd-not-prose -mt-4 mb-8 font-mono-label text-sm font-bold text-bh-blue dark:text-bh-yellow">
-            閱讀時間 // {readingTimeLabel(page.body.raw)}
+          <p className="nd-not-prose -mt-4 mb-8 text-sm text-muted-foreground">
+            {readingTimeLabel(page.body.raw)}
           </p>
         )}
         <div

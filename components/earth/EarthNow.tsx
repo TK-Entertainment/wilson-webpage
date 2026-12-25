@@ -431,10 +431,9 @@ export default function EarthNow() {
         {/* ---- 頂部狀態列 ---- */}
         <div className="en-hud font-mono-label">
           <span className="live">
-            <i aria-hidden="true" /> LIVE
+            <i aria-hidden="true" /> 即時
           </span>
-          <span>UTC {clock}</span>
-          <span>TPE {now ? tpe(now, false) : "--:--"}</span>
+                    <span>台北 {now ? tpe(now, false) : "--:--"}</span>
           <span className="feeds">
             {feeds.map((f) => (
               <span
@@ -444,7 +443,7 @@ export default function EarthNow() {
               >
                 <i aria-hidden="true" />
                 {f.k}
-                <em>{f.s === "ok" ? f.n : f.s === "loading" ? "…" : "ERR"}</em>
+                <em>{f.s === "ok" ? f.n : f.s === "loading" ? "…" : "抓不到"}</em>
               </span>
             ))}
           </span>
@@ -457,10 +456,6 @@ export default function EarthNow() {
           {/* ---- 主螢幕：世界地圖 ---- */}
           <div className="en-main">
             <div className="en-frame">
-              <span className="en-lbl tl font-mono-label">MAIN // WORLD</span>
-              <span className="en-lbl br font-mono-label">
-                {nOk}/3 FEEDS ONLINE
-              </span>
               <div className="en-scroll" ref={scroller}>
                 <svg
                   viewBox={`0 0 ${W} ${H}`}
@@ -499,7 +494,7 @@ export default function EarthNow() {
                       <line x1={0} x2={0} y1={16} y2={H * 2} />
                       <Corners x={0} y={0} s={12} c={lvl.c} w={1.6} />
                       <text x={16} y={-14} fill={lvl.c}>
-                        {camNo ? `TGT-${pad(camNo)}` : "TGT-USR"} {lvl.en}
+                        {lvl.zh}
                       </text>
                     </g>
                   ) : null}
@@ -623,7 +618,7 @@ export default function EarthNow() {
             <section className="en-log">
               <div className="en-loghead">
                 <h2>
-                  <span className="no font-mono-label">LOG</span>事件紀錄
+                  事件紀錄
                 </h2>
                 <div className="tabs font-mono-label" role="tablist">
                   {(
@@ -659,23 +654,23 @@ export default function EarthNow() {
                         }}
                         onClick={() => pickAndScroll(e.key)}
                       >
-                        <span className="ts">[{tpe(e.time)}]</span>
+                        <span className="ts">{tpe(e.time)}</span>
                         <span className="lvl">
-                          {LEVEL[e.level].en.padEnd(8, " ")}
+                          {LEVEL[e.level].zh}
                         </span>
                         <span className="tag">{e.tag}</span>
                         <span className="msg">{e.title}</span>
                         {updated &&
                         updated - e.time < REFRESH * 2 &&
                         e.time <= updated ? (
-                          <span className="new">NEW</span>
+                          <span className="new">新</span>
                         ) : null}
                       </button>
                     </li>
                   ))
                 ) : (
                   <li className="empty">
-                    &gt; {nOk ? "沒有符合的事件" : "loading⋯"}_
+                    {nOk ? "沒有符合的事件" : "載入中⋯⋯"}
                   </li>
                 )}
               </ol>
@@ -685,17 +680,10 @@ export default function EarthNow() {
           {/* ---- 右側：鏡頭＋重點 ---- */}
           <aside className="en-side" style={{ ["--c" as string]: lvl.c }}>
             <div className="en-cam">
-              <span className="en-lbl tl font-mono-label">
-                <i className="rec" aria-hidden="true" />
-                CAM-{camNo ? pad(camNo) : "USR"}
-              </span>
               <span className="en-lbl tr font-mono-label">
                 {focus
                   ? `${focus.lat.toFixed(1)}°${focus.lat >= 0 ? "N" : "S"} ${Math.abs(focus.lng).toFixed(1)}°${focus.lng >= 0 ? "E" : "W"}`
                   : ""}
-              </span>
-              <span className="en-lbl br font-mono-label">
-                ZOOM ×{(W / CAM_W).toFixed(0)}
               </span>
               <svg
                 key={focus?.key ?? "none"}
@@ -731,11 +719,9 @@ export default function EarthNow() {
                   </g>
                 ) : null}
               </svg>
-              <span className="en-noise" aria-hidden="true" />
-              <span className="en-scan" aria-hidden="true" />
               {!focus ? (
                 <p className="en-camwait font-mono-label">
-                  NO SIGNAL — 等資料進來⋯⋯
+                  等資料進來⋯⋯
                 </p>
               ) : null}
             </div>
@@ -744,14 +730,12 @@ export default function EarthNow() {
               <div className="en-focus" key={focus.key}>
                 <p className="font-mono-label head">
                   <b className="lv">{lvl.zh}</b>
-                  <span>{lvl.en}</span>
                   <span className="dim">
                     {focus.tag}・{ago(focus.time, now || focus.time)}
                   </span>
                 </p>
                 <h3>{focus.title}</h3>
                 <p className="why">
-                  <span className="font-mono-label">&gt; 為什麼要看：</span>
                   {focus.why}
                 </p>
                 <dl>
@@ -769,7 +753,7 @@ export default function EarthNow() {
                     target="_blank"
                     className="font-mono-label more"
                   >
-                    → 原始資料
+                    原始資料 ↗
                   </a>
                 ) : null}
               </div>
@@ -779,12 +763,12 @@ export default function EarthNow() {
             <div className="en-queue">
               <p className="font-mono-label head">
                 <span>
-                  {manual ? "手動鎖定" : paused ? "巡邏暫停" : "自動巡邏"}・重點{" "}
+                  {manual ? "你選的" : paused ? "已暫停" : "輪流看"}・重點{" "}
                   {queue.length} 件
                 </span>
                 {manual || paused ? (
                   <button type="button" onClick={resume}>
-                    ▶ 恢復巡邏
+                    ▶ 繼續
                   </button>
                 ) : (
                   <button type="button" onClick={() => setPaused(true)}>

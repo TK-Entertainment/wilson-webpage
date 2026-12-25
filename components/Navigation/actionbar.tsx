@@ -40,17 +40,17 @@ const Actionbar: FC<ActionbarProps> = ({
         {pathname === "/blog" || pathname.startsWith("/blog/tags") ? (
           <button
             onClick={() => showTagMenuHandler()}
-            className="flex flex-col rounded-2xl px-2 py-1 transition-all hover:bg-accent hover:drop-shadow-normal active:scale-95"
+            className="flex flex-col rounded-lg px-2 py-1 transition-colors hover:bg-accent"
           >
             {showTagMenu ? (
               <div className={`md:nd-hidden text-sm opacity-60 text-left`}>
                 <FontAwesomeIcon icon={faArrowLeft} className="mr-2" />
-                點此回到文章列表
+                回到文章
               </div>
             ) : (
               <div className={`md:nd-hidden text-sm opacity-60 text-left`}>
                 <FontAwesomeIcon icon={faBars} className="mr-2" />
-                點此查看所有標籤
+                標籤
               </div>
             )}
             <div className="flex flex-row">
@@ -66,11 +66,7 @@ const Actionbar: FC<ActionbarProps> = ({
                       &nbsp;/&nbsp;標籤
                     </p>
                   </>
-                ) : (
-                  <p className={`font-bold text-2xl text-left`}>
-                    來杯好茶の日常碎念
-                  </p>
-                )}
+                ) : null}
               </div>
               <div className="flex flex-row">
                 {pathname.startsWith("/blog/tags") ? (
@@ -90,12 +86,12 @@ const Actionbar: FC<ActionbarProps> = ({
             <Link
               href="/blog"
               aria-label="回到日常碎念"
-              className="flex flex-col rounded-2xl px-2 py-1 transition-all hover:bg-accent hover:drop-shadow-normal active:scale-95"
+              className="flex flex-col rounded-lg px-2 py-1 transition-colors hover:bg-accent"
             >
               <div className="max-[480px]:hidden">
                 <div className="text-sm opacity-60">
                   <FontAwesomeIcon icon={faArrowLeft} className="mr-2" />
-                  點此回到文章列表
+                  回到文章
                 </div>
                 <div className="font-bold text-2xl flex flex-row">
                   <p className="font-normal max-md:text-base max-md:items-end max-md:mt-auto opacity-70">
@@ -121,7 +117,7 @@ const Actionbar: FC<ActionbarProps> = ({
               onClick={() => {
                 if (onOpenToc) onOpenToc();
               }}
-              className="min-[480px]:hidden rounded-2xl px-2 py-1 transition-all hover:bg-accent hover:drop-shadow-normal active:scale-95"
+              className="min-[480px]:hidden rounded-lg px-2 py-1 transition-colors hover:bg-accent"
             >
               <FontAwesomeIcon icon={faBars} className="text-3xl" />
             </button>

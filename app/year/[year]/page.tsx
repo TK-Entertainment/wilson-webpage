@@ -32,11 +32,7 @@ const fmtWords = (n: number) =>
   n >= 10000 ? `${(n / 10000).toFixed(1)}` : n.toLocaleString("zh-TW");
 
 function Label({ children }: { children: string }) {
-  return (
-    <p className="font-mono-label text-xs font-bold tracking-widest text-muted-foreground">
-      {children}
-    </p>
-  );
+  return <h2 className="text-2xl font-black">{children}</h2>;
 }
 
 export default async function YearPage({
@@ -61,7 +57,7 @@ export default async function YearPage({
 
   return (
     <main className="px-6 py-10 md:px-12">
-      <PageHeader code="[YR] 一整年的" title={`${year} 年度回顧`} en="YEAR" color="var(--gold)" />
+      <PageHeader title={`${year} 年度回顧`} color="var(--gold)" />
 
       {years.length > 1 ? (
         <nav className="yr-years font-mono-label" aria-label="選擇年份">
@@ -84,7 +80,7 @@ export default async function YearPage({
       </section>
 
       <section className="yr-sec">
-        <Label>{"// 01 每個月在忙什麼"}</Label>
+        <Label>{"每個月在忙什麼"}</Label>
         <div className="yr-months" role="img" aria-label={`${year} 每月新增的筆記、碎念、打卡、相簿數`}>
           {s.months.map((m) => {
             const total = KINDS.reduce((n, k) => n + m[k], 0);
@@ -124,7 +120,7 @@ export default async function YearPage({
 
       {s.courses.length ? (
         <section className="yr-sec">
-          <Label>{"// 02 筆記都寫了哪些課"}</Label>
+          <Label>{"筆記都寫了哪些課"}</Label>
           <ul className="yr-courses">
             {s.courses.map((c) => (
               <li key={c.folder} style={{ ["--c" as string]: c.color }}>
@@ -143,7 +139,7 @@ export default async function YearPage({
       ) : null}
 
       <section className="yr-sec">
-        <Label>{"// 03 走過的縣市"}</Label>
+        <Label>{"走過的縣市"}</Label>
         {s.counties.length ? (
           <ul className="yr-counties">
             {s.counties.map((c) => (
@@ -159,7 +155,7 @@ export default async function YearPage({
       </section>
 
       <p className="yr-foot font-mono-label">
-        {"// 數字由網站資料自動計算；筆記以第一次放上網站的日期為準"}
+        筆記的日期是第一次放上網站的那天。
       </p>
     </main>
   );

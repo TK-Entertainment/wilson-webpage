@@ -30,8 +30,8 @@ export default function TagSidebar({ activeTag }: { activeTag?: string }) {
         <span className="ml-auto font-mono-label text-xs">{blogCount}</span>
       </Link>
       <div>
-        <p className="mb-2 border-b-2 border-foreground pb-1 font-mono-label text-xs font-bold tracking-widest">
-          {"// TOPICS"}
+        <p className="mb-2 border-b border-foreground/25 pb-1 text-sm font-bold">
+          主題
         </p>
         {topicTags.map(([topic, count]) => (
           <Link
@@ -51,8 +51,8 @@ export default function TagSidebar({ activeTag }: { activeTag?: string }) {
         ))}
       </div>
       <div>
-        <p className="mb-2 border-b-2 border-foreground pb-1 font-mono-label text-xs font-bold tracking-widest">
-          {"// TAGS"}
+        <p className="mb-2 border-b border-foreground/25 pb-1 text-sm font-bold">
+          標籤
         </p>
         <div className="flex flex-wrap gap-x-3 gap-y-1 font-mono-label text-xs font-bold">
           {nonTopicTags.map(([tag]) => (

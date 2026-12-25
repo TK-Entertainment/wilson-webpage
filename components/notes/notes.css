@@ -1,9 +1,9 @@
-/* 筆記互動元件（心智圖、互動圖）共用樣式，配色沿用網站的 Meridian 變數 */
+/* 筆記互動元件（心智圖、互動圖）共用樣式，配色沿用網站的變數 */
 
 /* ───────── 心智圖（由上往下：根 → 分支欄 → 子項） ───────── */
 .mm-wrap {
   margin: 1.75rem 0;
-  border: 2px solid hsl(var(--foreground));
+  border: 1px solid hsl(var(--foreground) / 0.25);
   background: hsl(var(--card));
 }
 .mm-inner {
@@ -24,7 +24,7 @@
   background: var(--navy);
   color: var(--cream);
   text-align: center;
-  font-weight: 900;
+  font-weight: 500;
   font-size: 1.05rem;
   line-height: 1.35;
 }
@@ -38,7 +38,7 @@
   left: 50%;
   bottom: -1rem;
   height: 1rem;
-  border-left: 2px solid hsl(var(--foreground));
+  border-left: 1px solid hsl(var(--foreground) / 0.25);
 }
 .mm-cols {
   position: relative;
@@ -47,7 +47,7 @@
   gap: 1.5rem 0.9rem;
   margin-top: 1rem;
   padding-top: 1rem;
-  border-top: 2px solid hsl(var(--foreground));
+  border-top: 1px solid hsl(var(--foreground) / 0.25);
 }
 .mm-col {
   position: relative;
@@ -68,7 +68,7 @@
   position: relative;
   padding: 0.4rem 1.9rem 0.4rem 0.6rem;
   background: var(--mm-c);
-  color: #1c2135;
+  color: #22323a;
   font-weight: 800;
   line-height: 1.35;
 }
@@ -94,10 +94,10 @@
   min-width: 1.3rem;
   height: 1.3rem;
   padding: 0 0.2rem;
-  border: 1.5px solid #1c2135;
+  border: 1.5px solid #22323a;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.55);
-  color: #1c2135;
+  color: #22323a;
   font-size: 0.7rem;
   font-weight: 800;
   line-height: 1;
@@ -140,7 +140,7 @@
 /* ───────── 互動圖 ───────── */
 .ix-wrap {
   margin: 1.75rem 0;
-  border: 2px solid hsl(var(--foreground));
+  border: 1px solid hsl(var(--foreground) / 0.25);
   background: hsl(var(--card));
 }
 .ix-head {
@@ -153,7 +153,7 @@
   color: var(--cream);
 }
 .ix-head b {
-  font-weight: 900;
+  font-weight: 500;
 }
 .ix-head span {
   font-size: 0.78rem;
@@ -203,7 +203,7 @@
 }
 .ix-btn {
   padding: 0.25rem 0.65rem;
-  border: 2px solid hsl(var(--foreground));
+  border: 1px solid hsl(var(--foreground) / 0.25);
   background: hsl(var(--background));
   color: hsl(var(--foreground));
   font-weight: 800;
@@ -213,7 +213,7 @@
 .ix-btn[aria-pressed="true"] {
   background: var(--orange);
   border-color: var(--orange);
-  color: #1c2135;
+  color: #22323a;
 }
 .ix-readout {
   border-left: 4px solid var(--gold);
@@ -226,7 +226,7 @@
   font-weight: 800;
 }
 .ix-verdict {
-  font-weight: 900;
+  font-weight: 500;
   font-size: 1rem;
 }
 .ix-note {
@@ -237,7 +237,7 @@
 /* ───────── 邏輯心智圖 ───────── */
 .lm-wrap {
   margin: 1.75rem 0;
-  border: 2px solid hsl(var(--foreground));
+  border: 1px solid hsl(var(--foreground) / 0.25);
   background: hsl(var(--card));
 }
 .lm-bar {
@@ -247,7 +247,7 @@
   gap: 0.5rem;
   padding: 0.45rem 0.75rem;
   border-bottom: 1px solid hsl(var(--foreground) / 0.25);
-  font-weight: 900;
+  font-weight: 500;
   font-size: 0.9rem;
 }
 .lm-scroll {
@@ -303,7 +303,7 @@
 }
 .lm-core .lm-label {
   font-size: 1.05rem;
-  font-weight: 900;
+  font-weight: 500;
 }
 .lm-sub {
   margin-top: 0.2rem;
@@ -325,7 +325,7 @@
   border: none;
   background: none;
   color: inherit;
-  font-weight: 900;
+  font-weight: 500;
   font-size: 0.8rem;
   opacity: 0.55;
   cursor: pointer;
@@ -368,7 +368,7 @@
 /* ───────── 自繪示意圖 ───────── */
 .fg-wrap {
   margin: 1.5rem 0;
-  border: 2px solid hsl(var(--foreground));
+  border: 1px solid hsl(var(--foreground) / 0.25);
   background: hsl(var(--card));
   padding: 0.75rem 0.75rem 0;
 }

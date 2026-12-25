@@ -4,7 +4,7 @@
 //
 // - 使用 next 內建的 @vercel/og（satori + resvg），不需要額外安裝套件
 // - 中文字型：優先讀環境變數 OG_FONT（本機 .ttf/.otf 路徑），
-//   否則從 Google Fonts 下載 Noto Sans TC 子集；都拿不到時改產生只有幾何圖形與英文的卡片
+//   否則從 Google Fonts 下載 Noto Sans TC 子集；都拿不到時改產生英文卡片
 // - 任何錯誤都不會中斷建置
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -17,80 +17,56 @@ const require = createRequire(import.meta.url);
 
 // 跟網站同一組配色（首頁 v8）
 const C = {
-  paper: "#ebe7de",
-  ink: "#1c2135",
-  navy: "#26304f",
-  cream: "#efe4c8",
-  gold: "#d6a53c",
-  orange: "#e2782d",
-  teal: "#4cb8b0",
+  paper: "#f6f9fa",
+  ink: "#22323a",
+  navy: "#2b5c73",
+  cream: "#f4f8f8",
+  gold: "#f0b84a",
+  orange: "#ef5f3c",
+  teal: "#3aa59b",
   soft: "#6b6a64",
 };
 
 const SECTIONS = {
   blog: {
-    no: "01",
     label: "來杯好茶の日常碎念",
-    latin: "TEA // DAILY NOTES",
     description: "來杯好茶，聊聊生活裡的大小事。",
     color: C.gold,
-    ghost: "TEA",
   },
   docs: {
-    no: "02",
     label: "來杯咖啡の學習日常",
-    latin: "COFFEE // STUDY NOTES",
     description: "來杯咖啡，記下上課筆記與學習心得。",
     color: C.teal,
-    ghost: "COFFEE",
   },
   gallery: {
-    no: "03",
     label: "來杯果汁の生活影像",
-    latin: "JUICE // GALLERY",
     description: "來杯果汁，收藏生活裡的照片與影片。",
     color: C.orange,
-    ghost: "JUICE",
   },
   map: {
-    no: "04",
     label: "帶著飲料出門の足跡地圖",
-    latin: "FOOTPRINTS // MAP",
-    description: "去過的地方、生活裡有趣的點，一個一個打卡，把版圖慢慢點亮。",
+    description: "去過的地方。",
     color: C.teal,
-    ghost: "MAP",
   },
   about: {
-    no: "06",
     label: "關於我",
-    latin: "ABOUT // WILSON",
     description: "出生自台中豐原的平凡小孩，內心永遠住著一個 15 歲的小屁孩。",
-    color: "#c98b84",
-    ghost: "ABOUT",
+    color: "#e0858d",
   },
   earth: {
-    no: "EA",
     label: "今日地球",
-    latin: "EARTH // NOW",
-    description: "此刻地球上正在發生的事：即時地震、野火與風暴、全球災害警報。",
+    description: "現在哪裡有地震、野火和颱風。",
     color: C.teal,
-    ghost: "EARTH",
   },
   stars: {
-    no: "KS",
     label: "知識星圖",
-    latin: "KNOWLEDGE // SKY",
-    description: "四門地科課的 470 個名詞散成一片星空，跨科相關的概念連成星座。",
-    color: "#d6a53c",
-    ghost: "STARS",
+    description: "地科課的名詞連成一片星空。",
+    color: "#f0b84a",
   },
   year: {
-    no: "YR",
     label: "年度回顧",
-    latin: "YEAR // IN REVIEW",
-    description: "這一年寫了幾篇、去了哪裡，網站自己算給你看。",
+    description: "這一年寫了幾篇、去了哪裡。",
     color: C.gold,
-    ghost: "YEAR",
   },
 };
 
@@ -165,70 +141,6 @@ const svg = (w, hgt, ...children) => ({
 });
 const shape = (type, props) => ({ type, props });
 
-function geometry(color, ghost) {
-  // 右側：跟首頁一樣的斜切深藍色塊＋金線＋橘條，色塊裡放 ○□△ 與淡淡的英文大字
-  return h(
-    "div",
-    { position: "absolute", right: 0, top: 0, width: 600, height: 630 },
-    svg(
-      600,
-      630,
-      shape("polygon", { points: "232,0 272,0 112,630 72,630", fill: C.orange }),
-      shape("polygon", { points: "300,0 600,0 600,630 140,630", fill: C.navy }),
-      shape("polygon", { points: "352,0 360,0 200,630 192,630", fill: C.gold }),
-      shape("circle", {
-        cx: 432,
-        cy: 92,
-        r: 20,
-        fill: "none",
-        stroke: C.orange,
-        "stroke-width": 5,
-      }),
-      shape("rect", {
-        x: 474,
-        y: 72,
-        width: 40,
-        height: 40,
-        fill: "none",
-        stroke: C.cream,
-        "stroke-width": 5,
-      }),
-      shape("polygon", {
-        points: "556,72 579,112 533,112",
-        fill: "none",
-        stroke: color,
-        "stroke-width": 5,
-        "stroke-linejoin": "round",
-      }),
-    ),
-    h(
-      "div",
-      {
-        position: "absolute",
-        right: 46,
-        bottom: 40,
-        fontFamily: "Mono",
-        fontSize: ghost.length > 4 ? 104 : 136,
-        fontWeight: 700,
-        color: "#323d63",
-        transform: "skewX(-12deg)",
-        letterSpacing: -4,
-      },
-      ghost,
-    ),
-  );
-}
-
-function logo() {
-  return svg(
-    72,
-    24,
-    shape("circle", { cx: 10, cy: 12, r: 10, fill: C.orange }),
-    shape("rect", { x: 26, y: 2, width: 20, height: 20, fill: C.gold }),
-    shape("polygon", { points: "61,2 72,22 50,22", fill: C.ink }),
-  );
-}
-
 function trimText(text, max) {
   const chars = [...(text ?? "")];
   return chars.length > max
@@ -236,18 +148,12 @@ function trimText(text, max) {
     : chars.join("");
 }
 
-function card({ color, ghost, kicker, title, lines, accent, description, footer, cjk }) {
+function card({ color, title, lines, description, cjk }) {
   const t = trimText(title, 36);
   const len = [...t].length;
   const titleSize = lines ? 104 : len <= 6 ? 92 : len <= 10 ? 60 : len <= 18 ? 56 : 50;
-  // lines：指定斷行；accent：最後一行的最後幾個字改成金色（首頁的「札記」）
   const rows = lines ?? [t];
-  const row = (r, i) => {
-    const last = i === rows.length - 1 && accent;
-    const head = last ? [...r].slice(0, -accent).join("") : r;
-    const tail = last ? [...r].slice(-accent).join("") : "";
-    return h("div", { flexWrap: "wrap" }, head, tail ? h("span", { color: C.gold }, tail) : []);
-  };
+  const row = (r) => h("div", { flexWrap: "wrap" }, r);
   return h(
     "div",
     {
@@ -258,15 +164,15 @@ function card({ color, ghost, kicker, title, lines, accent, description, footer,
       color: C.ink,
       fontFamily: cjk ? "TC, Mono" : "Mono",
     },
-    geometry(color, ghost),
+    h("div", { position: "absolute", left: 0, bottom: 0, width: 1200, height: 18, background: color }),
     h(
       "div",
       {
         position: "absolute",
         left: 72,
         top: 64,
-        width: 600,
-        height: 506,
+        width: 1056,
+        height: 480,
         flexDirection: "column",
         justifyContent: "space-between",
       },
@@ -276,30 +182,9 @@ function card({ color, ghost, kicker, title, lines, accent, description, footer,
         h(
           "div",
           {
-            fontFamily: "Mono",
-            fontSize: 24,
-            fontWeight: 700,
-            letterSpacing: 2,
-            alignItems: "center",
-            color: C.ink,
-          },
-          h("div", {
-            width: 34,
-            height: 14,
-            background: color,
-            marginRight: 14,
-            transform: "skewX(-16deg)",
-          }),
-          kicker,
-        ),
-        h(
-          "div",
-          {
-            marginTop: 28,
             fontSize: titleSize,
-            fontWeight: 900,
-            lineHeight: 1.12,
-            letterSpacing: -2,
+            fontWeight: 500,
+            lineHeight: 1.25,
             flexDirection: "column",
           },
           rows.map(row),
@@ -321,16 +206,13 @@ function card({ color, ghost, kicker, title, lines, accent, description, footer,
       h(
         "div",
         {
-          borderTop: `5px solid ${C.ink}`,
-          paddingTop: 18,
-          fontFamily: "Mono",
           fontSize: 22,
           fontWeight: 700,
           alignItems: "center",
           justifyContent: "space-between",
         },
-        h("div", { alignItems: "center" }, logo(), h("div", { marginLeft: 16 }, "WILSON.TRYGONG.UK")),
-        h("div", { color: C.soft }, footer ?? ""),
+        h("div", {}, "威爾森的生活札記"),
+        h("div", { color: C.soft }, "wilson.trygong.uk"),
       ),
     ),
   );
@@ -406,11 +288,6 @@ async function loadFonts(allText) {
       fonts.push(
         {
           name: "TC",
-          data: await googleFont("Noto+Sans+TC", 900, chunk),
-          weight: 900,
-        },
-        {
-          name: "TC",
           data: await googleFont("Noto+Sans+TC", 500, chunk),
           weight: 500,
         },
@@ -418,14 +295,13 @@ async function loadFonts(allText) {
     }
     return { fonts, cjk: true };
   } catch (e) {
-    console.warn(`[og] 無法取得中文字型（${e.message}），改用純幾何卡片`);
+    console.warn(`[og] 無法取得中文字型（${e.message}），改用英文卡片`);
     return { fonts, cjk: false };
   }
 }
 
 /* ---------------- 主程式 ---------------- */
 
-const fmtDate = (d) => (d ? String(d).slice(0, 10).replace(/-/g, ".") : "");
 
 async function main() {
   const { ImageResponse } = await import(
@@ -442,14 +318,10 @@ async function main() {
       "default",
       {
         color: C.gold,
-        ghost: "NOTES",
-        kicker: "[00] WILSON'S NOTES",
         title: "威爾森的生活札記",
         lines: ["威爾森的", "生活札記"],
-        accent: 2,
         description:
-          "來杯好茶聊聊日常碎念，來杯咖啡記下學習日常，來杯果汁收藏生活影像。",
-        footer: "TEA / COFFEE / JUICE",
+          "出生自台中豐原的平凡小孩，內心永遠住著一個 15 歲的小屁孩。",
       },
     ],
   ];
@@ -458,11 +330,8 @@ async function main() {
       key,
       {
         color: s.color,
-        ghost: s.ghost,
-        kicker: `[${s.no}] ${s.latin}`,
         title: s.label,
         description: s.description,
-        footer: "WILSON'S NOTES",
       },
     ]);
   }
@@ -474,11 +343,8 @@ async function main() {
         `${section}/${item.slug}`,
         {
           color: s.color,
-          ghost: s.ghost,
-          kicker: `[${s.no}] ${s.latin}`,
           title: item.title ?? s.label,
           description: item.description,
-          footer: fmtDate(item.date) || "WILSON'S NOTES",
         },
       ]);
     }
@@ -489,7 +355,7 @@ async function main() {
 
   const allText = jobs
     .map(([, j]) => `${j.title}${j.description ?? ""}`)
-    .join("");
+    .join("") + "威爾森的生活札記";
   const { fonts, cjk } = await loadFonts(allText);
 
   await fs.rm(outDir, { recursive: true, force: true });
@@ -497,7 +363,7 @@ async function main() {
   for (const [name, job] of jobs) {
     const opts = cjk
       ? job
-      : // 沒有中文字型：標題改成英文，只留幾何圖形
+      : // 沒有中文字型：標題改成英文
         { ...job, title: "WILSON'S NOTES", description: undefined };
     const file = path.join(outDir, `${name}.png`);
     try {

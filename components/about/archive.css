@@ -1,8 +1,6 @@
-/* 關於我：收藏庫（Archive.tsx）
-   語言和首頁照片一致：細框＋四角金色對位記號、等寬字標籤、平常灰階、選到才上色＋錯位閃一下、細掃描線 */
+/* 關於我：收藏庫（Archive.tsx） */
 .ax {
   margin-top: 12px;
-  border-top: 4px solid hsl(var(--foreground));
 }
 
 /* ---- 分頁：本／音／映 ---- */
@@ -11,6 +9,7 @@
   border-bottom: 1px solid hsl(var(--foreground) / 0.25);
 }
 .ax-tabs button {
+  white-space: nowrap;
   position: relative;
   display: flex;
   align-items: baseline;
@@ -19,18 +18,17 @@
   margin-right: 22px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
   color: hsl(var(--muted-foreground));
   transition: color 0.2s;
 }
 .ax-tabs .kj {
   font-size: 22px;
-  font-weight: 900;
+  font-weight: 500;
   letter-spacing: 0;
 }
 .ax-tabs em {
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.7;
 }
 .ax-tabs button:hover,
@@ -47,7 +45,7 @@
   background: var(--gold);
 }
 .ax-tabs button.on .kj {
-  color: var(--gold);
+  color: var(--gold-t);
 }
 
 /* ---- 目前這一筆 ---- */
@@ -67,19 +65,7 @@
 }
 .ax-frame {
   position: relative;
-  border: 1.5px solid hsl(var(--foreground) / 0.7);
-  padding: 8px;
 }
-.ax-frame > i {
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border: 0 solid var(--gold);
-}
-.ax-frame > i:nth-of-type(1) { left: -8px; top: -8px; border-left-width: 3px; border-top-width: 3px; }
-.ax-frame > i:nth-of-type(2) { right: -8px; top: -8px; border-right-width: 3px; border-top-width: 3px; }
-.ax-frame > i:nth-of-type(3) { left: -8px; bottom: -8px; border-left-width: 3px; border-bottom-width: 3px; }
-.ax-frame > i:nth-of-type(4) { right: -8px; bottom: -8px; border-right-width: 3px; border-bottom-width: 3px; }
 .ax-img {
   position: relative;
   display: block;
@@ -91,34 +77,13 @@
   width: 100%;
   height: auto;
 }
-/* 細掃描線 */
-.ax-img::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px);
-}
-/* 換檔時：RGB 錯位＋撕裂一下（同首頁照片） */
+/* 換檔時淡入 */
 .ax-swap {
-  animation: ax-swap 0.34s steps(3) 1;
+  animation: ax-swap 0.3s ease 1;
 }
 @keyframes ax-swap {
-  0% {
-    clip-path: inset(12% 0 48% 0);
-    translate: -10px 0;
-    filter: drop-shadow(-6px 0 var(--orange)) drop-shadow(6px 0 var(--teal));
-  }
-  50% {
-    clip-path: inset(52% 0 8% 0);
-    translate: 6px 0;
-    filter: drop-shadow(5px 0 var(--orange)) drop-shadow(-5px 0 var(--teal));
-  }
-  100% {
-    clip-path: none;
-    translate: 0;
-    filter: none;
+  from {
+    opacity: 0;
   }
 }
 /* 歌：封套後面藏一張黑膠，播放時滑出來轉 */
@@ -150,48 +115,17 @@
     rotate: 360deg;
   }
 }
-.ax-rec {
-  position: absolute;
-  z-index: 3;
-  left: 20px;
-  top: 16px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #fff;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
-}
-
 .ax-meta {
   min-width: 0;
-}
-.ax-cmd {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--teal);
-}
-.ax-cmd .cur {
-  display: inline-block;
-  width: 7px;
-  height: 13px;
-  margin-left: 4px;
-  vertical-align: -2px;
-  background: var(--teal);
-  animation: ax-blink 1s steps(1) infinite;
-}
-@keyframes ax-blink {
-  50% {
-    opacity: 0;
-  }
 }
 .ax-title {
   margin: 10px 0 0;
   font-size: clamp(24px, 3vw, 34px);
-  font-weight: 900;
+  font-weight: 500;
   line-height: 1.25;
 }
 .ax-title a:hover {
-  color: var(--gold);
+  color: var(--gold-t);
 }
 .ax-meta dl {
   margin: 16px 0 0;
@@ -207,17 +141,16 @@
 }
 .ax-meta dt {
   font-weight: 700;
-  letter-spacing: 0.12em;
   color: hsl(var(--muted-foreground));
 }
 .ax-meta dd {
   font-weight: 700;
 }
 .ax-meta dd a:hover {
-  color: var(--gold);
+  color: var(--gold-t);
 }
 .ax-meta dd.live {
-  color: var(--orange);
+  color: var(--orange-t);
 }
 .ax-ctl {
   display: flex;
@@ -231,7 +164,6 @@
 .ax-ctl button {
   padding: 6px 14px;
   border: 1.5px solid hsl(var(--foreground));
-  letter-spacing: 0.12em;
   transition: background 0.2s, color 0.2s;
 }
 .ax-ctl button:not(:disabled):hover {
@@ -242,7 +174,7 @@
   opacity: 0.4;
 }
 .ax-ctl span {
-  color: var(--orange);
+  color: var(--orange-t);
 }
 .ax-player:not([hidden]) {
   display: block;
@@ -253,7 +185,7 @@
   border-radius: 10px;
 }
 
-/* ---- 清單：平常灰階、選到才上色 ---- */
+/* ---- 清單：選到的框起來 ---- */
 .ax-grid {
   display: grid;
   gap: 22px 16px;
@@ -289,7 +221,7 @@
   display: block;
   width: 100%;
   object-fit: cover;
-  filter: grayscale(1) brightness(0.8);
+  filter: none;
   transition: filter 0.25s;
 }
 .g-books .th img {
@@ -312,21 +244,15 @@
 }
 .ax-grid .cap {
   margin-top: 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: hsl(var(--muted-foreground));
 }
-.ax-grid .cap em {
-  font-style: normal;
-}
-.ax-grid button.on .cap em {
-  color: var(--gold);
-}
 .ax-grid b {
   margin-top: 3px;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 500;
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -340,6 +266,9 @@
 }
 
 @media (max-width: 760px) {
+  .ax-tabs button {
+    margin-right: 6px;
+  }
   .ax-view {
     grid-template-columns: minmax(0, 140px) minmax(0, 1fr);
     gap: 18px;
@@ -362,8 +291,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ax-swap,
-  .ax-disc.spin,
-  .ax-cmd .cur {
+  .ax-disc.spin {
     animation: none;
   }
 }
@@ -401,7 +329,6 @@
   bottom: 16px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.12em;
   color: #fff;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
 }

@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import Actionbar from "@/components/Navigation/actionbar";
 import TagSidebar from "@/components/Navigation/tagsidebar";
 import PostBlock from "@/components/PostLayout/postblock";
-import GlitchText from "@/components/glitchtext";
 import { allBlogs } from "@/utils/blogs";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -43,7 +42,7 @@ export default function TagPage() {
           className={`${
             showTagMenu
               ? "col-span-full"
-              : "max-md:hidden col-span-2 border-r-4 border-foreground pr-4"
+              : "max-md:hidden col-span-2 border-r border-foreground/25 pr-4"
           }`}
         >
           <TagSidebar activeTag={decodedTag} />
@@ -61,12 +60,12 @@ export default function TagPage() {
               回到全部碎念
             </div>
             <div className="mt-1 text-4xl font-black flex">
-              <GlitchText text={`#${decodedTag}`} />
+              #{decodedTag}
             </div>
           </Link>
           {postSortedByTags.length != 0 ? (
             <>
-              <div className="border-b-2 border-foreground">
+              <div className="border-b border-foreground/25">
                 {postSortedByTags.map((post) => (
                   <PostBlock key={post.slug} page={post} />
                 ))}

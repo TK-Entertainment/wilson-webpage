@@ -29,7 +29,7 @@ export default function GalleryPage() {
       slug: a.slug,
       title: a.title,
       date: a.date,
-      location: `${a.photos.length} 則 // ${a.counties.join("・")}`,
+      location: `${a.photos.length} 則・${a.counties.join("・")}`,
       cover: a.cover || undefined,
       checkin: true,
     })),
@@ -38,9 +38,8 @@ export default function GalleryPage() {
   return (
     <main className="px-6 py-10 md:px-12">
       <PageHeader
-        code="[03] 來杯果汁の"
+        kicker="來杯果汁の"
         title="生活影像"
-        en="JUICE"
         color="var(--orange)"
       />
 
@@ -52,7 +51,7 @@ export default function GalleryPage() {
               href={`/gallery/${album.slug}`}
               className="group flex flex-col gap-2"
             >
-              <div className="aspect-[4/5] overflow-hidden border-2 border-foreground bg-bh-yellow transition-shadow group-hover:shadow-[6px_6px_0_#d6a53c]">
+              <div className="aspect-[4/5] overflow-hidden rounded-md bg-muted ">
                 {album.cover ? (
                   <Image
                     alt={album.title}
@@ -67,26 +66,17 @@ export default function GalleryPage() {
               </div>
               <p className="font-mono-label text-xs font-bold text-bh-blue dark:text-bh-yellow">
                 {formatDate(album.date)}
-                {album.location ? ` // ${album.location}` : ""}
+                {album.location ? `・${album.location}` : ""}
               </p>
               <p className="split-hover text-lg font-black leading-snug">
-                {album.checkin ? (
-                  <span
-                    className="mr-1.5 inline-block bg-[var(--teal)] px-1 align-middle font-mono-label text-[10px] text-bh-ink"
-                    aria-hidden="true"
-                  >
-                    CHECK-IN
-                  </span>
-                ) : null}
                 {album.title}
               </p>
             </Link>
           ))}
         </div>
       ) : (
-        <p className="border-t-4 border-foreground pt-8 font-mono-label text-sm font-bold">
-          {"> 果汁還在榨，第一本相簿即將登場"}
-          <span className="caret" aria-hidden="true" />
+        <p className="border-t border-foreground/25 pt-8 font-mono-label text-sm font-bold">
+          還沒有相簿。
         </p>
       )}
     </main>

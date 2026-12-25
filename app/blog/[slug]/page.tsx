@@ -9,7 +9,6 @@ import { TOC } from "@/components/toc";
 import Actionbar from "@/components/Navigation/actionbar";
 import ArticleMobileTocLauncher from "@/components/ArticleMobileTocLauncher";
 import Link from "next/link";
-import GlitchText from "@/components/glitchtext";
 import ReadingProgress from "@/components/ReadingProgress";
 import ArticleNeighbours from "@/components/ArticleNeighbours";
 import { readingTimeLabel } from "@/utils/readingtime";
@@ -55,14 +54,14 @@ export default async function BlogSlug(props: Props) {
       <MDXContent>
         <div className="grid grid-cols-7">
           <div className="col-span-6 max-xl:col-span-full px-2 md:px-12 md:mt-8 mt-4 max-w-3xl">
-            <header className="nd-not-prose mb-10 border-b-4 border-foreground pb-8 md:pt-8 pt-4">
+            <header className="nd-not-prose mb-10 border-b border-foreground/25 pb-8 md:pt-8 pt-4">
               <p className="font-mono-label text-sm font-bold text-bh-blue dark:text-bh-yellow">
                 {formatDate(page.date)}
-                {page.authors ? ` // ${page.authors.join("、")}` : ""}
-                {` // ${readingTimeLabel(page.body.raw)}`}
+                {page.authors ? `・${page.authors.join("、")}` : ""}
+                {`・${readingTimeLabel(page.body.raw)}`}
               </p>
               <h1 className="mt-3 text-4xl font-black leading-tight sm:text-5xl">
-                <GlitchText text={page.title} />
+                {page.title}
               </h1>
               {page.description ? (
                 <p className="mt-4 text-lg font-medium leading-relaxed">
@@ -77,7 +76,7 @@ export default async function BlogSlug(props: Props) {
                     key={tag}
                     href={tagHref(tag)}
                     style={{ ["--c" as string]: tagColor(tag) }}
-                    className="inline-flex items-center gap-1.5 border-2 border-foreground px-2 py-1 transition-colors hover:bg-[var(--c)] hover:text-bh-ink"
+                    className="inline-flex items-center gap-1.5 border border-foreground/25 px-2 py-1 transition-colors hover:bg-[var(--c)] hover:text-bh-ink"
                   >
                     <span className="h-2 w-2 flex-none bg-[var(--c)]" aria-hidden="true" />
                     {tag}

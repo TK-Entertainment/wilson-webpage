@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import "./archive.css";
 
-// 收藏庫：書、歌、電影共用一套「檔案」介面（和首頁照片同一套：細框＋四角對位記號、等寬字標籤、換檔時錯位閃一下）
+// 收藏庫：書、歌、電影共用一套「檔案」介面
 // 圖片來源：書封＝博客來、專輯封面＝Spotify、海報與劇照＝TMDB，版權屬原作者／出版社／片商。
 export type ArchiveItem = {
   title: string;
@@ -20,7 +20,7 @@ export type ArchiveItem = {
   note?: string;
   src: { label: string; url: string };
 };
-export type ArchiveTab = { key: string; kanji: string; en: string; items: ArchiveItem[] };
+export type ArchiveTab = { key: string; label: string; items: ArchiveItem[] };
 
 type Controller = {
   loadUri: (uri: string) => void;
@@ -140,9 +140,8 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
               setSwap((n) => n + 1);
             }}
           >
-            <span className="kj">{tb.kanji}</span>
-            {tb.en}
-            <em>{pad(tb.items.length)}</em>
+            <span className="kj">{tb.label}</span>
+            <em>{tb.items.length}</em>
           </button>
         ))}
       </div>
@@ -162,11 +161,8 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
                 <img className="ax-still" src={slides[shot]} alt={`《${it.title}》劇照 ${shot}`} referrerPolicy="no-referrer" />
               )}
             </div>
-            <span className="ax-rec font-mono-label" aria-hidden="true">
-              ● REC <b>{pad(i + 1)}</b> {shot === 0 ? "POSTER" : "STILL"}
-            </span>
             <span className="ax-count font-mono-label" aria-live="polite">
-              IMG {pad(shot + 1)} / {pad(slides.length)}
+              {shot + 1} / {slides.length}
             </span>
             <button type="button" className="ax-nav prev" onClick={() => go(-1)} aria-label="上一張">
               ‹
@@ -174,10 +170,6 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
             <button type="button" className="ax-nav next" onClick={() => go(1)} aria-label="下一張">
               ›
             </button>
-            <i />
-            <i />
-            <i />
-            <i />
           </div>
         ) : (
           <div key={`${t}-${i}-${swap}`} className="ax-frame ax-swap">
@@ -191,40 +183,32 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
                 />
               ) : null}
             </span>
-            <i />
-            <i />
-            <i />
-            <i />
           </div>
         )}
 
         <div className="ax-meta">
-          <p className="ax-cmd font-mono-label">
-            &gt; open archive/{tab.key}/{pad(i + 1)}
-            <span className="cur" aria-hidden="true" />
-          </p>
           <h3 className="ax-title">{it.href ? <Link href={it.href}>{it.title} →</Link> : it.title}</h3>
           <dl className="font-mono-label">
             {it.sub ? (
               <div>
-                <dt>{tab.key === "music" ? "ARTIST" : "AUTHOR"}</dt>
+                <dt>{tab.key === "music" ? "歌手" : "作者"}</dt>
                 <dd>{it.sub}</dd>
               </div>
             ) : null}
             {it.year ? (
               <div>
-                <dt>YEAR</dt>
+                <dt>年份</dt>
                 <dd>{it.year}</dd>
               </div>
             ) : null}
             {it.note ? (
               <div>
-                <dt>NOTE</dt>
+                <dt>備註</dt>
                 <dd>{it.note}</dd>
               </div>
             ) : null}
             <div>
-              <dt>SRC</dt>
+              <dt>來源</dt>
               <dd>
                 <a href={it.src.url} target="_blank" rel="noopener noreferrer">
                   {it.src.label} ↗
@@ -233,10 +217,9 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
             </div>
             {isMusic ? (
               <div>
-                <dt>STATUS</dt>
+                <dt>播放</dt>
                 <dd className={playing ? "live" : ""}>
-                  {playing ? "▶ PLAYING" : ready ? "■ STANDBY" : "… LOADING"}
-                  {pos.d ? ` ${mmss(pos.p)} / ${mmss(pos.d)}` : ""}
+                  {pos.d ? `${mmss(pos.p)} / ${mmss(pos.d)}` : ready ? "還沒播" : "載入中"}
                 </dd>
               </div>
             ) : null}
@@ -248,7 +231,7 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
                 disabled={!ready}
                 onClick={() => (playing ? ctrl.current?.togglePlay() : pick(i))}
               >
-                {playing ? "❚❚ PAUSE" : "▶ PLAY"}
+                {playing ? "❚❚ 暫停" : "▶ 播放"}
               </button>
               {hint && !playing ? <span>沒聲音的話，按下方播放器的 ▶</span> : null}
             </div>
@@ -256,7 +239,7 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
         </div>
       </div>
 
-      {/* Spotify 播放器（灰階，和頁面一致）；只在「音」顯示 */}
+      {/* Spotify 播放器（灰階，和頁面一致）；只在「歌」顯示 */}
       <div ref={host} className="ax-player" hidden={!isMusic} />
 
       {/* ---- 清單：平常灰階、選到才上色 ---- */}
@@ -268,8 +251,7 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
                 <img src={x.img} alt="" loading="lazy" referrerPolicy="no-referrer" />
               </span>
               <span className="cap font-mono-label">
-                <em>No.{pad(k + 1)}</em>
-                {x.year ? ` // ${x.year}` : ""}
+                {x.year ?? ""}
               </span>
               <b>{x.title}</b>
             </button>
@@ -277,7 +259,7 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
         ))}
       </ul>
       <p className="ax-credit font-mono-label">
-        {"// 圖片來源：書封 博客來、專輯封面 Spotify、海報與劇照 TMDB；版權屬原出版社、唱片公司、片商與電視台"}
+        {"圖片來源：書封 博客來、專輯封面 Spotify、海報與劇照 TMDB；版權屬原出版社、唱片公司、片商與電視台"}
       </p>
     </div>
   );

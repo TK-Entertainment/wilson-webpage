@@ -32,7 +32,7 @@ function goTo(text: string) {
 }
 
 type Geo = { x: number; y: number; w: number; h: number };
-type Drawn = { d: string; lx: number; ly: number; label?: string; dashed?: boolean; color: string; tone: number };
+type Drawn = { d: string; x1: number; y1: number; x2: number; y2: number; straight: boolean; lx: number; ly: number; label?: string; dashed?: boolean; color: string; tone: number };
 
 export function LogicMap({
   core,
@@ -94,7 +94,23 @@ export function LogicMap({
         d = `M${x1},${y1} L${x2},${y2}`;
       }
       const tn = l.from === "core" ? -1 : toneOf(l.from);
-      out.push({ d, lx: (x1 + x2) / 2, ly: (y1 + y2) / 2, label: l.label, dashed: l.dashed, color: tn < 0 ? "hsl(var(--foreground))" : TONES[tn], tone: tn + 1 });
+      out.push({ d, x1, y1, x2, y2, straight: d.includes("L"), lx: (x1 + x2) / 2, ly: (y1 + y2) / 2, label: l.label, dashed: l.dashed, color: tn < 0 ? "hsl(var(--foreground))" : TONES[tn], tone: tn + 1 });
+    }
+    // 連線交叉時標籤會疊在一起：沿著線往前或往後找一個空位
+    const put: { x: number; y: number; w: number }[] = [];
+    for (const p of out) {
+      if (!p.label) continue;
+      const w = Math.min(176, p.label.length * 12 + 16);
+      const at = (t: number) => {
+        const s = 3 * t * t - 2 * t * t * t;
+        const y = p.straight ? t : 1.5 * t * (1 - t) + t * t * t;
+        return { x: p.x1 + (p.x2 - p.x1) * (p.straight ? t : s), y: p.y1 + (p.y2 - p.y1) * y };
+      };
+      const free = (q: { x: number; y: number }) => put.every((o) => Math.abs(o.x - q.x) > (o.w + w) / 2 + 4 || Math.abs(o.y - q.y) > 24);
+      const q = [0.5, 0.35, 0.65, 0.25, 0.75].map(at).find(free) ?? at(0.5);
+      p.lx = q.x;
+      p.ly = q.y;
+      put.push({ ...q, w });
     }
     setPaths(out);
     setSize({ w: el.scrollWidth, h: el.scrollHeight });

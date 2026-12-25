@@ -1,40 +1,9 @@
-/* 首頁：斜切深藍色塊＋照片、空心地名、左欄粗黑體標題與選單（全部順著同一個斜角） */
+/* 首頁：左邊標題與選單、右邊照片 */
 .hm-hero {
   position: relative;
   min-height: max(calc(100vh - 4rem), 640px);
   overflow: hidden;
   isolation: isolate;
-}
-
-/* 右邊的斜切深藍色塊＋金色細線＋橘色斜線 */
-.hm-slab {
-  position: absolute;
-  z-index: -1;
-  right: -6vw;
-  top: -10%;
-  width: 44vw;
-  height: 120%;
-  background: var(--navy);
-  transform: skewX(-12deg);
-  transform-origin: bottom;
-}
-.hm-slab::before {
-  content: "";
-  position: absolute;
-  left: 22px;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-  background: var(--gold);
-}
-.hm-slab::after {
-  content: "";
-  position: absolute;
-  left: -46px;
-  top: 0;
-  bottom: 0;
-  width: 18px;
-  background: var(--orange);
 }
 
 /* ---------- 左欄 ---------- */
@@ -44,55 +13,19 @@
   width: fit-content;
   padding: max(9vh, 56px) 44px 44px;
 }
-.hm-boot {
-  margin: 0 0 20px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.9;
-  color: var(--navy);
-}
-.dark .hm-boot {
-  color: hsl(var(--foreground));
-}
-.hm-boot span {
-  color: var(--teal);
-}
 .hm-title {
   margin: 0;
   white-space: nowrap;
-  font-weight: 900;
-  font-size: clamp(56px, 7vw, 112px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  font-weight: 500;
+  font-size: clamp(46px, 5.6vw, 88px);
+  line-height: 1.16;
 }
 .hm-title > span {
   display: block;
 }
-.hm-title em {
-  font-style: normal;
-  color: var(--gold);
-}
-.hm-glitching {
-  animation: hm-rgb 0.3s steps(2) 1;
-}
-@keyframes hm-rgb {
-  0% {
-    text-shadow:
-      -4px 0 var(--orange),
-      4px 2px var(--teal);
-    translate: -3px 0;
-  }
-  50% {
-    text-shadow:
-      5px 0 var(--orange),
-      -4px 0 var(--teal);
-    translate: 3px 0;
-    clip-path: inset(20% 0 35% 0);
-  }
-}
 .hm-lead {
   margin: 18px 0 0;
-  max-width: 24em;
+  max-width: 19em;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.9;
@@ -115,39 +48,18 @@
   padding: 2px 6px 2px 0;
   line-height: 1.3;
 }
-.hm-menu a::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -10px;
-  right: -18px;
-  top: 20%;
-  bottom: 6%;
-  background: var(--c);
-  transform: skewX(-16deg) scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+.hm-menu .t {
+  background: linear-gradient(var(--c), var(--c)) 0 100% / 0 3px no-repeat;
+  transition: background-size 0.3s ease;
 }
-.hm-menu a:hover::before,
-.hm-menu a:focus-visible::before {
-  transform: skewX(-16deg) scaleX(1);
-}
-.hm-menu a:hover :is(.t, .n, .d),
-.hm-menu a:focus-visible :is(.t, .n, .d) {
-  color: #1c2135;
-}
-.hm-menu a:hover .t {
-  animation: hm-rgb 0.3s steps(2) 1;
-}
-.hm-menu .n {
-  font-size: 14px;
-  font-weight: 700;
-  color: hsl(var(--muted-foreground));
+.hm-menu a:hover .t,
+.hm-menu a:focus-visible .t {
+  background-size: 100% 3px;
 }
 .hm-menu .t {
-  font-weight: 900;
-  font-size: clamp(28px, min(3vw, 4.4vh), 42px);
-  letter-spacing: -0.02em;
+  font-family: var(--font-title), var(--font-noto), sans-serif;
+  font-weight: 400;
+  font-size: clamp(25px, min(2.4vw, 3.8vh), 34px);
 }
 .hm-menu .d {
   font-size: 15px;
@@ -206,201 +118,54 @@
   }
 }
 .hm-compass span {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.8;
 }
 
-/* ---------- 中間：空心地名，順著色塊的斜角 ---------- */
-.hm-marks {
-  position: absolute;
-  z-index: 1;
-  left: max(37%, 480px);
-  top: 12vh;
-  display: flex;
-  gap: 14px;
-}
-.hm-marks svg {
-  width: 30px;
-  height: 30px;
-  fill: none;
-  stroke-width: 3.5;
-  stroke-linejoin: round;
-}
-.hm-marks .o {
-  stroke: var(--orange);
-  animation: hm-blink 4.5s steps(1) infinite;
-}
-.hm-marks .n {
-  stroke: currentColor;
-}
-@keyframes hm-blink {
-  0%,
-  86%,
-  100% {
-    opacity: 1;
-    translate: 0;
-  }
-  88% {
-    opacity: 0.2;
-    translate: 0 -5px;
-  }
-  91% {
-    opacity: 1;
-    translate: 0 4px;
-  }
-}
-.hm-mid {
-  position: absolute;
-  z-index: 1;
-  left: max(37%, 480px);
-  top: 50%;
-  translate: 0 -50%;
-  transform: skewX(-12deg);
-  pointer-events: none;
-  user-select: none;
-}
-.hm-ghost {
-  white-space: nowrap;
-  font-weight: 900;
-  font-size: calc(clamp(64px, min(11vh, 7vw), 116px) * var(--k, 1));
-  line-height: 1.02;
-  color: hsl(var(--background));
-  -webkit-text-stroke: 3px hsl(var(--foreground) / 0.2);
-  paint-order: stroke fill;
-}
-.hm-loc {
-  margin: 14px 0 14px 6px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-.hm-loc b {
-  color: var(--orange);
-}
-.hm-loc::after {
-  content: "";
-  width: 140px;
-  height: 2px;
-  background: var(--orange);
-}
-
-/* ---------- 右邊：照片（細框＋四角對位記號） ---------- */
+/* ---------- 右邊：照片貼到邊，慢慢換 ---------- */
 .hm-shots {
   position: absolute;
   z-index: 3;
-  right: 3.5vw;
-  top: 50%;
-  translate: 0 -50%;
-  width: min(25vw, 380px);
-  aspect-ratio: 4 / 5;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 54vw;
 }
 .hm-shot {
   position: absolute;
   inset: 0;
-  transition:
-    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
-    filter 0.6s;
-  transform: translate(-16%, 9%) scale(0.84);
-  filter: grayscale(1) brightness(0.55);
+  opacity: 0;
+  transition: opacity 1.2s ease;
   pointer-events: none;
 }
 .hm-shot.is-front {
   z-index: 2;
-  transform: none;
-  filter: none;
+  opacity: 1;
   pointer-events: auto;
-  animation: hm-swap 0.32s steps(2) 1;
-}
-@keyframes hm-swap {
-  50% {
-    filter: drop-shadow(-6px 0 var(--orange)) drop-shadow(6px 0 var(--teal));
-    translate: 6px 0;
-  }
 }
 .hm-shot .frame {
   position: absolute;
-  inset: 0 0 46px;
-  border: 2px solid var(--cream);
+  inset: 0;
+  overflow: hidden;
 }
 .hm-shot .frame img {
-  inset: 8px !important;
-  width: calc(100% - 16px) !important;
-  height: calc(100% - 16px) !important;
   object-fit: cover;
-}
-.hm-shot .frame i {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border: 0 solid var(--gold);
-}
-.hm-shot .frame i:nth-of-type(1) {
-  left: -9px;
-  top: -9px;
-  border-left-width: 3px;
-  border-top-width: 3px;
-}
-.hm-shot .frame i:nth-of-type(2) {
-  right: -9px;
-  top: -9px;
-  border-right-width: 3px;
-  border-top-width: 3px;
-}
-.hm-shot .frame i:nth-of-type(3) {
-  left: -9px;
-  bottom: -9px;
-  border-left-width: 3px;
-  border-bottom-width: 3px;
-}
-.hm-shot .frame i:nth-of-type(4) {
-  right: -9px;
-  bottom: -9px;
-  border-right-width: 3px;
-  border-bottom-width: 3px;
 }
 .hm-shot .cap {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 34px;
+  inset: auto 0 0;
+  padding: 72px 28px 22px;
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
-  color: var(--cream);
-  font-size: 11px;
-  font-weight: 700;
-}
-.hm-shot:not(.is-front) .cap {
-  opacity: 0;
+  gap: 16px;
+  color: #fff;
+  font-size: 14px;
+  background: linear-gradient(transparent, rgb(10 25 33 / 0.6));
 }
 .hm-shot .cap b {
-  font-size: 15px;
-  font-weight: 900;
-}
-.hm-shot .cap em {
-  font-style: normal;
-  color: var(--gold);
-}
-.hm-shot.is-front:hover .frame {
-  border-color: var(--gold);
-}
-.hm-count {
-  position: absolute;
-  right: 0;
-  bottom: -34px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--cream);
-}
-.hm-count b {
-  color: var(--gold);
+  font-size: 17px;
+  font-weight: 500;
 }
 
 /* ---------- 最新內容 ---------- */
@@ -415,18 +180,12 @@
   align-items: center;
   gap: 14px;
   padding-bottom: 18px;
-  border-bottom: 4px solid hsl(var(--foreground));
-}
-.hm-head i {
-  width: 14px;
-  height: 14px;
-  background: var(--gold);
-  transform: rotate(45deg);
+  border-bottom: 1px solid hsl(var(--foreground) / 0.25);
 }
 .hm-head h2 {
   margin: 0;
-  font-weight: 900;
-  font-size: 38px;
+  font-weight: 500;
+  font-size: 32px;
 }
 .hm-head a {
   margin-left: auto;
@@ -434,7 +193,7 @@
   font-size: 14px;
 }
 .hm-head a:hover {
-  color: var(--orange);
+  color: var(--orange-t);
 }
 .hm-posts {
   list-style: none;
@@ -446,17 +205,17 @@
   grid-template-columns: 140px 1fr;
   gap: 24px;
   padding: 26px 0;
-  border-bottom: 2px solid hsl(var(--foreground) / 0.15);
+  border-bottom: 1px solid hsl(var(--foreground) / 0.18);
 }
 .hm-posts .d {
   padding-top: 7px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--teal);
+  color: hsl(var(--muted-foreground));
 }
 .hm-posts h3 {
   margin: 0;
-  font-weight: 900;
+  font-weight: 500;
   font-size: 26px;
   line-height: 1.35;
 }
@@ -480,11 +239,11 @@
   padding-top: 24px;
 }
 .hm-photo .img {
+  border-radius: 6px;
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border: 3px solid hsl(var(--foreground));
   background: hsl(var(--muted));
   transition:
     translate 0.15s,
@@ -494,8 +253,7 @@
   object-fit: cover;
 }
 .hm-photo:hover .img {
-  translate: -4px -4px;
-  box-shadow: 8px 8px 0 var(--gold);
+  translate: 0 -4px;
 }
 .hm-photo .meta {
   margin-top: 12px;
@@ -505,7 +263,7 @@
   gap: 8px;
 }
 .hm-photo .meta b {
-  font-weight: 900;
+  font-weight: 500;
   font-size: 19px;
 }
 .hm-photo .meta span {
@@ -518,27 +276,22 @@
     display: flex;
     flex-direction: column;
   }
-  .hm-slab {
-    width: 46vw;
-    right: -26vw;
-  }
   .hm-copy {
-    padding: 48px 20px 20px;
+    padding: 28px 20px 20px;
   }
   .hm-title {
-    font-size: 58px;
-  }
-  .hm-mid,
-  .hm-marks {
-    display: none;
+    font-size: 50px;
   }
   .hm-shots {
     position: relative;
     right: auto;
     top: auto;
     translate: none;
-    width: 72vw;
-    margin: 40px auto 90px;
+    bottom: auto;
+    width: 100%;
+    order: -1;
+    aspect-ratio: 1;
+    max-height: 58vh;
   }
   .hm-latest {
     grid-template-columns: 1fr;
@@ -563,12 +316,6 @@
 .hm-activity {
   padding: 110px 44px 0;
 }
-.hm-activity .hm-head span {
-  margin-left: auto;
-  font-size: 13px;
-  font-weight: 700;
-  color: hsl(var(--muted-foreground));
-}
 .hm-activity ol {
   list-style: none;
   margin: 0;
@@ -586,7 +333,7 @@
   align-items: baseline;
   gap: 14px;
   padding: 18px 0;
-  border-bottom: 2px solid hsl(var(--foreground) / 0.15);
+  border-bottom: 1px solid hsl(var(--foreground) / 0.18);
 }
 .hm-activity .d {
   font-size: 13px;
@@ -597,12 +344,12 @@
   justify-self: start;
   padding: 1px 7px;
   font-size: 12px;
-  font-weight: 900;
-  color: #14182b;
+  font-weight: 500;
+  color: #12212a;
   background: var(--c);
 }
 .hm-activity a {
-  font-weight: 900;
+  font-weight: 500;
   font-size: 17px;
   line-height: 1.5;
   background: linear-gradient(var(--c), var(--c)) 0 92% / 0 30% no-repeat;

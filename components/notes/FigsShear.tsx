@@ -301,8 +301,8 @@ export function KinematicIndicatorsFig() {
       <g key={i} transform={`translate(${x},${y})`}>
         <rect x={0} y={0} width={PW} height={PH} fill="none" stroke={INK} strokeOpacity={0.35} />
         <g transform="translate(0,6)">{body}</g>
-        <line x1={PW / 2 - 16} x2={PW / 2 + 16} y1={7} y2={7} stroke={C.navy} strokeWidth={2} markerEnd="url(#ki-a)" />
-        <line x1={PW / 2 + 16} x2={PW / 2 - 16} y1={PH - 5} y2={PH - 5} stroke={C.navy} strokeWidth={2} markerEnd="url(#ki-a)" />
+        <line x1={PW / 2 - 16} x2={PW / 2 + 16} y1={7} y2={7} stroke={C.blue} strokeWidth={2} markerEnd="url(#ki-a)" />
+        <line x1={PW / 2 + 16} x2={PW / 2 - 16} y1={PH - 5} y2={PH - 5} stroke={C.blue} strokeWidth={2} markerEnd="url(#ki-a)" />
         <text x={PW / 2} y={PH + 16} textAnchor="middle" style={{ fontSize: 12, fontWeight: 800 }}>{title}</text>
       </g>
     );
@@ -317,7 +317,7 @@ export function KinematicIndicatorsFig() {
       <svg viewBox="0 0 640 290" className="fg-svg" role="img" aria-label="右行剪切的八種剪切方向指標示意">
         <defs>
           <marker id="ki-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" style={{ fill: C.navy }} />
+            <path d="M0,0 L10,5 L0,10 z" style={{ fill: C.blue }} />
           </marker>
         </defs>
         {panel(0, "S-C 構造", (

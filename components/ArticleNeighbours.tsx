@@ -65,27 +65,18 @@ export default function ArticleNeighbours({ slug }: { slug: string }) {
           <div
             role="heading"
             aria-level={2}
-            className="flex items-center gap-3 border-b-4 border-foreground pb-3 text-2xl font-black"
+            className="flex items-center gap-3 border-b border-foreground/25 pb-3 text-2xl font-black"
           >
             <span aria-hidden className="inline-block h-4 w-4 bg-bh-red" />
             相關文章
-            <span className="ml-auto font-mono-label text-xs font-bold text-bh-blue dark:text-bh-yellow">
-              RELATED // {related.length}
-            </span>
           </div>
           <ul>
-            {related.map((post, i) => (
-              <li key={post.slug} className="border-b-2 border-foreground">
+            {related.map((post) => (
+              <li key={post.slug} className="border-b border-foreground/25">
                 <Link
                   href={`/blog/${post.slug}`}
                   className="group flex items-start gap-4 py-4 transition-colors hover:bg-bh-yellow hover:text-bh-ink"
                 >
-                  <span
-                    aria-hidden
-                    className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center bg-bh-blue font-mono-label text-xs font-bold text-white"
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
                   <span className="min-w-0">
                     <span className="split-hover block text-lg font-black leading-snug">
                       {post.title}
@@ -93,7 +84,7 @@ export default function ArticleNeighbours({ slug }: { slug: string }) {
                     <span className="mt-1 block font-mono-label text-xs font-bold opacity-70">
                       {formatDate(post.date)}
                       {post.tags?.length
-                        ? ` // ${post.tags.map((t) => `#${t}`).join(" ")}`
+                        ? `・${post.tags.map((t) => `#${t}`).join(" ")}`
                         : ""}
                     </span>
                   </span>

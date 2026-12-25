@@ -627,7 +627,7 @@ export function ParasiticFig() {
       <svg viewBox="0 0 640 230" className="ix-svg" role="img" aria-label="寄生褶皺在類背斜上的分布" style={{ maxWidth: 640, margin: "0 auto" }}>
         <Marks />
         <polyline points={Array.from({ length: 221 }, (_, i) => 60 + i * 2).map((x) => `${x},${big(x)}`).join(" ")} fill="none" stroke={INK} strokeDasharray="4 4" strokeOpacity={0.4} />
-        <polyline points={pts.join(" ")} fill="none" stroke={C.navy} strokeWidth={2.6} />
+        <polyline points={pts.join(" ")} fill="none" stroke={C.blue} strokeWidth={2.6} />
         {lab.map(([x, t, c]) => (
           <g key={t}>
             <circle cx={x} cy={big(x) - 50} r={15} fill={c} fillOpacity={0.2} stroke={c} strokeWidth={2} />

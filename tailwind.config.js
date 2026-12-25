@@ -17,14 +17,14 @@ module.exports = {
     extend: {
       colors: {
         bh: {
-          red: "#e2782d",
-          blue: "#26304f",
-          yellow: "#d6a53c",
-          ink: "#1c2135",
-          paper: "#ebe7de",
-          green: "#4cb8b0",
-          purple: "#4cb8b0",
-          orange: "#e2782d",
+          red: "#ef5f3c",
+          blue: "#2b5c73",
+          yellow: "#f0b84a",
+          ink: "#22323a",
+          paper: "#f6f9fa",
+          green: "#3aa59b",
+          purple: "#3aa59b",
+          orange: "#ef5f3c",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -60,6 +60,8 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))",
         },
       },
+      // 全站不用特粗體
+      fontWeight: { black: "500", bold: "500" },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

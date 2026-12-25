@@ -226,6 +226,40 @@ const Place = defineDocumentType(() => ({
   },
 }));
 
+// 中文「**粗體）**後面接字」依 CommonMark 規則不算結尾，畫面上會露出 **。
+// 同一段裡只要還有露出來的 **，就把這一段的 ** 依序重新配對（作者不會巢狀使用粗體）
+function remarkCjkStrong() {
+  return (tree: any) => {
+    visit(tree, (node: any) => {
+      const kids: any[] | undefined = node.children;
+      if (!kids) return;
+      const lit = kids.reduce((n, k) => n + (k.type === "text" ? k.value.split("**").length - 1 : 0), 0);
+      if (lit === 0 || lit % 2) return;
+      const MARK = { type: "mark" };
+      const flat: any[] = [];
+      for (const k of kids) {
+        if (k.type === "strong") flat.push(MARK, ...k.children, MARK);
+        else if (k.type === "text")
+          k.value.split("**").forEach((v: string, i: number) => {
+            if (i) flat.push(MARK);
+            if (v) flat.push({ type: "text", value: v });
+          });
+        else flat.push(k);
+      }
+      const out: any[] = [];
+      let open: any[] | null = null;
+      for (const k of flat) {
+        if (k !== MARK) (open ?? out).push(k);
+        else if (open) {
+          out.push({ type: "strong", children: open });
+          open = null;
+        } else open = [];
+      }
+      node.children = out;
+    });
+  };
+}
+
 const config = createConfig();
 
 // MDX 外掛：contentlayer2 用的是 MDX 3（unified 11），next-docs-zeta 內建的外掛是舊版，
@@ -234,7 +268,7 @@ const config = createConfig();
 // - remark-math＋rehype-katex：$行內$ 與 $$區塊$$ 數學公式
 // - rehype-slug：標題 id，跟目錄（getTableOfContents）一樣用 github-slugger
 config.mdx = {
-  remarkPlugins: [remarkGfm, remarkMath],
+  remarkPlugins: [remarkGfm, remarkMath, remarkCjkStrong],
   rehypePlugins: [rehypeSlug, rehypeKatex, rehypeLocalImageSize, rehypeCalloutKind],
 };
 

@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { allAlbums } from "contentlayer/generated";
 import { MDXContent } from "next-docs-ui/mdx";
 import { Content } from "@/components/content";
-import GlitchText from "@/components/glitchtext";
 import Comments from "@/components/comments";
 import { pageMetadata } from "@/utils/seo";
 import { Zoomable } from "@/components/lightbox";
@@ -71,7 +70,7 @@ export default async function AlbumPage(props: Props) {
   return (
     <MDXContent>
       <div className="mx-auto max-w-4xl px-2 pt-4 md:px-12 md:pt-8">
-        <header className="nd-not-prose mb-8 border-b-4 border-foreground pb-8 md:pt-8 pt-4">
+        <header className="nd-not-prose mb-8 border-b border-foreground/25 pb-8 md:pt-8 pt-4">
           <Link
             href="/gallery"
             className="font-mono-label text-sm font-bold hover:text-bh-red"
@@ -80,10 +79,10 @@ export default async function AlbumPage(props: Props) {
           </Link>
           <p className="mt-4 font-mono-label text-sm font-bold text-bh-blue dark:text-bh-yellow">
             {formatDate(album.date)}
-            {album.location ? ` // ${album.location}` : ""}
+            {album.location ? `・${album.location}` : ""}
           </p>
           <h1 className="mt-3 text-4xl font-black leading-tight sm:text-5xl">
-            <GlitchText text={album.title} />
+            {album.title}
           </h1>
           {album.description ? (
             <p className="mt-4 text-lg font-medium leading-relaxed">
@@ -105,7 +104,7 @@ function CheckinAlbumPage({ album }: { album: CheckinAlbum }) {
   return (
     <MDXContent>
       <div className="mx-auto max-w-4xl px-2 pt-4 md:px-12 md:pt-8">
-        <header className="nd-not-prose mb-8 border-b-4 border-foreground pb-8 md:pt-8 pt-4">
+        <header className="nd-not-prose mb-8 border-b border-foreground/25 pb-8 md:pt-8 pt-4">
           <Link
             href="/gallery"
             className="font-mono-label text-sm font-bold hover:text-bh-red"
@@ -113,11 +112,11 @@ function CheckinAlbumPage({ album }: { album: CheckinAlbum }) {
             ← 回到生活影像
           </Link>
           <p className="mt-4 font-mono-label text-sm font-bold text-bh-blue dark:text-bh-yellow">
-            CHECK-IN {"//"} {album.photos.length} 則 {"//"}{" "}
+            {album.photos.length} 則打卡・{" "}
             {album.counties.join("・")}
           </p>
           <h1 className="mt-3 text-4xl font-black leading-tight sm:text-5xl">
-            <GlitchText text={album.title} />
+            {album.title}
           </h1>
           <p className="mt-4 text-lg font-medium leading-relaxed">
             這個月在
@@ -137,7 +136,7 @@ function CheckinAlbumPage({ album }: { album: CheckinAlbum }) {
                     controls
                     playsInline
                     preload="metadata"
-                    className="aspect-square w-full border-2 border-foreground bg-bh-ink object-cover"
+                    className="aspect-square w-full border border-foreground/25 bg-bh-ink object-cover"
                   />
                 ) : p.kind === "youtube" ? (
                   <iframe
@@ -146,7 +145,7 @@ function CheckinAlbumPage({ album }: { album: CheckinAlbum }) {
                     allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                     loading="lazy"
-                    className="aspect-square w-full border-2 border-foreground bg-bh-ink"
+                    className="aspect-square w-full border border-foreground/25 bg-bh-ink"
                   />
                 ) : (
                   /* eslint-disable-next-line @next/next/no-img-element */
