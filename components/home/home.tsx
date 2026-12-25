@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { FaultTitle, Island, Typing } from "@/components/home/hero";
 import { openPortal, preloadPortal } from "@/components/tarot/portal";
 
 export type HomePhoto = {
@@ -11,6 +12,7 @@ export type HomePhoto = {
   title: string;
   date: string;
   cover: string;
+  island: string;
 };
 
 export type HomePost = {
@@ -99,24 +101,17 @@ export default function Home({
     if (reduce || photos.length < 2) return;
     const t = window.setInterval(
       () => setFront((f) => (f + 1) % photos.length),
-      4500,
+      6000,
     );
     return () => window.clearInterval(t);
-  }, [reduce, photos.length]);
+  }, [reduce, photos.length, front]);
 
   return (
     <>
       <section className="hm-hero">
         <div className="hm-copy">
-          <h1 className="hm-title">
-            <span>威爾森的</span>
-            <span>
-              生活札記
-            </span>
-          </h1>
-          <p className="hm-lead">
-            出生自台中豐原的平凡小孩，內心永遠住著一個 15 歲的小屁孩。
-          </p>
+          <FaultTitle reduce={reduce} />
+          <Typing reduce={reduce} />
           <ul className="hm-menu">
             {MENU.map((m) => (
               <li key={m.href}>
@@ -153,8 +148,8 @@ export default function Home({
         </div>
 
         {photo ? (
-          <>
-
+          <div className="hm-field">
+            <Island name={photo.island} />
             <div className="hm-shots">
               {photos.map((p, i) => (
                 <Link
@@ -169,7 +164,7 @@ export default function Home({
                       src={p.cover}
                       alt={p.title}
                       fill
-                      sizes="(max-width: 860px) 100vw, 52vw"
+                      sizes="(max-width: 860px) 80vw, 34vw"
                       priority={i === 0}
                     />
                   </span>
@@ -179,8 +174,21 @@ export default function Home({
                   </span>
                 </Link>
               ))}
+              {/* 比例尺：一格一張照片，點了就換 */}
+              <div className="hm-scale">
+                {photos.map((p, i) => (
+                  <button
+                    key={p.href}
+                    type="button"
+                    className={i === front ? "is-on" : ""}
+                    aria-label={`看照片：${p.title}`}
+                    aria-current={i === front}
+                    onClick={() => setFront(i)}
+                  />
+                ))}
+              </div>
             </div>
-          </>
+          </div>
         ) : null}
       </section>
 
