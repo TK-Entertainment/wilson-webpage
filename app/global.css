@@ -292,13 +292,10 @@ button[aria-label="Scroll to Top"] {
   outline-offset: 2px;
 }
 .photos img.zoomable {
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
+  transition: transform 0.3s;
 }
 .photos img.zoomable:hover {
-  transform: translate(-3px, -3px);
-  box-shadow: 6px 6px 0 #ef5f3c;
+  transform: scale(1.015);
 }
 .lb-btn {
   flex: none;
@@ -306,18 +303,15 @@ button[aria-label="Scroll to Top"] {
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border: 4px solid #f6f9fa;
-  box-shadow: 4px 4px 0 #f6f9fa;
-  transition:
-    translate 0.1s,
-    box-shadow 0.1s;
+  border-radius: 50%;
+  background: rgb(246 249 250 / 0.12);
+  transition: background 0.2s;
 }
 .lb-btn:hover {
-  translate: 2px 2px;
-  box-shadow: 2px 2px 0 #f6f9fa;
+  background: rgb(246 249 250 / 0.28);
 }
 .lb-btn:focus-visible {
-  outline: 4px solid #f0b84a;
+  outline: 2px solid #f0b84a;
   outline-offset: 3px;
 }
 /* 換圖時淡入 */

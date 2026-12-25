@@ -1,11 +1,11 @@
-import { formatDate } from "@/utils/date";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { allAlbums } from "contentlayer/generated";
 import PageHeader from "@/components/PageHeader";
+import { Burst } from "@/components/gallery/Shots";
+import { Zoomable } from "@/components/lightbox";
 import { pageMetadata } from "@/utils/seo";
-import { getCheckinAlbums } from "@/utils/checkinAlbums";
+import { getTrips, type Shot, type Trip } from "@/utils/trips";
+import "./gallery.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "威爾森的生活札記 | 來杯果汁の生活影像",
@@ -14,71 +14,71 @@ export const metadata: Metadata = pageMetadata({
   image: "gallery",
 });
 
-export default function GalleryPage() {
-  // 手動整理的相簿＋足跡地圖打卡照片自動整理的月份相簿，一起依日期排
-  const albums = [
-    ...allAlbums.map((a) => ({
-      slug: a.slug,
-      title: a.title,
-      date: a.date,
-      location: a.location,
-      cover: a.cover ? `/img/gallery/${a.slug}/${a.cover}` : undefined,
-      checkin: false,
-    })),
-    ...getCheckinAlbums().map((a) => ({
-      slug: a.slug,
-      title: a.title,
-      date: a.date,
-      location: `${a.photos.length} 則・${a.counties.join("・")}`,
-      cover: a.cover || undefined,
-      checkin: true,
-    })),
-  ].sort((a, b) => b.date.localeCompare(a.date));
+const dot = (d: string) => d.replaceAll("-", ".");
+const when = (t: Trip) =>
+  t.from === t.to ? dot(t.from) : `${dot(t.from)} – ${dot(t.to.slice(0, 7) === t.from.slice(0, 7) ? t.to.slice(8) : t.to.slice(5))}`;
 
-  return (
-    <main className="px-6 py-10 md:px-12">
-      <PageHeader
-        kicker="來杯果汁の"
-        title="生活影像"
-        color="var(--orange)"
+function Media({ shot }: { shot: Shot }) {
+  if (shot.kind === "video")
+    return <video src={shot.srcs[0]} poster={shot.poster} aria-label={shot.alt} controls playsInline preload="metadata" />;
+  if (shot.kind === "youtube")
+    return (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${shot.srcs[0]}`}
+        title={`${shot.alt}（YouTube）`}
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+        loading="lazy"
       />
+    );
+  if (shot.srcs.length > 1) return <Burst srcs={shot.srcs} alt={shot.alt} />;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={shot.srcs[0]} alt={shot.alt} loading="lazy" decoding="async" />;
+}
 
-      {albums.length > 0 ? (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 pt-2 md:grid-cols-3">
-          {albums.map((album) => (
-            <Link
-              key={album.slug}
-              href={`/gallery/${album.slug}`}
-              className="group flex flex-col gap-2"
-            >
-              <div className="aspect-[4/5] overflow-hidden rounded-md bg-muted ">
-                {album.cover ? (
-                  <Image
-                    alt={album.title}
-                    src={album.cover}
-                    width={480}
-                    height={600}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                ) : (
-                  <></>
-                )}
+export default function GalleryPage() {
+  let solo = 0;
+  return (
+    <main className="gl">
+      <PageHeader kicker="來杯果汁の" title="生活影像" color="var(--orange)" />
+      <Zoomable>
+        {getTrips().map((t) => {
+          const isSolo = t.count === 1 && t.rows[0][0].ar < 1;
+          const flip = isSolo && solo++ % 2 === 1;
+          return (
+            <section key={t.key} className={`gl-trip${isSolo ? " is-solo" : ""}${flip ? " is-flip" : ""}`}>
+              <div className="gl-head">
+                <h2>{t.href ? <Link href={t.href}>{t.title}</Link> : t.title}</h2>
+                <p>{when(t)}</p>
               </div>
-              <p className="font-mono-label text-xs font-bold text-bh-blue dark:text-bh-yellow">
-                {formatDate(album.date)}
-                {album.location ? `・${album.location}` : ""}
-              </p>
-              <p className="split-hover text-lg font-black leading-snug">
-                {album.title}
-              </p>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <p className="border-t border-foreground/25 pt-8 font-mono-label text-sm font-bold">
-          還沒有相簿。
-        </p>
-      )}
+              <div data-wall>
+                {t.rows.map((row, i) => (
+                  <div className="gl-row" key={i}>
+                    {row.map((s) => (
+                      <figure className="gl-shot" key={s.srcs[0]} style={{ ["--ar" as string]: s.ar.toFixed(4) }}>
+                        <span className="gl-media">
+                          <Media shot={s} />
+                        </span>
+                        {s.label ? (
+                          <figcaption>
+                            {s.placeId ? (
+                              <Link href={`/map?place=${encodeURIComponent(s.placeId)}`} title="在足跡地圖上看">
+                                {s.label}
+                              </Link>
+                            ) : (
+                              <span>{s.label}</span>
+                            )}
+                          </figcaption>
+                        ) : null}
+                      </figure>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </Zoomable>
     </main>
   );
 }

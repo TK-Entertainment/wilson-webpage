@@ -1,0 +1,187 @@
+/* 生活影像：一趟一段，照片有大有小 */
+.gl {
+  padding: 40px 44px 120px;
+}
+.gl-trip {
+  margin-top: 120px;
+}
+.gl-trip:first-of-type {
+  margin-top: 24px;
+}
+.gl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 32px;
+  margin-bottom: 22px;
+}
+.gl-head h2 {
+  margin: 0;
+  max-width: 18em;
+  font-size: clamp(28px, 3.6vw, 52px);
+  line-height: 1.25;
+  text-wrap: balance;
+  /* 在自己打的空格換行，不要從詞中間斷 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.gl-head p {
+  margin: 0;
+  font-size: 15px;
+  color: hsl(var(--muted-foreground));
+  font-variant-numeric: tabular-nums;
+}
+.gl-row {
+  display: flex;
+  gap: 10px;
+}
+.gl-row + .gl-row {
+  margin-top: 10px;
+}
+.gl-shot {
+  position: relative;
+  flex: var(--ar) 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.gl-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--ar);
+  max-height: 88vh;
+  width: 100%;
+  background: hsl(var(--muted));
+}
+.gl-media :is(img, video, iframe) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+.gl-media img {
+  transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.gl-media:hover img {
+  scale: 1.03;
+}
+.gl-burst img {
+  visibility: hidden;
+}
+.gl-burst img.is-on {
+  visibility: visible;
+}
+.gl-shot figcaption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+}
+.gl-shot figcaption :is(a, span) {
+  display: block;
+  padding: 7px 14px 6px 0;
+  font-size: 15px;
+  line-height: 1.4;
+  background: hsl(var(--background));
+}
+.gl-shot figcaption a:hover {
+  color: var(--orange-t);
+}
+
+/* 影片的地名放上面，才不會壓到播放鍵 */
+.gl-shot:has(:is(video, iframe)) figcaption {
+  bottom: auto;
+  top: 0;
+}
+
+/* 只有一張直的照片：照片一邊、那句話在旁邊 */
+.gl-trip.is-solo {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
+  align-items: end;
+}
+.gl-trip.is-solo .gl-shot {
+  flex-grow: 1;
+}
+.gl-trip.is-solo .gl-head {
+  order: 2;
+  display: block;
+  margin: 0;
+}
+.gl-trip.is-solo .gl-head p {
+  margin-top: 14px;
+}
+.gl-trip.is-solo.is-flip {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.gl-trip.is-solo.is-flip .gl-head {
+  order: 0;
+  text-align: right;
+  justify-self: end;
+}
+
+/* 捲到的時候照片沿著斜線推進來（跟首頁同一個動作；不支援的瀏覽器直接顯示） */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gl-media {
+      animation: gl-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes gl-in {
+      from {
+        clip-path: polygon(45% 0, 130% 0, 130% 100%, 15% 100%);
+      }
+      to {
+        clip-path: polygon(0 0, 130% 0, 130% 100%, -30% 100%);
+      }
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .gl {
+    padding: 28px 20px 80px;
+  }
+  .gl-trip {
+    margin-top: 76px;
+  }
+  .gl-row,
+  .gl-row + .gl-row {
+    gap: 6px;
+  }
+  .gl-row + .gl-row {
+    margin-top: 6px;
+  }
+  /* 三張以上擠一列太小：第一張自己一列 */
+  .gl-row:has(> :nth-child(3)) {
+    flex-wrap: wrap;
+  }
+  .gl-row:has(> :nth-child(3)) > :first-child {
+    flex-basis: 100%;
+  }
+  .gl-row:has(> :nth-child(4)) > * {
+    flex-basis: 36% !important;
+  }
+  .gl-shot figcaption :is(a, span) {
+    font-size: 13px;
+    padding: 5px 9px 4px 0;
+  }
+  .gl-trip.is-solo,
+  .gl-trip.is-solo.is-flip {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .gl-trip.is-solo .gl-head,
+  .gl-trip.is-solo.is-flip .gl-head {
+    order: 0;
+    text-align: left;
+    justify-self: auto;
+  }
+}

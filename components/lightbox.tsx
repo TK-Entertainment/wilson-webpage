@@ -54,7 +54,7 @@ export function Zoomable({ children }: { children: ReactNode }) {
   });
 
   const open = (img: HTMLImageElement) => {
-    const wall = img.closest(".photos");
+    const wall = img.closest(".photos, [data-wall]");
     const group = wall
       ? Array.from(wall.querySelectorAll<HTMLImageElement>(ZOOMABLE))
       : [img];
@@ -109,10 +109,6 @@ export function Zoomable({ children }: { children: ReactNode }) {
       )}
     </div>
   );
-}
-
-function pad(n: number) {
-  return String(n).padStart(2, "0");
 }
 
 function Lightbox({
@@ -234,11 +230,10 @@ function Lightbox({
         }
       }}
     >
-      <div className="flex flex-none items-center justify-between gap-4 border-b-4 border-bh-paper px-4 py-3 md:px-6">
+      <div className="flex flex-none items-center justify-between gap-4 px-4 py-3 md:px-6">
         <p className="flex items-center gap-3 font-mono-label text-sm font-bold">
-          <span className="h-4 w-4 flex-none bg-bh-yellow" aria-hidden="true" />
           <span aria-live="polite">
-            {pad(index + 1)} / {pad(items.length)}
+            {index + 1} / {items.length}
           </span>
         </p>
         <button
@@ -246,14 +241,14 @@ function Lightbox({
           type="button"
           onClick={onClose}
           aria-label="關閉圖片檢視"
-          className="lb-btn flex bg-bh-red text-white"
+          className="lb-btn flex"
         >
           <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
             <path
               d="M5 5 19 19M19 5 5 19"
               stroke="currentColor"
-              strokeWidth="3.5"
-              strokeLinecap="square"
+              strokeWidth="2"
+              strokeLinecap="round"
             />
           </svg>
         </button>
@@ -277,7 +272,7 @@ function Lightbox({
             alt={item.alt}
             data-nozoom
             draggable={false}
-            className="block max-h-[calc(100dvh-11rem)] max-w-full select-none border-4 border-bh-paper bg-bh-ink object-contain"
+            className="block max-h-[calc(100dvh-11rem)] max-w-full select-none object-contain"
           />
           {item.alt ? (
             <figcaption className="mt-3 max-w-2xl text-center text-sm font-medium leading-relaxed md:text-base">
@@ -294,7 +289,7 @@ function Lightbox({
               type="button"
               onClick={() => go(-1)}
               aria-label="上一張"
-              className="lb-btn absolute left-3 top-1/2 hidden -translate-y-1/2 bg-bh-blue text-white md:flex"
+              className="lb-btn absolute left-3 top-1/2 hidden -translate-y-1/2 md:flex"
             >
               <Arrow flip />
             </button>
@@ -302,7 +297,7 @@ function Lightbox({
               type="button"
               onClick={() => go(1)}
               aria-label="下一張"
-              className="lb-btn absolute right-3 top-1/2 hidden -translate-y-1/2 bg-bh-yellow text-bh-ink md:flex"
+              className="lb-btn absolute right-3 top-1/2 hidden -translate-y-1/2 md:flex"
             >
               <Arrow />
             </button>
@@ -313,23 +308,23 @@ function Lightbox({
       </div>
 
       {many ? (
-        <div className="flex flex-none items-center justify-between gap-4 border-t-4 border-bh-paper px-4 py-3 md:hidden">
+        <div className="flex flex-none items-center justify-between gap-4 px-4 py-3 md:hidden">
           <button
             type="button"
             onClick={() => go(-1)}
             aria-label="上一張"
-            className="lb-btn flex bg-bh-blue text-white"
+            className="lb-btn flex"
           >
             <Arrow flip />
           </button>
           <p className="font-mono-label text-xs font-bold opacity-70">
-            ← 滑動切換 →
+            左右滑也可以換
           </p>
           <button
             type="button"
             onClick={() => go(1)}
             aria-label="下一張"
-            className="lb-btn flex bg-bh-yellow text-bh-ink"
+            className="lb-btn flex"
           >
             <Arrow />
           </button>
@@ -353,8 +348,8 @@ function Arrow({ flip }: { flip?: boolean }) {
         d="M4 12h15M13 5l7 7-7 7"
         fill="none"
         stroke="currentColor"
-        strokeWidth="3.5"
-        strokeLinecap="square"
+        strokeWidth="2"
+        strokeLinecap="round"
       />
     </svg>
   );
