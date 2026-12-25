@@ -97,29 +97,3 @@ export function FaultTitle({ reduce }: { reduce: boolean }) {
     </h1>
   );
 }
-
-// 地名是一座島，外面一圈一圈是等深線；換照片時島沉下去、下一座浮上來
-const DEPTH = [960, 720, 520, 350, 210, 100, 34];
-export function Island({ name }: { name: string }) {
-  const chars = [...name];
-  const size = Math.min(210, 620 / chars.length);
-  const step = size * 1.04;
-  const y0 = 450 - ((chars.length - 1) * step) / 2;
-  const word = (key: string, className: string, width?: number, i = 0) => (
-    <g key={key} className={className} style={{ ["--w" as string]: `${width ?? 0}px`, ["--i" as string]: i }}>
-      {chars.map((c, n) => (
-        <text key={n} x="250" y={y0 + n * step} fontSize={size} textAnchor="middle" dominantBaseline="central">
-          {c}
-        </text>
-      ))}
-    </g>
-  );
-  return (
-    <svg className="hm-island" viewBox="0 0 500 900" aria-hidden="true">
-      <g key={name}>
-        {DEPTH.flatMap((w, i) => [word(`l${w}`, "line", w + 2.4, i), word(`s${w}`, "sea", w, i)])}
-        {word("land", "land")}
-      </g>
-    </svg>
-  );
-}

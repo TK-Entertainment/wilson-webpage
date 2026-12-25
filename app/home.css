@@ -157,73 +157,19 @@
   font-weight: 700;
 }
 
-/* ---------- 右邊：地名島＋照片 ---------- */
+/* ---------- 右邊：照片 ---------- */
 .hm-field {
   position: absolute;
   inset: 0;
   z-index: 1;
 }
-.hm-island {
-  position: absolute;
-  left: 33vw;
-  top: 0;
-  width: 34vw;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.hm-island text {
-  font-family: var(--font-title), var(--font-noto), sans-serif;
-}
-.hm-island .line {
-  --c: color-mix(in srgb, var(--navy) 38%, hsl(var(--background)));
-}
-.dark .hm-island .line {
-  --c: color-mix(in srgb, var(--sky) 45%, hsl(var(--background)));
-}
-.hm-island .sea {
-  --mix: calc(6% + var(--i) * 6.5%);
-  --c: color-mix(in srgb, var(--sky) var(--mix), hsl(var(--background)));
-}
-.hm-island :is(.sea, .line) {
-  fill: var(--c);
-  stroke: var(--c);
-  stroke-width: var(--w);
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  /* 由內往外一圈一圈出現（只換可見度，不逐格重畫筆畫） */
-  animation: hm-rise 1ms calc((6 - var(--i)) * 95ms + 80ms) steps(1) both;
-}
-@keyframes hm-rise {
-  from {
-    visibility: hidden;
-  }
-}
-.hm-island .land {
-  fill: hsl(var(--card));
-  animation: hm-land 0.9s ease both;
-}
-.dark .hm-island .land {
-  fill: hsl(var(--foreground));
-}
-@keyframes hm-land {
-  from {
-    opacity: 0;
-  }
-}
-
 .hm-shots {
   position: absolute;
   z-index: 3;
-  right: 4vw;
-  top: 50%;
-  translate: 0 -50%;
-  width: min(33vw, 62vh);
-}
-.hm-shots::before {
-  content: "";
-  display: block;
-  aspect-ratio: 4 / 5;
+  right: 44px;
+  top: 44px;
+  bottom: 96px;
+  width: 54vw;
 }
 .hm-shot {
   position: absolute;
@@ -432,20 +378,14 @@
   .hm-field {
     position: relative;
     inset: auto;
-    height: calc(73vw + 130px);
-    margin-top: 24px;
-    overflow: hidden;
-  }
-  .hm-island {
-    left: -14vw;
-    width: 72vw;
-    height: calc(73vw + 100px);
+    margin: 16px 20px 0;
+    padding-bottom: 96px;
   }
   .hm-shots {
-    right: 20px;
-    top: 20px;
-    translate: none;
-    width: 58vw;
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 4 / 5;
   }
   .hm-latest {
     grid-template-columns: 1fr;

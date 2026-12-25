@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaultTitle, Island, Typing } from "@/components/home/hero";
+import { FaultTitle, Typing } from "@/components/home/hero";
 import { openPortal, preloadPortal } from "@/components/tarot/portal";
 
 export type HomePhoto = {
@@ -12,7 +12,6 @@ export type HomePhoto = {
   title: string;
   date: string;
   cover: string;
-  island: string;
 };
 
 export type HomePost = {
@@ -149,7 +148,6 @@ export default function Home({
 
         {photo ? (
           <div className="hm-field">
-            <Island name={photo.island} />
             <div className="hm-shots">
               {photos.map((p, i) => (
                 <Link
@@ -164,7 +162,7 @@ export default function Home({
                       src={p.cover}
                       alt={p.title}
                       fill
-                      sizes="(max-width: 860px) 80vw, 34vw"
+                      sizes="(max-width: 860px) 100vw, 56vw"
                       priority={i === 0}
                     />
                   </span>

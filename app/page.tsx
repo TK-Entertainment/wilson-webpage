@@ -19,10 +19,6 @@ const byDate = (a: { date: string }, b: { date: string }) =>
 const dot = (d: string) =>
   formatDate(d).replace(/-/g, ".");
 
-// 首頁島名：地點名稱太長或有數字就改用縣市
-const islandName = (name: string, fallback: string) =>
-  /^[\u4e00-\u9fff]{1,5}$/.test(name) ? name : fallback;
-
 export default function HomePage() {
   const albumsByDate = [...allAlbums].sort(byDate);
 
@@ -35,7 +31,6 @@ export default function HomePage() {
         title: album.title,
         date: dot(album.date),
         cover: `/img/gallery/${album.slug}/${album.cover}`,
-        island: islandName(album.subject ?? album.title.split("・").pop() ?? "", album.place ?? album.title.split("・")[0]),
     }));
   const checkinPhotos = allPlaces
     .filter((p) => p.photos?.length && p.date && p.date.length >= 10)
@@ -45,7 +40,6 @@ export default function HomePage() {
       title: p.name,
       date: dot(p.date!),
       cover: (p.photos as string[])[0],
-      island: islandName(p.name.split("・").pop() ?? "", p.countyName.replace(/[縣市]$/, "")),
     }));
   const photos: HomePhoto[] = [...albumPhotos, ...checkinPhotos]
     .sort((a, b) => b.sort.localeCompare(a.sort))
