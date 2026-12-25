@@ -13,7 +13,7 @@
 .yr-years a[aria-current="page"] {
   border-color: hsl(var(--foreground));
   background: var(--gold);
-  color: #12212a;
+  color: #0f1830;
 }
 .yr-big {
   display: grid;

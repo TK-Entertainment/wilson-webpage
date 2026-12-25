@@ -54,6 +54,8 @@ export default function DocsTreeLayout({
   const style = hs
     ? ({ ["--course" as string]: courseColor(pathname), ["--course-hs" as string]: hs } as CSSProperties)
     : undefined;
+  // 學習日常首頁自己就是目錄，不用側欄
+  if (pathname === "/docs") return <>{children}</>;
   return (
     <div className="contents" data-course-hs={hs ? "" : undefined} style={style}>
     <DocsLayout

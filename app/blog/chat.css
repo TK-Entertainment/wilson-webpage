@@ -1,0 +1,200 @@
+/* 日常碎念首頁：聊天 */
+.bc {
+  --me: #243c6b;
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+  min-height: calc(100svh - 4rem);
+  margin: 0 auto;
+}
+.dark .bc {
+  --me: #3f61a8;
+}
+.bc-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 40px 0 12px;
+}
+.bc-b {
+  max-width: min(84%, 520px);
+  padding: 12px 18px;
+  border-radius: 20px 20px 20px 5px;
+  background: hsl(var(--accent));
+  font-size: 17px;
+  line-height: 1.75;
+  transform-origin: 0 100%;
+  animation: bc-pop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.bc-b:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.bc-b:nth-child(n + 3) {
+  animation-delay: 0.5s;
+}
+.bc-b:nth-child(n + 4) {
+  animation-delay: 0.62s;
+}
+.bc-b.is-me,
+.bc-b.is-me ~ .bc-b {
+  animation-delay: 0s;
+}
+.bc-b.is-me {
+  align-self: flex-end;
+  margin-top: 14px;
+  border-radius: 20px 20px 5px 20px;
+  background: var(--me);
+  color: #f3f5fb;
+  transform-origin: 100% 100%;
+}
+.bc-b.is-card {
+  width: min(84%, 520px);
+  padding: 0;
+  overflow: hidden;
+}
+.bc-post {
+  display: block;
+  padding: 16px 20px 14px;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.bc-post b {
+  display: block;
+  font-family: var(--font-title), var(--font-noto), sans-serif;
+  font-weight: 400;
+  font-size: 23px;
+  text-wrap: pretty;
+  line-height: 1.4;
+}
+.bc-post span {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.7;
+  opacity: 0.85;
+}
+.bc-post small {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.bc-post:hover,
+.bc-post:focus-visible {
+  background: var(--me);
+  color: #f3f5fb;
+}
+.bc-b.is-pic {
+  overflow: hidden;
+}
+.bc-b.is-pic:has(.bc-pic) {
+  width: min(84%, 400px);
+  padding: 0;
+}
+.bc-pic img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.bc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+.bc-tags a {
+  padding: 3px 0;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+.bc-more {
+  padding: 8px 4px;
+  font-size: 15px;
+  color: hsl(var(--primary));
+}
+.bc-b.is-typing {
+  display: flex;
+  gap: 6px;
+  padding: 18px;
+}
+.is-typing i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  animation: bc-dot 0.9s infinite;
+}
+.is-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.is-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.bc-end {
+  scroll-margin-bottom: 150px;
+}
+.bc-ask {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 14px 0 calc(18px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, hsl(var(--background)) 22%);
+}
+.bc-ask > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.bc-ask :is(button, a) {
+  flex: none;
+  padding: 9px 17px;
+  border: 1px solid var(--me);
+  border-radius: 99px;
+  background: hsl(var(--background));
+  color: hsl(var(--primary));
+  font-size: 16px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.bc-ask :is(button, a):is(:hover, :focus-visible) {
+  background: var(--me);
+  color: #f3f5fb;
+}
+.bc-ask button:disabled {
+  opacity: 0.45;
+}
+@keyframes bc-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+}
+@keyframes bc-dot {
+  30% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+@media (max-width: 640px) {
+  .bc-ask > div {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin: 0 -2rem;
+    padding: 0 2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-b,
+  .is-typing i {
+    animation: none;
+  }
+}

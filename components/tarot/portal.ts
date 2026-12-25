@@ -1,6 +1,6 @@
 // 進出抽牌頁的「穿越」轉場
-// 1. openPortal：紫色圓從點擊位置擴散蓋滿畫面，中央的牌背旋轉放大，然後換頁
-// 2. closePortal：抽牌頁載入後，紫色圓收起，露出牌桌
+// 1. openPortal：藏青色的圓從點擊位置擴散蓋滿畫面，中央的牌背旋轉放大，然後換頁
+// 2. closePortal：抽牌頁載入後，藏青色的圓收起，露出牌桌
 // 遮罩直接掛在 <body> 上（不歸 React 管），所以換頁時會留著，由新頁面負責收掉
 // 圓用 transform: scale 做（交給顯示卡處理），不用 clip-path，否則每一格都要重算整個畫面而卡頓
 
@@ -31,7 +31,6 @@ function build(x: number, y: number) {
     <div class="tp-body">
       <div class="tp-stars">${Array.from({ length: 14 }, (_, i) => `<i style="--k:${i}"></i>`).join("")}</div>
       <img class="tp-card" src="${BACK}" alt="" decoding="sync" />
-      <p class="tp-line font-mono-label">&gt; 開啟牌桌 ......<span class="tp-ok"> OK</span></p>
     </div>
   `;
   document.body.appendChild(el);

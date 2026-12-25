@@ -15,8 +15,6 @@ import { Content } from "@/components/content";
 import ReadingProgress from "@/components/ReadingProgress";
 import { readingTimeLabel } from "@/utils/readingtime";
 import { pageMetadata } from "@/utils/seo";
-import NotesIndex from "@/components/NotesIndex";
-import PageHeader from "@/components/PageHeader";
 import { courseColor } from "@/utils/palette";
 import type { CSSProperties } from "react";
 
@@ -42,28 +40,12 @@ export default async function Page(props: Props) {
 
   return (
     <DocsPage toc={toc} footer={neighbour}>
-      {(params.slug ?? []).length > 0 ? <ReadingProgress color={course} /> : null}
+      <ReadingProgress color={course} />
       <MDXContent>
-        {(params.slug ?? []).length === 0 ? (
-          <div className="nd-not-prose">
-            <PageHeader
-              kicker="來杯咖啡の"
-              title="學習日常"
-              color="var(--teal)"
-            />
-          </div>
-        ) : (
-          <h1 className="font-black">
-            {page.title}
-          </h1>
-        )}
-        {(params.slug ?? []).length === 0 ? (
-          <></>
-        ) : (
-          <p className="nd-not-prose -mt-4 mb-8 text-sm text-muted-foreground">
-            {readingTimeLabel(page.body.raw)}
-          </p>
-        )}
+        <h1 className="font-black">{page.title}</h1>
+        <p className="nd-not-prose -mt-4 mb-8 text-sm text-muted-foreground">
+          {readingTimeLabel(page.body.raw)}
+        </p>
         <div
           data-reading-body
           data-course={course ? "" : undefined}
@@ -71,7 +53,6 @@ export default async function Page(props: Props) {
         >
           <Content code={page.body.code} />
         </div>
-        {(params.slug ?? []).length === 0 ? <NotesIndex tree={notesTree} /> : <></>}
       </MDXContent>
     </DocsPage>
   );

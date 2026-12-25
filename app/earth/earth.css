@@ -2,7 +2,7 @@
 .en {
   --en-red: #e0483e;
   --en-bg: #16313f;
-  --en-ink: #f4f8f8;
+  --en-ink: #f3f5fb;
   margin-top: 28px;
 }
 .en .dim {
@@ -140,7 +140,7 @@
 
 /* ---- 地圖圖層 ---- */
 .en-grat line {
-  stroke: #f4f8f8;
+  stroke: #f3f5fb;
   stroke-opacity: 0.07;
   stroke-width: 0.6;
   vector-effect: non-scaling-stroke;
@@ -150,12 +150,12 @@
   stroke-dasharray: 2 3;
 }
 .en-dot {
-  fill: #f4f8f8;
+  fill: #f3f5fb;
   fill-opacity: 0.42;
 }
 .en-coast {
   fill: none;
-  stroke: #f4f8f8;
+  stroke: #f3f5fb;
   stroke-opacity: 0.22;
   stroke-width: 0.5;
   vector-effect: non-scaling-stroke;
@@ -169,11 +169,11 @@
   vector-effect: non-scaling-stroke;
 }
 .en-tw path {
-  stroke: #f4f8f8;
+  stroke: #f3f5fb;
   stroke-width: 1.2;
 }
 .en-tw text {
-  fill: #f4f8f8;
+  fill: #f3f5fb;
   font-family: ui-monospace, monospace;
   font-size: 9px;
   font-weight: 700;
@@ -239,7 +239,7 @@
   transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1);
 }
 .en-aim line {
-  stroke: #f4f8f8;
+  stroke: #f3f5fb;
   stroke-opacity: 0.5;
   stroke-width: 0.7;
   stroke-dasharray: 3 3;
@@ -252,7 +252,7 @@
 }
 .en-camrect {
   fill: none;
-  stroke: #f4f8f8;
+  stroke: #f3f5fb;
   stroke-opacity: 0.18;
   stroke-width: 0.8;
   pointer-events: none;
@@ -612,7 +612,7 @@
 .en-loghead .tabs button[aria-selected="true"] {
   border-color: hsl(var(--foreground));
   background: var(--gold);
-  color: #12212a;
+  color: #0f1830;
 }
 .en-term {
   --tx: 100%; /* 底一直是深色 */

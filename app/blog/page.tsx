@@ -1,67 +1,30 @@
-"use client";
-import TagSidebar from "@/components/Navigation/tagsidebar";
-import Actionbar from "@/components/Navigation/actionbar";
-import PostBlock from "@/components/PostLayout/postblock";
-import PageHeader from "@/components/PageHeader";
+import BlogChat from "@/components/blog/BlogChat";
 import { allBlogs } from "@/utils/blogs";
-import { useState, useEffect } from "react";
+import { formatDate } from "@/utils/date";
+import { getTagsMap, tagHref } from "@/utils/tags";
+import { getTrips } from "@/utils/trips";
+import "./chat.css";
 
 export default function BlogPage() {
-  const postSorted = allBlogs.sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
-  const [isMobile, setIsMobile] = useState(false);
-  const [showTagMenu, setShowTagMenu] = useState(false);
-
-  useEffect(() => {
-    function handleResize() {
-      setIsMobile(window.innerWidth < 768);
-    }
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    window.scrollTo(0, 0);
-  }, []);
-
+  const posts = [...allBlogs]
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .map((p) => ({
+      href: p.outside ? `${p.outsideLink}` : `/blog/${p.slug}`,
+      title: p.title,
+      date: formatDate(p.date),
+      description: p.description ?? "",
+      outside: !!p.outside,
+    }));
+  const tags = [...getTagsMap().entries()]
+    .sort((a, b) => b[1].count - a[1].count)
+    .map(([name]) => ({ name, href: tagHref(name) }));
+  const trip = getTrips().find((t) => t.rows.flat().some((s) => s.kind === "photo"));
+  const shot = trip?.rows.flat().find((s) => s.kind === "photo");
   return (
-    <>
-      <Actionbar showTagMenu={showTagMenu} setShowTagMenu={setShowTagMenu} />
-      <div className="grid grid-cols-9">
-        <div
-          className={`${
-            showTagMenu
-              ? "col-span-full"
-              : "max-md:hidden col-span-2 border-r border-foreground/25 pr-4"
-          }`}
-        >
-          <TagSidebar />
-        </div>
-        <div
-          className={`${
-            showTagMenu
-              ? "hidden"
-              : "col-span-7 max-md:col-span-full sm:px-10 pt-10 max-w-3xl"
-          }`}
-        >
-          <PageHeader
-            kicker="來杯好茶の"
-            title="日常碎念"
-            color="var(--gold)"
-          />
-          <div className="border-b border-foreground/25">
-            {postSorted.length == 0 ? (
-              <p className="border-t border-foreground/25 py-6 font-mono-label text-sm font-bold">
-                還沒有文章。
-              </p>
-            ) : (
-              <></>
-            )}
-            {postSorted.map((post) => (
-              <PostBlock key={post.slug} page={post} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    <BlogChat
+      posts={posts}
+      tags={tags}
+      trip={trip && shot ? { title: trip.title, place: shot.place, src: shot.srcs[0], ar: shot.ar } : null}
+    />
   );
 }

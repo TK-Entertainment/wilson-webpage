@@ -99,7 +99,7 @@ export default function Navbar() {
         >
           <span className="sm:hidden">威爾森</span>
           <span className="max-sm:hidden lg:max-xl:hidden">威爾森的生活札記</span>
-                    <span className="hidden lg:max-xl:inline">生活札記</span>
+          <span className="hidden lg:max-xl:inline">生活札記</span>
         </Link>
         {blog && !isMobile ? (
           <Link
@@ -148,14 +148,14 @@ export default function Navbar() {
           <Link
             href="https://github.com/TK-Entertainment/wilson-webpage"
             aria-label="GitHub 原始碼"
-            className="max-sm:hidden nd-flex items-center px-1.5 py-1 transition-colors sm:px-2 hover:text-bh-red"
+            className="max-sm:!hidden nd-flex items-center px-1.5 py-1 transition-colors sm:px-2 hover:text-bh-red"
           >
             <FontAwesomeIcon icon={faGithub} className="h-5 w-5 text-lg" />
           </Link>
           <Link
             href="https://instagram.com/sleepy__wilson"
             aria-label="Instagram @sleepy__wilson"
-            className="max-sm:hidden nd-flex items-center px-1.5 py-1 transition-colors sm:px-2 hover:text-bh-red"
+            className="max-sm:!hidden nd-flex items-center px-1.5 py-1 transition-colors sm:px-2 hover:text-bh-red"
           >
             <FontAwesomeIcon icon={faInstagram} className="h-5 w-5 text-lg" />
           </Link>

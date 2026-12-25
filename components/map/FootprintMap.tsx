@@ -218,7 +218,7 @@ export default function FootprintMap({
       const k = count(c.name);
       const p = svgEl("path", { class: "fm-county" + (k ? " on" : ""), d: c.d }, gCounties);
       // 打卡越多越亮：1～2 筆暗金、3～5 筆金、6 筆以上米白
-      if (k) p.style.setProperty("--lv", k >= 6 ? "#f4f8f8" : k >= 3 ? "#f0b84a" : "#7fa3b3");
+      if (k) p.style.setProperty("--lv", k >= 6 ? "#f3f5fb" : k >= 3 ? "#f0b84a" : "#8fa7d3");
       svgEl("title", {}, p).textContent = c.name;
       on(p, "mouseenter", () => {
         setGhost(c.name);

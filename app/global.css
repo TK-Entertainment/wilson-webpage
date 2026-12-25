@@ -3,28 +3,28 @@
 
 /* 用 :root:root／:root.dark 提高優先權：Next 14.2 起 CSS 載入順序會變，否則會被 next-docs-ui 的預設顏色蓋掉 */
 :root:root {
-  /* 配色取自野外的照片：陰天的白、海的灰藍、山的綠、安全帽的橘紅 */
-  --background: 198 29% 97%; /* #f6f9fa */
-  --foreground: 200 26% 18%; /* #22323a */
-  --muted: 200 22% 92%;
-  --muted-foreground: 200 10% 40%;
+  /* 主色藏青，安全帽的橘紅和金色只當點綴 */
+  --background: 226 38% 98%; /* #f6f7fb */
+  --foreground: 222 46% 17%; /* #17233f */
+  --muted: 222 32% 93%;
+  --muted-foreground: 221 16% 41%;
   --popover: 0 0% 100%;
-  --popover-foreground: 200 26% 18%;
+  --popover-foreground: 222 46% 17%;
   --card: 0 0% 100%;
-  --card-foreground: 200 26% 18%;
-  --border: 200 18% 82%;
-  --input: 200 18% 74%;
-  --primary: 12 75% 41%;
+  --card-foreground: 222 46% 17%;
+  --border: 221 24% 83%;
+  --input: 221 24% 74%;
+  --primary: 220 50% 28%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 200 22% 92%;
-  --secondary-foreground: 200 26% 18%;
-  --accent: 200 30% 90%;
-  --accent-foreground: 200 26% 18%;
-  --ring: 199 46% 31%;
+  --secondary: 222 32% 93%;
+  --secondary-foreground: 222 46% 17%;
+  --accent: 220 42% 91%;
+  --accent-foreground: 222 46% 17%;
+  --ring: 220 50% 40%;
 
-  /* 變數名稱沿用舊的（navy＝海的藍、orange＝安全帽） */
-  --navy: #2b5c73;
-  --cream: #f4f8f8;
+  /* 變數名稱沿用舊的（navy＝藏青、orange＝安全帽） */
+  --navy: #243c6b;
+  --cream: #f3f5fb;
   --gold: #f0b84a;
   --orange: #ef5f3c;
   --teal: #3aa59b;
@@ -44,6 +44,7 @@
 }
 
 :root.dark {
+  --navy: #2b4376;
   --gold-t: var(--gold);
   --orange-t: #ff8a6b;
   --teal-t: #5cc4ba;
@@ -51,23 +52,23 @@
   --rose-t: var(--rose);
   --tx: 100%;
 
-  --background: 201 38% 10%;
-  --foreground: 195 25% 91%;
-  --muted: 201 28% 16%;
-  --muted-foreground: 198 12% 66%;
-  --popover: 201 33% 13%;
-  --popover-foreground: 195 25% 91%;
-  --card: 201 32% 13%;
-  --card-foreground: 195 25% 91%;
-  --border: 201 20% 26%;
-  --input: 201 20% 32%;
-  --primary: 12 90% 70%;
-  --primary-foreground: 201 38% 10%;
-  --secondary: 201 28% 16%;
-  --secondary-foreground: 195 25% 91%;
-  --accent: 201 28% 20%;
-  --accent-foreground: 195 25% 91%;
-  --ring: 201 60% 70%;
+  --background: 221 50% 13%;
+  --foreground: 220 35% 93%;
+  --muted: 221 38% 19%;
+  --muted-foreground: 219 22% 71%;
+  --popover: 221 44% 16%;
+  --popover-foreground: 220 35% 93%;
+  --card: 221 44% 16%;
+  --card-foreground: 220 35% 93%;
+  --border: 220 30% 30%;
+  --input: 220 30% 36%;
+  --primary: 217 85% 80%;
+  --primary-foreground: 221 50% 13%;
+  --secondary: 221 38% 19%;
+  --secondary-foreground: 220 35% 93%;
+  --accent: 220 38% 24%;
+  --accent-foreground: 220 35% 93%;
+  --ring: 217 70% 72%;
 }
 
 html body {
@@ -363,12 +364,12 @@ button[aria-label="Scroll to Top"] {
   z-index: 100;
   overflow: hidden;
   pointer-events: none;
-  color: #f6f9fa;
+  color: #f6f7fb;
 }
 #tarot-portal .tp-disc {
   position: absolute;
   border-radius: 50%;
-  background: #3aa59b;
+  background: #17233f;
   will-change: transform;
 }
 #tarot-portal .tp-body {
@@ -384,25 +385,10 @@ button[aria-label="Scroll to Top"] {
   width: min(34vw, 180px);
   aspect-ratio: 3 / 5;
   border-radius: 4.3% / 2.6%;
-  box-shadow: 10px 10px 0 #22323a;
+  box-shadow: 0 20px 50px #0008;
 }
 #tarot-portal.is-opening .tp-card {
   animation: tp-spin 0.85s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-#tarot-portal.is-closing .tp-card {
-  animation: tp-glitch 0.4s steps(1) both;
-}
-#tarot-portal .tp-line {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-#tarot-portal .tp-ok {
-  color: #f0b84a;
-  opacity: 0;
-}
-#tarot-portal.is-closing .tp-ok {
-  opacity: 1;
 }
 #tarot-portal .tp-stars {
   position: absolute;
@@ -436,11 +422,11 @@ button[aria-label="Scroll to Top"] {
   transform: rotate(var(--a)) translateX(min(42vw, 320px)) scale(1);
 }
 #tarot-portal .tp-stars i:nth-child(3n) {
-  background: #f6f9fa;
+  background: #f6f7fb;
   width: 12px;
 }
 #tarot-portal .tp-stars i:nth-child(3n + 1) {
-  background: #ef5f3c;
+  background: #8fa9dc;
   width: 14px;
   clip-path: circle(50%);
 }
@@ -454,21 +440,6 @@ button[aria-label="Scroll to Top"] {
     transform: rotate(var(--a)) translateX(min(42vw, 320px)) scale(1);
   }
 }
-@keyframes tp-glitch {
-  0% {
-    filter: drop-shadow(-6px 0 #ef5f3c) drop-shadow(6px 0 #2b5c73);
-    clip-path: inset(10% 0 55% 0);
-  }
-  30% {
-    filter: drop-shadow(6px 0 #ef5f3c) drop-shadow(-6px 0 #2b5c73);
-    clip-path: inset(60% 0 8% 0);
-  }
-  60% {
-    filter: none;
-    clip-path: none;
-  }
-}
-
 /* ---------- 導覽列：欄目滑過或所在頁時，底下畫一條線 ---------- */
 .nav-sec::before {
   content: "";

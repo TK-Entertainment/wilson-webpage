@@ -4,6 +4,12 @@
   min-height: max(calc(100vh - 4rem), 640px);
   overflow: hidden;
   isolation: isolate;
+  /* 藏青底，深淺色模式都一樣 */
+  --background: 221 47% 17%;
+  --foreground: 224 50% 97%;
+  --muted-foreground: 222 44% 81%;
+  background: #17233f;
+  color: #f3f5fb;
 }
 
 /* ---------- 左欄 ---------- */
@@ -439,7 +445,7 @@
   padding: 1px 7px;
   font-size: 12px;
   font-weight: 500;
-  color: #12212a;
+  color: #0f1830;
   background: var(--c);
 }
 .hm-activity a {

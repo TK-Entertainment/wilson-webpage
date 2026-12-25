@@ -18,10 +18,10 @@ module.exports = {
       colors: {
         bh: {
           red: "#ef5f3c",
-          blue: "#2b5c73",
+          blue: "#243c6b",
           yellow: "#f0b84a",
-          ink: "#22323a",
-          paper: "#f6f9fa",
+          ink: "#17233f",
+          paper: "#f6f7fb",
           green: "#3aa59b",
           purple: "#3aa59b",
           orange: "#ef5f3c",
