@@ -7,7 +7,7 @@ export type RingMode = "show" | "spin" | "pick";
 
 const N = tarotCards.length;
 const STEP = 360 / N;
-const src = (key: string) => `/img/tarot/${key}.webp`;
+const src = (key: string) => (key === "back" ? "/img/tarot/back.webp" : `/img/tarot/s/${key}.webp`);
 const mod = (a: number, b: number) => ((a % b) + b) % b;
 
 // 轉一圈的牌：平常是 22 張大牌的牌面；抽牌時全部翻成牌背，轉到哪張就抽哪張。
@@ -25,7 +25,7 @@ export default function Ring({
   taken: Set<string>;
   onPick: (card: TarotCard, el: HTMLElement) => void;
   onOpen: (card: TarotCard) => void;
-  // 每轉過一張牌叫一次；第二個值是整圈轉到哪（度）
+  // 每一格都叫：整圈轉到哪（度）
   onTurn: (angle: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -44,6 +44,7 @@ export default function Ring({
     let rad = 0;
     let id = 0;
     let shown = "";
+    let last = Infinity;
     if (calm) s.v = 0;
 
     const size = () => {
@@ -70,13 +71,13 @@ export default function Ring({
         }
       }
       g.style.transform = `translateZ(${-rad - 60}px) rotateY(${s.a}deg)`;
+      if (Math.abs(s.a - last) > 0.02) live.current.onTurn((last = s.a));
       const k = Math.round(-s.a / STEP);
       const slot = mod(k, N);
       if (k !== s.front || !shown) {
         cards[mod(s.front, N)].classList.remove("is-front");
         s.front = k;
         cards[slot].classList.add("is-front");
-        live.current.onTurn(s.a);
         // 抽走的位置轉到背面後補上
         cards[mod(k + N / 2, N)].classList.remove("is-gone");
       }

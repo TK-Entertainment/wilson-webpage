@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import HoldCard from "@/components/tarot/HoldCard";
 import Ring from "@/components/tarot/Ring";
-import tips from "@/components/tarot/tips.json";
 import { closePortal } from "@/components/tarot/portal";
 import { tarotCards, type TarotCard } from "@/utils/tarot";
 import { minorCards, suits } from "@/utils/tarotMinor";
@@ -46,11 +45,11 @@ function shuffled<T>(arr: T[]) {
   return a;
 }
 
-function CardFace({ card }: { card: TarotCard }) {
+function CardFace({ card, big }: { card: TarotCard; big?: boolean }) {
   return (
     <img
       className="tcard"
-      src={`/img/tarot/${card.key}.webp`}
+      src={`/img/tarot/${big ? "" : "s/"}${card.key}.webp`}
       alt={`${card.name}・${card.animal}`}
       loading="lazy"
       draggable={false}
@@ -67,7 +66,7 @@ export default function TarotTable() {
   const [showAll, setShowAll] = useState(false);
   const [lit, setLit] = useState(false);
   const top = useRef<HTMLElement>(null);
-  const cave = useRef<HTMLDivElement>(null);
+  const night = useRef<HTMLDivElement>(null);
   const tray = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
 
@@ -123,21 +122,9 @@ export default function TarotTable() {
     }
   }
 
-  // 牌轉過一張，附近的水晶尖端就閃一下
-  function twinkle() {
-    if (calm() || !cave.current) return;
-    const all = cave.current.querySelectorAll<HTMLElement>(".tt-tips:not([hidden]) i");
-    const shown = [...all].filter((n) => n.offsetParent);
-    for (let i = 0; i < 3; i++) {
-      shown[Math.floor(Math.random() * shown.length)]?.animate(
-        [
-          { opacity: 0, transform: "scale(.2) rotate(-20deg)" },
-          { opacity: 1, transform: "scale(1) rotate(0deg)", offset: 0.35 },
-          { opacity: 0, transform: "scale(.3) rotate(25deg)" },
-        ],
-        { duration: 620 + i * 160, easing: "ease-out" },
-      );
-    }
+  // 牌轉多少，天上的星星就跟著轉
+  function turn(angle: number) {
+    if (night.current) night.current.style.transform = `rotate(${angle * 0.35}deg)`;
   }
 
   function flip(i: number) {
@@ -171,25 +158,15 @@ export default function TarotTable() {
 
   return (
     <div className="tarot">
-      <section className={`tt-stage is-${phase} ${phase === "idle" ? "" : "is-in"} ${lit ? "is-lit" : ""}`} ref={top}>
-        {/* 晶洞：洞裡在牌後面，洞口在牌前面（圖由 scripts/tarot-cave 畫） */}
-        <div className="tt-cave" aria-hidden="true">
+      <section className={`tt-stage is-${phase} ${lit ? "is-lit" : ""}`} ref={top}>
+        {/* 夜裡的鹽湖：星空跟著牌轉，按住牌天就亮（圖由 scripts/tarot-lake 畫） */}
+        <div className="tt-lake" aria-hidden="true">
           <div>
-            <div className="tt-wall" />
-            <div className="tt-glow" />
-          </div>
-        </div>
-        <div className="tt-cave is-front" aria-hidden="true" ref={cave}>
-          <div>
-            <div className="tt-mouth">
-              {(["d", "m"] as const).map((k) => (
-                <div key={k} className={`tt-tips is-${k}`}>
-                  {tips[k].map(([x, y]) => (
-                    <i key={`${x},${y}`} style={{ left: `${x}%`, top: `${y}%` }} />
-                  ))}
-                </div>
-              ))}
+            <div className="tt-night" />
+            <div className="tt-sky">
+              <div ref={night} />
             </div>
+            <div className="tt-dawn" />
           </div>
         </div>
         <header className="tt-head">
@@ -204,7 +181,7 @@ export default function TarotTable() {
             taken={new Set(picks.map((p) => p.card.key))}
             onPick={pick}
             onOpen={setDetail}
-            onTurn={twinkle}
+            onTurn={turn}
           />
         ) : null}
 
@@ -320,7 +297,7 @@ function Detail({ card, onClose }: { card: TarotCard; onClose: () => void }) {
       aria-labelledby="tt-dialog-title"
     >
       <div className="tt-dialog-body">
-        <CardFace card={card} />
+        <CardFace card={card} big />
         <div>
           <h2 id="tt-dialog-title">
             {card.name}・{card.animal}

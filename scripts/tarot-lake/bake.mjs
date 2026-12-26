@@ -1,4 +1,4 @@
-// 用本機的 Chrome 把晶洞畫出來存成 webp：node scripts/tarot-cave/bake.mjs
+// 用本機的 Chrome 把湖畫出來存成 webp：node scripts/tarot-lake/bake.mjs
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -7,11 +7,11 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "../..");
-const out = path.join(root, "public/img/tarot-cave");
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cave-"));
+const out = path.join(root, "public/img/tarot-lake");
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "lake-"));
 const pnpm = path.join(root, "node_modules/.pnpm");
 const es = fs.readdirSync(pnpm).filter((f) => f.startsWith("esbuild@")).sort().pop();
-execFileSync(path.join(pnpm, es, "node_modules/esbuild/bin/esbuild"), [path.join(here, "cave.ts"), "--bundle", `--outfile=${tmp}/cave.js`, "--log-level=error"]);
+execFileSync(path.join(pnpm, es, "node_modules/esbuild/bin/esbuild"), [path.join(here, "lake.ts"), "--bundle", `--outfile=${tmp}/lake.js`, "--log-level=error"]);
 fs.mkdirSync(out, { recursive: true });
 const port = 9000 + Math.floor(Math.random() * 300);
 const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${tmp}/p`, "--no-first-run", "about:blank"], { stdio: "ignore" });
@@ -33,16 +33,12 @@ const ev = (expression) => new Promise((ok, no) => {
   });
   ws.send(JSON.stringify({ id: n, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
 });
-await ev(fs.readFileSync(`${tmp}/cave.js`, "utf8"));
-const tips = {};
-for (const [kind, q] of [["d", 1.25], ["m", 1.6]])
-  for (const part of ["wall", "front"]) {
-    const data = await ev(`bakeCave("${kind}","${part}",${q}).toDataURL("image/webp",${part === "wall" ? 0.62 : 0.72})`);
-    const buf = Buffer.from(data.split(",")[1], "base64");
-    fs.writeFileSync(path.join(out, `${part}-${kind}.webp`), buf);
-    console.log(part, kind, Math.round(buf.length / 1024), "KB");
-    if (part === "front") tips[kind] = (await ev("caveTips()")).filter(([x, y]) => x > 3 && x < 97 && y > 4 && y < 96).filter((_, i) => i % 3 === 0);
-  }
-fs.writeFileSync(path.join(root, "components/tarot/tips.json"), JSON.stringify(tips));
+await ev(fs.readFileSync(`${tmp}/lake.js`, "utf8"));
+for (const [kind, q, k] of [["stars", 1, 0.8], ["d-night", 1.2, 0.72], ["d-dawn", 1.2, 0.72], ["m-night", 1.7, 0.72], ["m-dawn", 1.7, 0.72]]) {
+  const data = await ev(`bakeLake("${kind}",${q}).toDataURL("image/webp",${k})`);
+  const buf = Buffer.from(data.split(",")[1], "base64");
+  fs.writeFileSync(path.join(out, `${kind}.webp`), buf);
+  console.log(kind, Math.round(buf.length / 1024), "KB");
+}
 ws.close();
 chrome.kill();

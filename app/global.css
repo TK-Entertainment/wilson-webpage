@@ -445,13 +445,7 @@ button[aria-label="Scroll to Top"] {
 #tarot-portal .tp-disc {
   position: absolute;
   border-radius: 50%;
-  /* 瑪瑙一圈圈的紋路，中間是洞 */
-  background: radial-gradient(
-    closest-side,
-    #15122f 82%, #f3ecdc 82.4% 84%, #7584a8 84.2% 84.8%, #dfe3e4 85% 86.4%, #8da0b8 86.6% 87.4%,
-    #efe0c2 87.6% 90%, #b9785a 90.2% 90.8%, #e9cfa0 91% 92.6%, #d9934c 92.8% 95.4%, #8e4a35 95.6% 96.4%,
-    #c97f45 96.6% 98.6%, #3c5553 98.8%
-  );
+  background: #0e1638;
   will-change: transform;
 }
 #tarot-portal .tp-body {
@@ -507,7 +501,7 @@ button[aria-label="Scroll to Top"] {
   width: 12px;
 }
 #tarot-portal .tp-stars i:nth-child(3n + 1) {
-  background: #b79bd0;
+  background: #a9bdf0;
   width: 14px;
 }
 @keyframes tp-spin {
