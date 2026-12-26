@@ -152,7 +152,7 @@ export default function Navbar() {
           <Link
             href="https://github.com/TK-Entertainment/wilson-webpage"
             aria-label="GitHub 原始碼"
-            className="max-sm:hidden nd-flex items-center px-1.5 py-1 transition-colors sm:px-2 hover:text-bh-red"
+            className="max-sm:!hidden nd-flex items-center px-1.5 py-1 transition-colors sm:px-2 hover:text-bh-red"
           >
             <FontAwesomeIcon icon={faGithub} className="h-5 w-5 text-lg" />
           </Link>
