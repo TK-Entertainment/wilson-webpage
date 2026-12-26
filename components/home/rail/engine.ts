@@ -1,11 +1,13 @@
 // 把沿線的景、火車、天氣組起來。位置由外面給（0–5，整數＝到站），這裡負責追上去和畫。
-import { type Ctx, type Pt, type Sprite, Layer, clamp, mix, noise, rgba, rng, smooth, sprite } from "./paint";
+import { type Ctx, type Pt, type Sprite, clamp, mix, noise, rgba, rng, smooth, sprite } from "./paint";
 import * as S from "./scenes";
 import { STOP_X } from "./stops";
+import { Tiles } from "./tiles";
+import type { LayerName } from "./layers";
 
 const { CAR, SEA, railY } = S;
 
-type Set = { layer: Layer; p: number; at: number; from: number; to: number; dy?: number };
+type Set = { name: LayerName; p: number; at: number; from: number; to: number };
 
 const SKY: [number, string, string, string][] = [
   [0, "#080d20", "#16224b", "#2a3a6c"],
@@ -35,8 +37,17 @@ export class Rail {
   VW = 1920;
   VH = 1080;
   ay = 0.74;
-  sets: Set[] = [];
-  world!: Layer;
+  tiles = new Tiles();
+  sets: Set[] = [
+    { name: "nightFar", at: 0, p: 0.06, from: -9e9, to: 2500 },
+    { name: "nightCity", at: 0, p: 0.14, from: -9e9, to: 2500 },
+    { name: "coastFar", at: 1, p: 0.12, from: 2500, to: 14850 },
+    ...S.ridgeP.map((p, i): Set => ({ name: `ridge${i}` as LayerName, at: 4, p, from: 14850, to: 20500 })),
+    { name: "lamps", at: 0, p: 1, from: -9e9, to: 2500 },
+    { name: "platform", at: 0, p: 1, from: -9e9, to: 2500 },
+    { name: "kelp", at: 3, p: 1.35, from: 9900, to: 14300 },
+    { name: "pines", at: 4, p: 1.3, from: 15800, to: 19500 },
+  ];
   cars!: { car: [Sprite, Sprite]; head: [Sprite, Sprite] };
   life!: { whale: Sprite; fish: Sprite[]; jelly: Sprite[] };
   u = 0;
@@ -45,12 +56,14 @@ export class Rail {
   intro = 1;
   raf = 0;
   last = 0;
-  slow = 0;
+  plain = false; // 跑不動時省掉顆粒
+  ready = false;
+  onReady?: () => void;
   taps: { x: number; y: number; t: number }[] = [];
   scare = -99;
   school: { x: number; y: number; k: number; r: number }[] = [];
   stars: Pt[] = [];
-  onFrame?: (u: number, v: number) => void;
+  onFrame?: (u: number, v: number, x: number, speed: number) => void;
   running = false;
 
   constructor(public canvas: HTMLCanvasElement, public nav: number, public still = false) {
@@ -63,6 +76,15 @@ export class Rail {
     }
     for (let i = 0; i < 130; i++) this.stars.push([r(), r()]);
     if (still) this.intro = 0;
+    // 沒在跑動畫時（停著、減少動態），圖一到就補上
+    let again = 0;
+    this.tiles.onTile = () => {
+      if (this.running || again) return;
+      again = requestAnimationFrame((t) => {
+        again = 0;
+        this.draw(t);
+      });
+    };
     this.resize();
   }
 
@@ -75,30 +97,16 @@ export class Rail {
     this.H = H;
     // 直式手機看得比較高，橫式看得比較寬；最寬不超過隧道的長度
     this.s = Math.max(Math.min(H / 1080, W / 860), W / 2080);
-    this.dpr = Math.min(window.devicePixelRatio || 1, (this.slow ? 0.9 : 1.5) / this.s);
+    this.dpr = Math.min(window.devicePixelRatio || 1, (W < H ? 0.95 : 1.15) / this.s);
     canvas.width = Math.round(W * this.dpr);
     canvas.height = Math.round(H * this.dpr);
     this.VW = W / this.s;
     this.VH = H / this.s;
     this.ay = this.VH > 1300 ? 0.7 : 0.76;
     const q = this.s * this.dpr;
-    [this.world, ...this.sets.map((x) => x.layer)].forEach((l) => l?.sweep(1e12, 0));
-    const roof = -this.ay * this.VH + this.nav / this.s + 16;
-    const far = (draw: ConstructorParameters<typeof Layer>[2], at: number, p: number, from: number, to: number, y0: number, y1: number): Set => ({
-      layer: new Layer(q, { x0: -2600, x1: 2600, y0, y1 }, draw), at, p, from, to,
-    });
-    const big = { x0: -4000, x1: 26000, y0: -2600, y1: 2600 };
-    this.world = new Layer(q, big, S.world);
-    this.sets = [
-      far(S.nightFar, 0, 0.06, -9e9, 2500, -700, 900),
-      far(S.nightCity, 0, 0.14, -9e9, 2500, -700, 900),
-      far(S.coastFar, 1, 0.12, 2500, 14850, -760, 1500),
-      ...S.ridgeP.map((p, i) => far(S.ridge(i), 4, p, 14850, 20500, -1000, 1700)),
-      { layer: new Layer(q, { ...big, x1: 1300 }, S.lamps(roof)), at: 0, p: 1, from: -9e9, to: 2500 },
-      { layer: new Layer(q, { ...big, x1: 1300 }, S.platform(roof)), at: 0, p: 1, from: -9e9, to: 2500 },
-      far(S.kelpFront, 3, 1.35, 9900, 14300, -500, 1700),
-      far(S.pines, 4, 1.3, 15800, 19500, -600, 1900),
-    ];
+    this.tiles.reset(q, -this.ay * this.VH + this.nav / this.s + 16);
+    this.grain = null;
+    this.coarse = false;
     const box: [number, number, number, number] = [-CAR / 2 - 8, -170, CAR + 30, 176];
     this.cars = {
       car: [sprite(...box, q, S.train("car", false)), sprite(...box, q, S.train("car", true))],
@@ -117,7 +125,7 @@ export class Rail {
     if (this.still) {
       this.u = this.want;
       this.draw(0);
-      this.onFrame?.(this.u, 0);
+      this.onFrame?.(this.u, 0, uToX(this.u), 0);
     }
   }
   start() {
@@ -146,15 +154,17 @@ export class Rail {
     this.v += ((this.u - before) / Math.max(dt, 0.001) - this.v) * (1 - Math.exp(-dt * 9));
     if (this.intro > 0) this.intro = Math.max(0, this.intro - dt / 2.6);
     this.draw(t);
-    this.onFrame?.(this.u, this.v);
-    // 真的跑不動就降解析度
-    if (raw > 30 && raw < 200) this.slowN++;
+    const x = uToX(this.u);
+    this.onFrame?.(this.u, this.v, x + 200, this.intro > 0 && this.intro < 0.96 ? 2400 * this.intro ** 1.4 : (x - uToX(before)) / Math.max(dt, 0.001));
+    // 真的跑不動就省掉即時的顆粒（風景本身的顆粒是畫好的，還在）
+    if (raw > 24 && raw < 200) this.slowN++;
     else this.slowN = Math.max(0, this.slowN - 0.5);
-    if (this.slowN > 90 && !this.slow && this.dpr > 1) {
-      this.slow = 1;
-      this.slowN = 0;
-      this.resize();
-    }
+    if (this.slowN > 60) this.plain = true;
+  }
+  destroy() {
+    this.stop();
+    this.tiles.onTile = undefined;
+    this.tiles.destroy();
   }
 
   // 目前畫面的左上角（世界座標）
@@ -169,14 +179,19 @@ export class Rail {
     this.scare = performance.now();
   }
 
-  private putSet(z: Set, c: { x: number; y: number }, now: number, warm = false) {
+  // 一層的原點在畫面上的位置
+  private origin(z: Set, c: { x: number; y: number }) {
     const ax = STOP_X[z.at];
-    const X0 = this.VW / 2 - (c.x - ax) * z.p;
-    const Y0 = this.ay * this.VH - (c.y - railY(ax)) * z.p;
-    if (warm) return z.layer.warm(-X0 - 200, -Y0 - 100, this.VW + 400, this.VH + 200, now);
+    return [this.VW / 2 - (c.x - ax) * z.p, this.ay * this.VH - (c.y - railY(ax)) * z.p];
+  }
+  private putSet(z: Set, c: { x: number; y: number }, now: number) {
+    const [X, Y] = this.origin(z, c);
     const k = this.s * this.dpr;
-    z.layer.put(this.ctx, X0 * k, Y0 * k, this.canvas.width, this.canvas.height, now);
-    return false;
+    this.tiles.put(this.ctx, z.name, X * k, Y * k, this.canvas.width, this.canvas.height, now);
+  }
+  private grain: CanvasPattern | null = null;
+  private film() {
+    return (this.grain ??= this.ctx.createPattern(noise("film"), "repeat")!);
   }
 
   draw(now: number) {
@@ -185,6 +200,7 @@ export class Rail {
     const T = now / 1000;
     const c = this.cam();
     const on = (z: Set) => c.x >= z.from && c.x < z.to;
+    this.tiles.missing = 0;
     const [far1, far2, sea, r0, r1, r2, r3, lamp, plat, kelp, pine] = this.sets;
 
     // 天空
@@ -225,9 +241,11 @@ export class Rail {
       o.arc(sx, sy, 72, 0, 7);
       o.fill();
     }
-    o.setTransform(1, 0, 0, 1, 0, 0);
-    o.fillStyle = o.createPattern(noise("film"), "repeat")!;
-    o.fillRect(0, 0, this.canvas.width, hz * k + 200);
+    if (!this.plain) {
+      o.setTransform(1, 0, 0, 1, 0, 0);
+      o.fillStyle = this.film();
+      o.fillRect(0, 0, this.canvas.width, hz * k + 200);
+    }
 
     if (on(far1)) this.putSet(far1, c, now);
     if (on(far2)) this.putSet(far2, c, now);
@@ -285,17 +303,15 @@ export class Rail {
       o.fillStyle = w;
       o.fill(water);
       this.seaLife(c, T, view, water);
-      o.setTransform(1, 0, 0, 1, 0, 0);
-      o.save();
-      toWorld();
-      o.clip(water);
-      o.setTransform(1, 0, 0, 1, 0, 0);
-      o.fillStyle = o.createPattern(noise("film"), "repeat")!;
-      o.fillRect(0, 0, this.canvas.width, this.canvas.height);
-      o.restore();
+      if (!this.plain) {
+        o.setTransform(1, 0, 0, 1, 0, 0);
+        o.fillStyle = this.film();
+        const y0 = Math.max(0, (Y0 + SEA) * k);
+        o.fillRect((X0 + 9500) * k, y0, 4500 * k, this.canvas.height - y0);
+      }
     }
     toWorld();
-    this.world.put(o, X0 * k, Y0 * k, this.canvas.width, this.canvas.height, now);
+    this.tiles.put(o, "world", X0 * k, Y0 * k, this.canvas.width, this.canvas.height, now);
     if (on(lamp)) this.putSet(lamp, c, now);
     toWorld();
     this.quake(T, now, view);
@@ -316,28 +332,38 @@ export class Rail {
     if (on(kelp)) this.putSet(kelp, c, now);
     if (on(pine)) this.putSet(pine, c, now);
     this.ripples(now, c);
-    this.prepare(c, now);
+    this.prepare(now);
   }
 
-  // 趁空檔把前面的景先畫好，看過的丟掉
+  // 排隊：眼前缺的（上面貼的時候已經排了）→ 前方 → 後方 → 全線的低解析度
   private n = 0;
-  private prepare(c: { x: number; y: number }, now: number) {
-    if (this.still) return;
-    const t0 = performance.now();
-    const next = this.v < -0.01 ? -1 : 1;
-    for (const d of [0.12 * next, 0.3 * next, 0.55 * next, 0.8 * next, -0.2 * next]) {
-      const u = clamp(this.u + d, 0, STOP_X.length - 1);
-      const x = uToX(u);
-      const p = { x, y: railY(x + 40) };
-      while (performance.now() - t0 < 7) {
-        const busy =
-          this.world.warm(x - this.VW / 2, p.y - this.ay * this.VH, this.VW, this.VH, now) ||
-          this.sets.some((z) => x >= z.from && x < z.to && this.putSet(z, p, now, true));
-        if (!busy) break;
-      }
+  private prepare(now: number) {
+    if (!this.ready && !this.tiles.missing) {
+      this.ready = true;
+      this.onReady?.();
     }
-    if (++this.n % 120 === 0) [this.world, ...this.sets.map((z) => z.layer)].forEach((l) => l.sweep(now, 5000));
+    const t = this.tiles;
+    const look = (u: number, lv: number) => {
+      const x = uToX(clamp(u, 0, STOP_X.length - 1));
+      const y = railY(x + 40);
+      t.want("world", lv, x - this.VW / 2, y - this.ay * this.VH, this.VW, this.VH, now);
+      this.sets.forEach((z) => {
+        if (x < z.from || x >= z.to) return;
+        const [X, Y] = this.origin(z, { x, y });
+        t.want(z.name, lv, -X, -Y, this.VW, this.VH, now);
+      });
+    };
+    const d = this.v < -0.01 ? -1 : 1;
+    look(this.u + 0.1 * d, 0);
+    look(this.u + 0.22 * d, 0);
+    if (!this.coarse) for (let k = 0; k <= 40; k++) look((Math.round(this.u * 8) / 8 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) / 8), 1);
+    if (!this.coarse && this.ready && !t.queue.some((q) => q.lv && !t.map.has(q.key))) this.coarse = true;
+    for (const e of [0.34, 0.46]) look(this.u + e * d, 0);
+    look(this.u - 0.1 * d, 0);
+    t.flush(now);
+    if (++this.n % 30 === 0) t.sweep(now, 1200);
   }
+  private coarse = false;
 
   private drawTrain(c: { x: number; y: number }, T: number, night: boolean) {
     const { ctx: o } = this;
@@ -404,7 +430,7 @@ export class Rail {
       o.globalAlpha = L * 0.5;
       o.clip(p);
       o.globalCompositeOperation = "overlay";
-      o.fillStyle = o.createPattern(noise("film"), "repeat")!;
+      o.fillStyle = this.film();
       o.fillRect(0, -160, 900, 360);
       o.restore();
       o.save();

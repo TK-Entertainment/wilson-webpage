@@ -2,11 +2,13 @@
 
 // 首頁第一個畫面：一條鐵路，六個站。捲動就是開車，站名牌就是選單。
 import Link from "next/link";
+import { Volume2, VolumeX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { openPortal, preloadPortal } from "@/components/tarot/portal";
 import { STOP_X } from "./stops";
 import type { Rail } from "./engine";
+import type { makeRailSound } from "./sound";
 
 const STOPS = [
   { name: "生活札記", en: "Wilson's Notes", cup: "威爾森的", href: "", unit: "", c: "#2f9e4f", box: ["台北", "上車"] },
@@ -27,6 +29,8 @@ export default function RailHero({ counts }: { counts: number[] }) {
   const rail = useRef<Rail | null>(null);
   const [stop, setStop] = useState(0);
   const [near, setNear] = useState(true);
+  const sound = useRef<ReturnType<typeof makeRailSound> | null>(null);
+  const [loud, setLoud] = useState(false);
   const [started, setStarted] = useState(false);
 
   // 一站的捲動距離
@@ -49,11 +53,12 @@ export default function RailHero({ counts }: { counts: number[] }) {
       if (dead || !cv || !stage.current || !root.current) return;
       const r = new Rail(cv, 0, calm);
       rail.current = r;
-      cv.classList.add("is-on");
+      r.onReady = () => cv.classList.add("is-on");
       let i0 = 0;
       let n0 = true;
       let s0 = false;
-      r.onFrame = (u, v) => {
+      r.onFrame = (u, v, x, speed) => {
+        sound.current?.frame(x, speed);
         const i = Math.round(u);
         const n = Math.abs(u - i) < 0.17;
         const s = u > 0.04;
@@ -72,7 +77,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
       read();
       r.u = r.want;
       if (r.want > 0.02) r.intro = 0;
-      r.onFrame(r.u, 0);
+      r.onFrame(r.u, 0, 0, 0);
       window.addEventListener("scroll", read, { passive: true });
       // 手機網址列收起來時高度會變一點點，不用重畫
       let w = cv.clientWidth;
@@ -90,13 +95,22 @@ export default function RailHero({ counts }: { counts: number[] }) {
       });
       ro.observe(cv);
       // 看不到就停
-      const io = new IntersectionObserver(([e]) => (!dead && e.isIntersecting && !document.hidden ? r.start() : r.stop()));
+      const io = new IntersectionObserver(([e]) => {
+        if (!dead && e.isIntersecting && !document.hidden) r.start();
+        else {
+          r.stop();
+          sound.current?.frame(0, 0);
+        }
+      });
       io.observe(root.current);
       const vis = () => {
         if (!root.current) return;
         const b = root.current.getBoundingClientRect();
         if (!document.hidden && b.bottom > 0) r.start();
-        else r.stop();
+        else {
+          r.stop();
+          sound.current?.frame(0, 0);
+        }
       };
       document.addEventListener("visibilitychange", vis);
       const key = (e: KeyboardEvent) => {
@@ -110,7 +124,9 @@ export default function RailHero({ counts }: { counts: number[] }) {
       };
       window.addEventListener("keydown", key);
       clean = () => {
-        r.stop();
+        r.destroy();
+        void sound.current?.ac.close();
+        sound.current = null;
         document.documentElement.classList.remove("on-rail");
         window.clearTimeout(t);
         ro.disconnect();
@@ -131,6 +147,22 @@ export default function RailHero({ counts }: { counts: number[] }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const toggle = async () => {
+    const on = !loud;
+    setLoud(on);
+    if (on && !sound.current) {
+      // 要在手指按下的當下建立，iPhone 才會准
+      const ac = new AudioContext();
+      const { wire } = await import("./sound");
+      if (!root.current) return void ac.close();
+      sound.current = { ac, ...wire(ac) };
+    }
+    const s = sound.current;
+    if (!s) return;
+    if (on) await s.ac.resume();
+    s.volume(on ? 0.8 : 0);
+  };
 
   // 滑鼠左右拖也能開；沒拖動就是點一下（鳥會飛、魚會散、地底會傳出震波）
   const drag = useRef<{ x: number; y: number; at: number; moved: boolean } | null>(null);
@@ -229,6 +261,10 @@ export default function RailHero({ counts }: { counts: number[] }) {
             <li className="rh-me" aria-hidden="true" />
           </ol>
         </nav>
+        <button type="button" className={`rh-sound ${loud ? "is-on" : ""}`} onClick={toggle} aria-pressed={loud}>
+          {loud ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+          <span>{loud ? "關聲音" : "開聲音"}</span>
+        </button>
         <p className={`rh-hint ${started ? "is-gone" : ""}`} aria-hidden="true">往下捲，火車就會開</p>
       </div>
     </section>

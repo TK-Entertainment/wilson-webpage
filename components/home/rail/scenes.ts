@@ -123,7 +123,7 @@ export const ridge = (n: number): Draw => {
 };
 
 // 近處的樹
-export const pines: Draw = (b) => {
+export const pines: Draw = (b, box) => {
   const r = rng(77);
   for (let i = 0; i < 46; i++) {
     const x = -2300 + i * 102 + r() * 60;
@@ -132,6 +132,7 @@ export const pines: Draw = (b) => {
     const y = 500 - gap * 260 + r() * 40;
     const w = h * 0.27;
     const c = mix("#0f2a33", "#1a3d44", r());
+    if (!hits(box, x - w - 8, x + w + 8)) continue;
     const p = new Path2D();
     p.moveTo(x, y - h);
     for (let k = 1; k <= 5; k++) {
@@ -159,7 +160,7 @@ export const pines: Draw = (b) => {
 };
 
 // 海底近處的海帶
-export const kelpFront: Draw = (b) => {
+export const kelpFront: Draw = (b, box) => {
   const r = rng(9);
   const g = land([[-2200, 330], [-1300, 300], [-600, 385], [100, 430], [800, 370], [1500, 290], [2300, 340]], 1700);
   for (let i = 0; i < 17; i++) {
@@ -167,6 +168,8 @@ export const kelpFront: Draw = (b) => {
     if (Math.abs(x) < 330) continue;
     const h = 260 + r() * 330;
     const lean = (r() - 0.5) * 60;
+    if (!hits(box, x - 90, x + 90)) continue;
+    const leaf = [new Path2D(), new Path2D()];
     for (let k = 0; k < h / 30; k++) {
       const t = (k * 30) / h;
       const xx = x + lean * t * t;
@@ -174,9 +177,11 @@ export const kelpFront: Draw = (b) => {
       const s = 34 * (1 - t * 0.55);
       [-1, 1].forEach((d) => {
         const p = blob([[xx, yy], [xx + d * s * 0.6, yy - 16], [xx + d * s * 1.25, yy - 6 - 24 * t], [xx + d * s * 0.6, yy + 3]]);
-        b.fill(p, d < 0 ? "#0a2f52" : "#07233f");
+        leaf[d < 0 ? 0 : 1].addPath(p);
       });
     }
+    b.fill(leaf[0], "#0a2f52");
+    b.fill(leaf[1], "#07233f");
   }
   b.fill(g, b.grad([0, 300], [0, 760], [[0, "#0a2a4e"], [1, "#051630"]]));
   b.shade(g, b.grad([0, 300], [0, 480], [[0, rgba("#2f7f93", 0.45)], [1, rgba("#2f7f93", 0)]]));
@@ -216,13 +221,15 @@ function wall(b: Brush, box: { x: number; y: number; w: number; h: number }) {
         const col = BEDS[k % BEDS.length];
         b.fill(p, col);
         // 每層下緣的暗面
-        [0.3, 0.5, 0.66, 0.8, 0.91].forEach((o) => {
+        const dim = [0.3, 0.5, 0.66, 0.8, 0.91].map((o) => {
           const q = new Path2D();
           curve(q, pts.map(([x, v]): Pt => [x, v + th * o]));
           curve(q, low, false);
           q.closePath();
-          b.shade(q, rgba("#30363d", 0.2));
+          return q;
         });
+        const ys = pts.map((v) => v[1]);
+        b.shades(dim, rgba("#30363d", 0.2), [box.x, Math.min(...ys), box.x + box.w, Math.max(...ys) + th]);
         // 厚的層裡面有節理
         if (th > 55) {
           const j = new Path2D();
@@ -454,13 +461,15 @@ function strata(b: Brush, box: { x: number; y: number; w: number; h: number }, b
     const pts: Pt[] = [];
     for (let x = x0; x <= box.x + box.w + 200; x += 50) pts.push([x, k * step + wave(x, k)]);
     b.fill(land(pts, box.y + box.h + 900), col(k * step, k));
-    [0.6, 0.44, 0.3, 0.18, 0.08].forEach((o) => {
+    const dim = [0.6, 0.44, 0.3, 0.18, 0.08].map((o) => {
       const q = new Path2D();
       curve(q, pts);
       curve(q, pts.map(([x, y]): Pt => [x, y + step * o]).reverse(), false);
       q.closePath();
-      b.shade(q, rgba(dark, 0.22));
+      return q;
     });
+    const ys = pts.map((v) => v[1]);
+    b.shades(dim, rgba(dark, 0.22), [box.x, Math.min(...ys), box.x + box.w, Math.max(...ys) + step * 0.6]);
   }
   b.c.restore();
 }
@@ -525,7 +534,7 @@ function mantle(b: Brush, box: { x: number; y: number; w: number; h: number }) {
       const R = 90;
       const e0: Pt = [o[0] - Math.cos(ang) * R, o[1] - Math.sin(ang) * R];
       const e1: Pt = [o[0] + Math.cos(ang) * R, o[1] + Math.sin(ang) * R];
-      b.shade(p, b.grad(e0, e1, [[0, rgba(mix(base, "#fff0c8", 0.45), 0.12 + lit * 0.42)], [0.5, rgba("#fff0c8", 0)], [0.55, rgba("#0e0a1e", 0)], [1, rgba("#0e0a1e", 0.8)]]));
+      b.shades([p], b.grad(e0, e1, [[0, rgba(mix(base, "#fff0c8", 0.45), 0.12 + lit * 0.42)], [0.5, rgba("#fff0c8", 0)], [0.55, rgba("#0e0a1e", 0)], [1, rgba("#0e0a1e", 0.8)]]), [Math.min(...s.map((v) => v[0])), Math.min(...s.map((v) => v[1])), Math.max(...s.map((v) => v[0])), Math.max(...s.map((v) => v[1]))]);
       // 裂理
       const l = new Path2D();
       const n = Math.floor(r() * 4);
@@ -569,11 +578,13 @@ export const world: Draw = (b, box) => {
       const x = 10700 + i * 74 + r() * 40;
       const h = 90 + r() * 190;
       const y = 1236;
+      const tint = mix("#1f7a77", "#13566b", r());
+      if (!hits(box, x - 50, x + 50)) continue;
       for (let k = 0; k < h / 17; k++) {
         const t = (k * 17) / h;
         const s = 24 * (1 - t * 0.6);
         const xx = x + Math.sin(k * 0.35 + i) * 7;
-        [-1, 1].forEach((d) => b.fill(blob([[xx, y - k * 17], [xx + d * s * 0.6, y - k * 17 - 11], [xx + d * s * 1.2, y - k * 17 - 14], [xx + d * s * 0.5, y - k * 17 + 2]]), mix("#1f7a77", "#13566b", r())));
+        [-1, 1].forEach((d) => b.fill(blob([[xx, y - k * 17], [xx + d * s * 0.6, y - k * 17 - 11], [xx + d * s * 1.2, y - k * 17 - 14], [xx + d * s * 0.5, y - k * 17 + 2]]), tint));
       }
     }
   }
