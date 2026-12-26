@@ -29,18 +29,23 @@ export function wire(ac: BaseAudioContext, ride: AudioBuffer) {
   src.connect(tone).connect(move).connect(out).connect(ac.destination);
   src.start(0, 0.2);
 
-  // 月台廣播：一次只播一段
-  let voice: AudioBufferSourceNode | null = null;
-  const say = (b: AudioBuffer) => {
-    voice?.stop();
-    const v = ac.createBufferSource();
-    v.buffer = b;
-    v.connect(out);
-    v.start();
-    voice = v;
-    v.onended = () => {
-      if (voice === v) voice = null;
-    };
+  // 廣播：一次只播一則，可以好幾段接著播
+  let voice: AudioBufferSourceNode[] = [];
+  const quiet = () => {
+    voice.forEach((v) => v.stop());
+    voice = [];
+  };
+  const say = (...list: AudioBuffer[]) => {
+    quiet();
+    let t = ac.currentTime + 0.02;
+    voice = list.map((b) => {
+      const v = ac.createBufferSource();
+      v.buffer = b;
+      v.connect(out);
+      v.start(t);
+      t += b.duration;
+      return v;
+    });
   };
 
   let s = 0;
@@ -64,6 +69,7 @@ export function wire(ac: BaseAudioContext, ride: AudioBuffer) {
     },
     // 畫面停掉（切走、捲過首頁）時沒有下一格可以淡出，直接收掉
     hush() {
+      quiet();
       s = 0;
       move.gain.setTargetAtTime(0, ac.currentTime, 0.25);
     },

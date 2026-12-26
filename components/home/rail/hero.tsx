@@ -24,6 +24,7 @@ const DWELL = 5500;
 const LEG = 24000;
 const WAIT = 2600;
 const BOARDED = "rail-boarded";
+const CHIME = STOPS.length;
 const km = (a: number, b: number) => `${((STOP_X[b] - STOP_X[a]) / 1000).toFixed(1)} km`;
 
 export default function RailHero({ counts }: { counts: number[] }) {
@@ -76,6 +77,9 @@ export default function RailHero({ counts }: { counts: number[] }) {
         r.hold = true;
         gateRef.current = true;
         setGate("ask");
+        // 等他按的時候先把進站要用的聲音載好，按下去才會馬上有聲音
+        void import("./sound");
+        ["rail-ride-121-v2", "say-0", "chime-tra"].forEach((f) => void fetch(`/sounds/rail/${f}.mp3`).then((x) => x.arrayBuffer()).catch(() => {}));
       }
       r.onReady = () => cv.classList.add("is-on");
       let i0 = 0;
@@ -233,7 +237,10 @@ export default function RailHero({ counts }: { counts: number[] }) {
   const announce = (n: number) => {
     if (!loudRef.current || said.current.has(n) || !clips.current[n]) return;
     said.current.add(n);
-    sound.current?.say(clips.current[n]!);
+    const all = [clips.current[n]!];
+    // 進站廣播講完，接台鐵的到站提示音
+    if (n === 0 && clips.current[CHIME]) all.push(clips.current[CHIME]);
+    sound.current?.say(...all);
   };
   const setSound = async (on: boolean) => {
     loudRef.current = on;
@@ -247,7 +254,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
       try {
         const m = await import("./sound");
         // 廣播一段一段載，沒載到就不報站
-        STOPS.forEach((_, n) => void m.loadRide(ac, `/sounds/rail/say-${n}.mp3`).then((b) => (clips.current[n] = b)).catch(() => {}));
+        [...STOPS.map((_, n) => `say-${n}`), "chime-tra"].forEach((f, n) => void m.loadRide(ac, `/sounds/rail/${f}.mp3`).then((b) => (clips.current[n] = b)).catch(() => {}));
         const ride = await m.loadRide(ac);
         if (acRef.current !== ac) return;
         sound.current = { ac, ...m.wire(ac, ride) };
@@ -282,7 +289,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
     setGate("wait");
     const t0 = performance.now();
     await setSound(true);
-    while (!clips.current[0] && performance.now() - t0 < 2500) await new Promise((x) => setTimeout(x, 60));
+    while (!(clips.current[0] && clips.current[CHIME]) && performance.now() - t0 < 2500) await new Promise((x) => setTimeout(x, 60));
     announce(0);
     window.setTimeout(go, clips.current[0] ? 2600 : 0);
   };

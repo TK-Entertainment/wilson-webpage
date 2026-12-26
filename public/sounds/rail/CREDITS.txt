@@ -22,3 +22,8 @@ rail-ride-121-v2.mp3
 
 say-0.mp3 ～ say-5.mp3
   月台與車內廣播，用 macOS 內建語音產生，再加上喇叭的音色
+
+chime-tra.mp3
+  台鐵推拉式自強號車廂的到站提示音（2022 年 11 月 15 日，抵達七堵）
+  錄音：Lexcie — https://commons.wikimedia.org/wiki/File:Taiwan_Railway_Station_Arrival_Sound_20221115_180616.wav
+  授權：CC0（公眾領域貢獻）；濾掉車廂低頻、調整音量、轉成 mp3
