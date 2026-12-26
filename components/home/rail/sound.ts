@@ -67,6 +67,11 @@ export function wire(ac: BaseAudioContext, ride: AudioBuffer) {
       src.playbackRate.setTargetAtTime(0.82 + e * 0.2, t, 0.25);
       tone.frequency.setTargetAtTime((2400 + e * 4600) * (1 - sea * 0.6), t, 0.2);
     },
+    // 坐車離開這一頁：開著開著越來越遠
+    away() {
+      quiet();
+      out.gain.setTargetAtTime(0, ac.currentTime + 1.2, 0.9);
+    },
     // 畫面停掉（切走、捲過首頁）時沒有下一格可以淡出，直接收掉
     hush() {
       quiet();

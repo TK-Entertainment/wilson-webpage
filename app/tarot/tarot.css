@@ -59,6 +59,98 @@
   background: url(/img/tarot-lake/stars.webp) 0 0 / 100%;
   will-change: transform;
 }
+/* 月亮和月暈，剛好是中間那張牌背後的光 */
+.tt-moon {
+  position: absolute;
+  left: 50%;
+  top: 48.5%;
+  width: min(86svh, 150vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url(/img/tarot-lake/moon.webp) 0 0 / 100%;
+  transition: opacity 1.2s;
+  animation: tt-breathe 9s ease-in-out infinite;
+}
+@keyframes tt-breathe {
+  50% { opacity: 0.9; transform: scale(1.025); }
+}
+/* 小牌圍成的穹頂：牌面朝裡，只看得到後半圈 */
+.tt-dome {
+  position: absolute;
+  left: 50%;
+  top: 48.5%;
+  perspective: 1300px;
+  transition: opacity 1s;
+}
+.tt-dome div {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tt-dome > div > div {
+  animation: tt-round 260s linear infinite;
+}
+.tt-dome > div > div + div {
+  animation-direction: reverse;
+}
+@keyframes tt-round {
+  to { transform: rotateY(360deg); }
+}
+.tt-dome i {
+  position: absolute;
+  width: calc(var(--cw) * 0.72);
+  aspect-ratio: 3 / 5;
+  margin: calc(var(--cw) * -0.6) calc(var(--cw) * -0.36);
+  border-radius: 4.5% / 2.7%;
+  background: url(/img/tarot/minor.webp) 0 0 / 1400% 400%;
+  backface-visibility: hidden;
+  transform: translateY(calc(var(--cw) * -1.15)) rotateY(calc(var(--i) * 12.857deg)) translateZ(calc(var(--rad) * 1.5)) rotateY(180deg);
+}
+.tt-dome div + div > i {
+  transform: translateY(calc(var(--cw) * -2.3)) rotateY(calc(var(--i) * 12.857deg)) translateZ(calc(var(--rad) * 1.62)) rotateY(180deg);
+}
+.is-picking .tt-dome,
+.is-shuffling .tt-dome {
+  opacity: 0.55;
+}
+.is-reading .tt-dome {
+  opacity: 0;
+}
+/* 看牌義的時候，後面的東西退淡，不要跟字打架 */
+.is-reading .tt-moon {
+  opacity: 0.16;
+  animation: none;
+}
+@media (max-width: 767px) {
+  .is-reading .tt-lights i { opacity: 0.3; }
+}
+/* 水上的浮燈，一盞一盞亮起來 */
+.tt-lights i {
+  position: absolute;
+  width: calc(min(120px, 19vw) * var(--k));
+  aspect-ratio: 12 / 13;
+  translate: -50% -57%;
+  background: url(/img/tarot-lake/light.webp) 0 0 / 100% 100%;
+  transition: opacity 1.2s calc(var(--i) * 0.12s);
+  animation: tt-bob 5s ease-in-out calc(var(--i) * -1.7s) infinite;
+}
+@keyframes tt-bob {
+  30% { transform: translateY(3px) rotate(-2deg); }
+  70% { transform: translateY(-2px) rotate(2deg); }
+}
+/* 從火車下來：車開走了，牌和燈才出現 */
+.tt-head,
+.tr-box,
+.tt-modes,
+.tt-dome {
+  transition: opacity 1.2s, translate 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tarot-arriving :is(.tt-head, .tr-box, .tt-modes, .tt-dome, .tt-lights i) {
+  opacity: 0;
+}
+.tarot-arriving .tr-box {
+  translate: 0 50px;
+}
 /* 按住牌，天慢慢亮；放開又暗回去 */
 .is-lit .tt-dawn {
   opacity: 1;
@@ -174,6 +266,22 @@
 }
 .tr-g > .is-front::after {
   opacity: 0;
+}
+.tr-g > .is-front img {
+  box-shadow: 0 0 60px #ffe9b066, 0 0 14px #ffe9b088;
+}
+/* 每張牌各自輕輕浮著，一圈看起來像波浪 */
+.tr-g > span {
+  animation: tr-float 7s ease-in-out calc(var(--i) * -0.95s) infinite;
+}
+@keyframes tr-float {
+  50% { translate: 0 -12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-g > span,
+  .tt-moon,
+  .tt-dome > div > div,
+  .tt-lights i { animation: none; }
 }
 .is-pick .tr-g > .is-front img {
   box-shadow: 0 0 44px #f0cf8a66;

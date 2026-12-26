@@ -86,7 +86,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
       let n0 = true;
       let s0 = false;
       r.onFrame = (u, v, x, speed) => {
-        sound.current?.frame(x, speed);
+        sound.current?.frame(x, leaving.current ? 1500 : speed);
         // 快到下一站時報站名（往前開才報，一站一次）
         const nx = Math.floor(u) + 1;
         if (v > 0 && nx <= LAST && u - nx + 1 > 0.5 && u - nx + 1 < 0.8) announce(nx);
@@ -207,7 +207,11 @@ export default function RailHero({ counts }: { counts: number[] }) {
         window.clearInterval(drive);
         inputs.forEach((n) => window.removeEventListener(n, hands));
         r.destroy();
-        void acRef.current?.close();
+        const ac = acRef.current;
+        if (leaving.current && ac) {
+          sound.current?.away();
+          window.setTimeout(() => void ac.close().catch(() => {}), 5000);
+        } else void ac?.close().catch(() => {});
         acRef.current = null;
         sound.current = null;
         document.documentElement.classList.remove("on-rail");
@@ -249,7 +253,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
     // 要在手指按下的當下建立，iPhone 才會准
     const first = !acRef.current;
     const ac = (acRef.current ??= new AudioContext());
-    if (on) void ac.resume();
+    if (on) void ac.resume().catch(() => {});
     if (first) {
       try {
         const m = await import("./sound");
@@ -292,6 +296,14 @@ export default function RailHero({ counts }: { counts: number[] }) {
     while (!(clips.current[0] && clips.current[CHIME]) && performance.now() - t0 < 2500) await new Promise((x) => setTimeout(x, 60));
     announce(0);
     window.setTimeout(go, clips.current[0] ? 2600 : 0);
+  };
+  // 坐車去「？？？」：聲音跟著進隧道，換頁後才慢慢遠去
+  const leaving = useRef(false);
+  const leave = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    autoRef.current = false;
+    openPortal(() => router.push("/tarot"));
   };
   const toggleAuto = () => {
     autoRef.current = !autoRef.current;
@@ -362,7 +374,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
                   onClick={(e) => {
                     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
                     e.preventDefault();
-                    openPortal(e.clientX, e.clientY, () => router.push("/tarot"));
+                    leave();
                   }}
                 >
                   <span><em>◀</em> ? km</span>

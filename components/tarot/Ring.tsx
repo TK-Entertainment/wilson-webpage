@@ -50,7 +50,10 @@ export default function Ring({
     const size = () => {
       const cw = Math.min(el.clientWidth * 0.36, el.clientHeight * 0.5, 230);
       rad = ((cw * N) / (2 * Math.PI)) * 1.12;
-      el.style.setProperty("--cw", `${cw}px`);
+      // 後面的穹頂（TarotTable）也要用，所以放在整個牌桌上
+      const at = el.closest<HTMLElement>(".tt-stage") ?? el;
+      at.style.setProperty("--cw", `${cw}px`);
+      at.style.setProperty("--rad", `${rad}px`);
       cards.forEach((c, i) => {
         c.style.transform = `rotateY(${i * STEP}deg) translateZ(${rad}px)`;
       });
@@ -156,8 +159,8 @@ export default function Ring({
         }}
       >
         <div ref={ring} className="tr-g">
-          {tarotCards.map((c) => (
-            <span key={c.key}>
+          {tarotCards.map((c, i) => (
+            <span key={c.key} style={{ ["--i" as string]: i }}>
               <img src={src(c.key)} alt="" draggable={false} />
               <img src={src("back")} alt="" draggable={false} />
             </span>

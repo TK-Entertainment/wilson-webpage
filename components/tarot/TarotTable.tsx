@@ -57,6 +57,13 @@ function CardFace({ card, big }: { card: TarotCard; big?: boolean }) {
   );
 }
 
+// 水上的浮燈：圍著牌一圈，近的大、遠的小；正前方留給按鈕。[左 %, 上 %, 大小]
+const LIGHTS = [196, 176, 158, 142, 128, -16, 4, 22, 38, 52, 214, 232, 308, 326].map((d) => {
+  const a = (d * Math.PI) / 180;
+  const near = (Math.sin(a) + 1) / 2;
+  return [50 + Math.cos(a) * 46, 71 + Math.sin(a) * 15, 0.26 + near * 0.62].map((n) => +n.toFixed(2));
+});
+
 export default function TarotTable() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [mode, setMode] = useState<ModeKey>("one");
@@ -67,6 +74,7 @@ export default function TarotTable() {
   const [lit, setLit] = useState(false);
   const top = useRef<HTMLElement>(null);
   const night = useRef<HTMLDivElement>(null);
+  const dome = useRef<HTMLDivElement>(null);
   const tray = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
 
@@ -124,6 +132,7 @@ export default function TarotTable() {
 
   // 牌轉多少，天上的星星就跟著轉
   function turn(angle: number) {
+    dome.current?.style.setProperty("transform", `translateZ(calc(var(--rad) * -1 - 60px)) rotateY(${-angle * 0.4}deg)`);
     if (night.current) night.current.style.transform = `rotate(${angle * 0.35}deg)`;
   }
 
@@ -166,7 +175,25 @@ export default function TarotTable() {
             <div className="tt-sky">
               <div ref={night} />
             </div>
+            <div className="tt-moon" />
+            {/* 56 張小牌圍成兩層，像穹頂 */}
+            <div className="tt-dome">
+              <div ref={dome}>
+                {[0, 1].map((row) => (
+                  <div key={row}>
+                    {minorCards.slice(row * 28, row * 28 + 28).map((c, i) => (
+                      <i key={c.key} style={{ ["--i" as string]: i, backgroundPosition: `${((i % 14) / 13) * 100}% ${((row * 2 + Math.floor(i / 14)) / 3) * 100}%` }} />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
             <div className="tt-dawn" />
+            <div className="tt-lights">
+              {LIGHTS.map(([x, y, k], i) => (
+                <i key={i} style={{ left: `${x}%`, top: `${y}%`, ["--k" as string]: k, ["--i" as string]: i }} />
+              ))}
+            </div>
           </div>
         </div>
         <header className="tt-head">
