@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { playMusic } from "@/components/tarot/music";
 import { openPortal, preloadPortal } from "@/components/tarot/portal";
 import { STOP_X } from "./stops";
 import type { Rail } from "./engine";
@@ -303,6 +304,8 @@ export default function RailHero({ counts }: { counts: number[] }) {
     if (leaving.current) return;
     leaving.current = true;
     autoRef.current = false;
+    // 車上開著聲音的話，下車後接著播湖邊的配樂（要在按下的當下開始，iPhone 才會准）
+    if (loudRef.current) void playMusic();
     openPortal(() => router.push("/tarot"));
   };
   const toggleAuto = () => {

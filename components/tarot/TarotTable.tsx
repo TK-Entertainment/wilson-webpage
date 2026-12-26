@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 import HoldCard from "@/components/tarot/HoldCard";
 import Ring from "@/components/tarot/Ring";
+import { comeCloser, endMusic, hideMusic, musicOn, muteMusic, playMusic } from "@/components/tarot/music";
 import { closePortal } from "@/components/tarot/portal";
 import { tarotCards, type TarotCard } from "@/utils/tarot";
 import { minorCards, suits } from "@/utils/tarotMinor";
@@ -72,6 +74,7 @@ export default function TarotTable() {
   const [detail, setDetail] = useState<TarotCard | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [lit, setLit] = useState(false);
+  const [loud, setLoud] = useState(false);
   const top = useRef<HTMLElement>(null);
   const night = useRef<HTMLDivElement>(null);
   const dome = useRef<HTMLDivElement>(null);
@@ -84,6 +87,29 @@ export default function TarotTable() {
   useEffect(() => {
     closePortal();
   }, []);
+
+  // 配樂：預設關；坐車進來時車上的聲音開著，就接著播
+  useEffect(() => {
+    let dead = false;
+    if (musicOn()) void playMusic().then((ok) => !dead && setLoud(ok));
+    const vis = () => hideMusic(document.hidden);
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      dead = true;
+      document.removeEventListener("visibilitychange", vis);
+      endMusic();
+    };
+  }, []);
+  useEffect(() => comeCloser(lit), [lit]);
+  function toggleSound() {
+    if (loud) {
+      muteMusic();
+      setLoud(false);
+    } else {
+      setLoud(true);
+      void playMusic().then(setLoud);
+    }
+  }
 
   const slots = MODES.find((m) => m.key === mode)!.slots;
   const count = slots.length;
@@ -196,6 +222,9 @@ export default function TarotTable() {
             </div>
           </div>
         </div>
+        <button type="button" className={`tt-sound ${loud ? "is-on" : ""}`} onClick={toggleSound} aria-pressed={loud} aria-label={loud ? "關配樂" : "開配樂"}>
+          {loud ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        </button>
         <header className="tt-head">
           <h1>來抽一張牌</h1>
           <p aria-live="polite">{line}</p>
@@ -299,6 +328,11 @@ export default function TarotTable() {
             ))}
           </div>
         ) : null}
+        <p className="tt-credit">
+          配樂：吟唱 <a href="https://freesound.org/people/womb_affliction/sounds/586315/">Katarina Rose</a>、大提琴{" "}
+          <a href="https://freesound.org/s/516188/">aarrnnoo</a>、手鼓 <a href="https://freesound.org/s/362638/">kstnbass</a>（以上{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>，經剪輯、混音）、中提琴 malupeeters、杜杜克 ethnictune（CC0），錄音來自 Freesound。
+        </p>
       </section>
 
       {detail ? <Detail card={detail} onClose={() => setDetail(null)} /> : null}

@@ -1,0 +1,12 @@
+抽牌頁的配樂（scripts/tarot-music/mix.py 剪接、移調、加殘響），全部是真的錄音，來自 Freesound：
+
+- 吟唱：lament #1 (wordless female vocal)，Katarina Rose（womb_affliction），CC BY 4.0
+  https://freesound.org/people/womb_affliction/sounds/586315/
+- 大提琴：Low cello bass note，aarrnnoo，CC BY
+  https://freesound.org/s/516188/
+- 手鼓：Frame_drum.wav，kstnbass，CC BY
+  https://freesound.org/s/362638/
+- 中提琴：Viola C drone long，malupeeters，CC0
+  https://freesound.org/s/191344/
+- 杜杜克：Duduk Armenian Sample Sound，ethnictune，CC0
+  https://freesound.org/s/352572/

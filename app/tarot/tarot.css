@@ -300,6 +300,36 @@
   display: none;
 }
 
+/* ---------- 配樂 ---------- */
+.tt-sound {
+  position: absolute;
+  z-index: 3;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #f8f1e2;
+  color: #141c40;
+  transition: background 0.2s;
+}
+.tt-sound svg { width: 22px; height: 22px; }
+.tt-sound:hover,
+.tt-sound.is-on { background: #ee9b3c; }
+.tt-sound:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (max-width: 767px) {
+  .tt-sound { top: 14px; right: 14px; bottom: auto; }
+}
+.tt-all > .tt-credit {
+  margin-top: 40px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--dim);
+}
+.tt-credit a { text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- 抽法 ---------- */
 .tt-modes {
   display: grid;
