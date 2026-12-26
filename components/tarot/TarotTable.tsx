@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { TrainFront, Volume2, VolumeX } from "lucide-react";
+import { Layers, Tilt } from "@/components/tarot/Card3D";
 import HoldCard from "@/components/tarot/HoldCard";
 import Ring from "@/components/tarot/Ring";
 import { comeCloser, endMusic, hideMusic, musicOn, muteMusic, playMusic } from "@/components/tarot/music";
-import { closePortal } from "@/components/tarot/portal";
+import { boardTrain, closePortal } from "@/components/tarot/portal";
 import { tarotCards, type TarotCard } from "@/utils/tarot";
 import { minorCards, suits } from "@/utils/tarotMinor";
 
@@ -47,11 +49,11 @@ function shuffled<T>(arr: T[]) {
   return a;
 }
 
-function CardFace({ card, big }: { card: TarotCard; big?: boolean }) {
+function CardFace({ card }: { card: TarotCard }) {
   return (
     <img
       className="tcard"
-      src={`/img/tarot/${big ? "" : "s/"}${card.key}.webp`}
+      src={`/img/tarot/s/${card.key}.webp`}
       alt={`${card.name}・${card.animal}`}
       loading="lazy"
       draggable={false}
@@ -91,8 +93,27 @@ export default function TarotTable() {
 
   // 進場：把穿越轉場的圓收起來，露出牌桌
   useEffect(() => {
-    closePortal();
+    closePortal(true);
   }, []);
+
+  // 離開：火車回來接人，穿過隧道再到下一頁。站內連結都一樣；開新分頁、頁內跳轉不攔
+  const router = useRouter();
+  const go = (href: string) => boardTrain(href, () => router.push(href));
+  useEffect(() => {
+    const click = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest?.("a");
+      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || u.pathname === location.pathname) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const href = u.pathname + u.search + u.hash;
+      boardTrain(href, () => router.push(href));
+    };
+    document.addEventListener("click", click, true);
+    return () => document.removeEventListener("click", click, true);
+  }, [router]);
 
   // 配樂：預設關；坐車進來時車上的聲音開著，就接著播
   useEffect(() => {
@@ -162,12 +183,12 @@ export default function TarotTable() {
     }
   }
 
-  // 牌轉多少，天上的星星就跟著轉
+  // 牌轉多少，太陽的光芒就跟著轉
   function turn(angle: number) {
     dome.current?.style.setProperty("transform", `translateZ(calc(var(--rad) * -1 - 60px)) rotateY(${-angle * 0.4}deg)`);
     // 石柱近的動得多、遠的動得少
     const sway = Math.sin((angle * Math.PI) / 90);
-    rows.current.forEach((r, i) => r?.style.setProperty("transform", `translateX(${(sway * [5, 12, 26][i]).toFixed(2)}px)`));
+    rows.current.forEach((r, i) => r?.style.setProperty("transform", `translateX(${(sway * [11, 27][i]).toFixed(2)}px)`));
     if (night.current) night.current.style.transform = `rotate(${angle * 0.35}deg)`;
   }
 
@@ -217,38 +238,24 @@ export default function TarotTable() {
   return (
     <div className="tarot">
       <section className={`tt-stage is-${phase} ${lit ? "is-lit" : ""}`} ref={top}>
-        {/* 夜裡的鹽湖：星空跟著牌轉，按住牌天就亮（圖由 scripts/tarot-lake 畫） */}
+        {/* 黎明前的神殿：按住牌天就亮（圖由 scripts/tarot-temple 打光、畫） */}
         <div className="tt-lake" aria-hidden="true">
           <div>
             <div className="tt-night" />
-            <div className="tt-sky">
+            <div className="tt-rays">
               <div ref={night} />
             </div>
-            <div className="tt-meteors">
-              <i />
-              <i />
-              <i />
-            </div>
-            <div className="tt-moon" />
-            <div className="tt-dawn" />
-            <div className="tt-beams">
-              <i />
-              <i />
-              <i />
-            </div>
-            {/* 神殿的石柱：遠、中、近，左右各一根，進場時從水裡升起 */}
-            {["far", "mid", "near"].map((d, i) => (
+            {/* 前面兩排石柱，進場時鏡頭從中間拉開 */}
+            {["mid", "near"].map((d, i) => (
               <div
                 key={d}
                 className={`tt-pillars is-${d}`}
                 ref={(el) => {
                   rows.current[i] = el;
                 }}
-              >
-                <b />
-                <b />
-              </div>
+              />
             ))}
+            <div className="tt-dawn" />
             <div className="tt-altar">
               <div ref={rings}>
                 <i />
@@ -256,7 +263,6 @@ export default function TarotTable() {
                 <i />
                 <i />
               </div>
-              <div className="tt-dais" />
             </div>
             {/* 56 張小牌圍成兩層，像穹頂 */}
             <div className="tt-dome">
@@ -288,6 +294,10 @@ export default function TarotTable() {
         </div>
         <button type="button" className={`tt-sound ${loud ? "is-on" : ""}`} onClick={toggleSound} aria-pressed={loud} aria-label={loud ? "關配樂" : "開配樂"}>
           {loud ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        </button>
+        <button type="button" className="tt-leave" aria-label="上車離開，回首頁" onClick={() => go("/")}>
+          <TrainFront aria-hidden="true" />
+          <span>上車離開</span>
         </button>
         <header className="tt-head">
           <h1>來抽一張牌</h1>
@@ -410,7 +420,10 @@ function Detail({ card, onClose }: { card: TarotCard; onClose: () => void }) {
   // 不在卸載時呼叫 close()：開發模式會先卸載再掛載一次，close 會觸發 onClose 把視窗清掉
   useEffect(() => {
     const d = ref.current;
-    if (d && !d.open) d.showModal();
+    if (d && !d.open) {
+      d.showModal();
+      d.scrollTop = 0; // 瀏覽器會自己捲到「關閉」鈕，手機上牌就被切掉
+    }
   }, []);
   return (
     <dialog
@@ -423,7 +436,11 @@ function Detail({ card, onClose }: { card: TarotCard; onClose: () => void }) {
       aria-labelledby="tt-dialog-title"
     >
       <div className="tt-dialog-body">
-        <CardFace card={card} big />
+        <div className="tt-big">
+          <Tilt>
+            <Layers id={card.key} alt={`${card.name}・${card.animal}`} />
+          </Tilt>
+        </div>
         <div>
           <h2 id="tt-dialog-title">
             {card.name}・{card.animal}

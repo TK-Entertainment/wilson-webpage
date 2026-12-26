@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Layers, Tilt } from "@/components/tarot/Card3D";
 import type { TarotCard } from "@/utils/tarot";
 
 const HOLD = 1000;
@@ -64,10 +65,14 @@ export default function HoldCard({
       // 螢幕報讀的點擊沒有滑鼠座標，直接翻
       onClick={(e) => e.detail === 0 && !open && onOpen()}
     >
-      <span className="th-in">
-        <img src="/img/tarot/back.webp" alt="" draggable={false} />
-        <img src={`/img/tarot/${card.key}.webp`} alt="" draggable={false} />
-      </span>
+      <Tilt on={open}>
+        <span className="th-in">
+          <img src="/img/tarot/back.webp" alt="" draggable={false} />
+          <span className="th-face">
+            <Layers id={card.key} />
+          </span>
+        </span>
+      </Tilt>
     </button>
   );
 }

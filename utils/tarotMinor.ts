@@ -1,6 +1,6 @@
 // 地科動物塔羅：56 張小阿爾克那
 // 四個花色對應地球四個圈層；數字牌只有花色道具，宮廷牌每張配一種動物
-// 圖片在 public/img/tarot/{suit}_{rank}.webp（由 scripts/tarot-cards 產生，s/ 是小圖）
+// 圖片在 public/img/tarot/{suit}_{rank}.webp（由 scripts/tarot-mucha 產生，s/ 是小圖）
 
 import type { TarotCard, TarotMeaning } from "./tarot";
 

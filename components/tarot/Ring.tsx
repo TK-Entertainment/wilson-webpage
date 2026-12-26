@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Foil } from "@/components/tarot/Card3D";
 import { tarotCards, type TarotCard } from "@/utils/tarot";
 
 export type RingMode = "show" | "spin" | "pick";
@@ -94,6 +95,8 @@ export default function Ring({
       g.style.transform = `translateZ(${-rad - 60}px) rotateY(${s.a}deg)`;
       if (Math.abs(s.a - last) > 0.02) live.current.onTurn((last = s.a));
       const k = Math.round(-s.a / STEP);
+      // 正前方那張離正中間多遠，燙金的反光就滑到哪裡
+      g.style.setProperty("--g", ((s.a / STEP + k) * 1.8).toFixed(3));
       const slot = mod(k, N);
       if (k !== s.front || !shown) {
         if (shown) live.current.onStep();
@@ -184,6 +187,7 @@ export default function Ring({
             <span key={c.key} style={{ ["--i" as string]: i }}>
               <img src={src(c.key)} alt="" draggable={false} />
               <img src={src("back")} alt="" draggable={false} />
+              {mode === "show" ? <Foil id={c.key} /> : null}
             </span>
           ))}
         </div>

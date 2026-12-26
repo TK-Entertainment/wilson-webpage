@@ -30,49 +30,62 @@
   height: max(calc(100svh - 4rem), 560px);
   overflow: hidden;
 }
+/* 四層圖疊在一起：遠景、中排柱、前排柱、天亮。左右多留 30px 給轉牌時的位移 */
 .tt-night,
-.tt-dawn {
+.tt-dawn,
+.tt-pillars {
   position: absolute;
-  inset: 0;
-  background: url(/img/tarot-lake/d-night.webp) 50% 100% / 100% 100%;
+  inset: 0 -30px;
+  background: var(--img) 50% 62% / cover;
+}
+.tt-night { --img: url(/img/temple/d-bg.webp); }
+.tt-dawn { --img: url(/img/temple/d-dawn.webp); }
+.tt-pillars.is-mid { --img: url(/img/temple/d-mid.webp); }
+.tt-pillars.is-near { --img: url(/img/temple/d-near.webp); }
+@media (max-aspect-ratio: 1/1) {
+  .tt-night { --img: url(/img/temple/m-bg.webp); }
+  .tt-dawn { --img: url(/img/temple/m-dawn.webp); }
+  .tt-pillars.is-mid { --img: url(/img/temple/m-mid.webp); }
+  .tt-pillars.is-near { --img: url(/img/temple/m-near.webp); }
 }
 .tt-dawn {
-  background-image: url(/img/tarot-lake/d-dawn.webp);
   opacity: 0;
   transition: opacity 1.4s;
 }
-/* 星星只在湖面以上，越靠近地平線越淡 */
-.tt-sky {
-  position: absolute;
-  inset: 0 0 42%;
-  overflow: hidden;
-  -webkit-mask: linear-gradient(#000 45%, transparent 92%);
-  mask: linear-gradient(#000 45%, transparent 92%);
+/* 進場：鏡頭從石柱中間慢慢拉開，近的動得多、遠的動得少 */
+.tt-night,
+.tt-pillars {
+  transform-origin: 50% 45%;
+  animation: tt-open 4.2s cubic-bezier(0.25, 0.7, 0.25, 1) backwards;
 }
-.tt-sky div {
+.tt-night { --z: 1.1; }
+.tt-pillars.is-mid { --z: 1.3; }
+.tt-pillars.is-near { --z: 1.75; }
+.tt-pillars { will-change: transform; }
+@keyframes tt-open {
+  from { scale: var(--z); }
+}
+.tarot-arriving:not(.tarot-out) :is(.tt-night, .tt-pillars) { animation-play-state: paused; }
+/* 太陽從大門後面放出光芒，轉牌時跟著轉 */
+.tt-rays {
   position: absolute;
   left: 50%;
-  top: 62%;
-  width: max(125vw, 1100px);
-  aspect-ratio: 1;
-  margin: calc(max(125vw, 1100px) / -2);
-  background: url(/img/tarot-lake/stars.webp) 0 0 / 100%;
-  will-change: transform;
-}
-/* 月亮和月暈，剛好是中間那張牌背後的光 */
-.tt-moon {
-  position: absolute;
-  left: 50%;
-  top: 48.5%;
-  width: min(86svh, 150vw);
+  top: 45%;
+  width: max(120vw, 1100px);
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: url(/img/tarot-lake/moon.webp) 0 0 / 100%;
-  transition: opacity 1.2s;
+  -webkit-mask: radial-gradient(closest-side, #000 10%, #000a 32%, transparent 78%);
+  mask: radial-gradient(closest-side, #000 10%, #000a 32%, transparent 78%);
   animation: tt-breathe 9s ease-in-out infinite;
 }
+.tt-rays div {
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(#ffdf9c00 0 5deg, #ffdf9c3d 8deg 9deg, #ffdf9c00 13deg 18deg, #ffc97a29 21deg, #ffdf9c00 25deg 30deg);
+  will-change: transform;
+}
 @keyframes tt-breathe {
-  50% { opacity: 0.86; }
+  50% { opacity: 0.55; }
 }
 /* 小牌圍成的穹頂：牌面朝裡，只看得到後半圈 */
 .tt-dome {
@@ -116,111 +129,19 @@
 .is-reading .tt-dome {
   opacity: 0;
 }
-/* 看牌義的時候，後面的東西退淡，不要跟字打架 */
-.is-reading .tt-moon {
-  opacity: 0.16;
-  animation: none;
-}
-@media (max-width: 767px) {
-  .is-reading .tt-lights i { opacity: 0.3; }
-}
-/* 流星 */
-.tt-meteors i {
-  position: absolute;
-  left: 82%;
-  top: 4%;
-  width: 190px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #fff8e4, #cfdcff66 30%, transparent);
-  opacity: 0;
-  animation: tt-meteor 13s linear 4s infinite;
-}
-.tt-meteors i + i { left: 46%; top: -2%; animation-duration: 17s; animation-delay: 9s; }
-.tt-meteors i + i + i { left: 104%; top: 14%; animation-duration: 21s; animation-delay: 14s; }
-@keyframes tt-meteor {
-  0% { opacity: 0; transform: rotate(-24deg) translateX(0); }
-  1.5% { opacity: 1; }
-  7% { opacity: 0; transform: rotate(-24deg) translateX(-620px); }
-  100% { opacity: 0; transform: rotate(-24deg) translateX(-620px); }
-}
-/* 從上面灑下來的月光，慢慢擺 */
-.tt-beams i {
-  position: absolute;
-  top: -6%;
-  left: 16%;
-  width: 34%;
-  height: 92%;
-  background: url(/img/tarot-lake/beam.webp) 0 0 / 100% 100%;
-  transform-origin: 50% 0;
-  animation: tt-beam 15s ease-in-out infinite;
-}
-.tt-beams i:nth-child(2) { left: 34%; animation-duration: 19s; animation-delay: -6s; }
-.tt-beams i:nth-child(3) { left: 46%; width: 26%; animation-duration: 23s; animation-delay: -11s; }
-@keyframes tt-beam {
-  0%, 100% { opacity: 0.35; transform: rotate(9deg); }
-  50% { opacity: 1; transform: rotate(-7deg); }
-}
-/* 石柱：--b 柱腳在哪裡、--h 多高、--x 離邊緣多遠 */
-.tt-pillars {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-.tt-pillars.is-far { --b: 65%; --h: 54%; --x: 21%; --d: 0s; --img: url(/img/tarot-lake/pillar-1.webp); }
-.tt-pillars.is-mid { --b: 72%; --h: 88%; --x: 9%; --d: 0.35s; --img: url(/img/tarot-lake/pillar-2.webp); }
-.tt-pillars.is-near { --b: 90%; --h: 128%; --x: -6%; --d: 0.7s; --img: url(/img/tarot-lake/pillar-1.webp); }
-.tt-pillars b {
-  position: absolute;
-  left: var(--x);
-  bottom: calc(100% - var(--b));
-  height: var(--h);
-  aspect-ratio: 320 / 1500;
-}
-.tt-pillars b + b { left: auto; right: var(--x); scale: -1 1; }
-/* 上半是柱子，下半是水裡的倒影；各自裁在水面上，升起來就像從水裡出來 */
-.tt-pillars b::before,
-.tt-pillars b::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--img) 0 0 / 100% 100%;
-  animation: tt-rise 2.6s cubic-bezier(0.2, 0.75, 0.25, 1) var(--d) backwards;
-}
-.tt-pillars b::after {
-  top: 100%;
-  bottom: -100%;
-  scale: 1 -1;
-  opacity: 0.16;
-}
-@keyframes tt-rise {
-  from { clip-path: inset(0 0 100%); transform: translateY(100%); }
-  to { clip-path: inset(0); transform: none; }
-}
-/* 牌底下的祭壇 */
+/* 牌底下的祭壇：每轉過一張，水盪開一圈 */
 .tt-altar {
   position: absolute;
   left: 50%;
-  top: 72%;
-  width: 72%;
+  top: 82%;
+  width: 50%;
   aspect-ratio: 1500 / 330;
   translate: -50% -33%;
 }
-.tt-dais,
 .tt-altar > div:first-child i {
   position: absolute;
   inset: 0;
-}
-.tt-dais {
-  background: url(/img/tarot-lake/dais.webp) 0 0 / 100% 100%;
-  animation: tt-dais 2s cubic-bezier(0.2, 0.75, 0.25, 1) 0.5s backwards;
-}
-@keyframes tt-dais {
-  from { opacity: 0; transform: translateY(34%); }
-}
-.tt-altar > div:first-child i {
-  inset: 24% 0 8%;
-  border: 2px solid #dfe8ff;
+  border: 2px solid #ffe2ae;
   border-radius: 50%;
   opacity: 0;
 }
@@ -231,13 +152,14 @@
   top: 57%;
   width: 200%;
   height: 24%;
+  opacity: 0.34;
   background: url(/img/tarot-lake/mist.webp) 0 0 / 50% 100%;
   animation: tt-drift 70s linear infinite;
 }
 .tt-mist i + i {
   top: 70%;
   height: 30%;
-  opacity: 0.8;
+  opacity: 0.4;
   animation-duration: 46s;
   animation-direction: reverse;
 }
@@ -259,24 +181,13 @@
   75% { opacity: 0.55; }
   100% { opacity: 0; transform: translate(-10px, -44vh); }
 }
-.tarot-arriving .tt-dais { animation-play-state: paused; }
-.tarot-arriving .tt-pillars b::before,
-.tarot-arriving .tt-pillars b::after { animation-play-state: paused; }
 @media (max-aspect-ratio: 1/1) {
-  .tt-pillars.is-far { --b: 63%; --h: 44%; --x: 15%; }
-  .tt-pillars.is-mid { --b: 68%; --h: 62%; --x: -5%; }
-  .tt-pillars.is-near { --b: 86%; --h: 92%; --x: -27%; }
-  .tt-altar { width: 142%; top: 66%; }
-  .tt-beams i { width: 80%; margin-left: -20%; }
+  .tt-altar { width: 84%; top: 75%; }
 }
-.tt-pillars.is-far,
-.tt-altar { transition: opacity 1s; }
-.is-reading .tt-pillars.is-far { opacity: 0; }
-.is-reading .tt-altar { opacity: 0.4; }
-.is-reading .tt-mist { display: none; }
+.is-reading .tt-pillars { transform: none !important; }
+.is-reading :is(.tt-mist, .tt-altar) { display: none; }
 @media (max-width: 767px) {
-  .is-reading .tt-pillars { opacity: 0.35; }
-  .is-reading :is(.tt-dais, .tt-beams, .tt-motes) { opacity: 0.35; animation: none; transition: opacity 1s; }
+  .is-reading :is(.tt-motes, .tt-rays, .tt-lights) { opacity: 0.3; }
 }
 /* 水上的浮燈，一盞一盞亮起來 */
 .tt-lights i {
@@ -299,9 +210,11 @@
 .tt-dome {
   transition: opacity 1.2s, translate 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.tarot-arriving :is(.tt-head, .tr-box, .tt-modes, .tt-dome, .tt-lights i) {
+.tt-rays, .tt-leave, .tt-sound { transition: opacity 1s; }
+:is(.tarot-arriving, .tarot-leaving) :is(.tt-head, .tr-box, .tt-modes, .tt-tray, .tt-read, .tt-dome, .tt-lights i, .tt-rays, .tt-leave) {
   opacity: 0;
 }
+.tarot-leaving .tt-tray, .tarot-leaving .tt-read { transition: opacity 0.6s; }
 .tarot-arriving .tr-box {
   translate: 0 50px;
 }
@@ -314,16 +227,12 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: #0a1030;
+  background: linear-gradient(#0a103059, #0a103066 45%, #0a1030d9 78%);
   opacity: 0;
   transition: opacity 0.8s;
 }
 .is-reading:not(.is-lit) .tt-lake > div::after {
-  opacity: 0.35;
-}
-@media (max-aspect-ratio: 1/1) {
-  .tt-night { background-image: url(/img/tarot-lake/m-night.webp); }
-  .tt-dawn { background-image: url(/img/tarot-lake/m-dawn.webp); }
+  opacity: 1;
 }
 .tt-head,
 .tt-modes,
@@ -412,7 +321,7 @@
   inset: 0;
   border-radius: 4.5% / 2.7%;
   background: #0e1638;
-  opacity: 0.3;
+  opacity: 0.14;
   transition: opacity 0.3s;
 }
 .tr-g > .is-front::after {
@@ -430,16 +339,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tr-g > span,
-  .tt-moon,
+  .tt-rays,
   .tt-dome > div > div,
   .tt-lights i,
-  .tt-beams i,
   .tt-mist i,
   .tt-motes i,
-  .tt-meteors i,
-  .tt-dais,
-  .tt-pillars b::before,
-  .tt-pillars b::after { animation: none; }
+  .tt-night,
+  .tt-pillars { animation: none; }
 }
 .is-pick .tr-g > .is-front img {
   box-shadow: 0 0 44px #f0cf8a66;
@@ -606,7 +512,7 @@
   transform-style: preserve-3d;
   transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
-.th img {
+.th-in > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -617,10 +523,13 @@
   pointer-events: none;
   box-shadow: 0 14px 40px #0c0a1e99;
 }
-.th img + img {
+.th-face {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
   transform: rotateY(180deg);
 }
-.th.is-reversed img + img {
+.th.is-reversed .th-face {
   transform: rotateY(180deg) rotate(180deg);
 }
 .th.is-open .th-in {
@@ -633,7 +542,7 @@
   transform: scale(1.06);
   transition: transform 1s linear;
 }
-.th.is-holding img {
+.th.is-holding .th-in > img {
   box-shadow: 0 0 70px #f0cf8acc;
   transition: box-shadow 1s;
 }
@@ -829,12 +738,11 @@
 .tt-text * {
   transition: color 0.8s;
 }
-.is-lit .tt-head h1,
-.is-lit .tt-head p,
-.is-lit .tt-read h2,
-.is-lit .tt-text * {
-  color: #141c40;
+/* 天亮時字還是米白，靠暗影撐開，不然壓在石柱和金環上看不見 */
+:is(.tt-head, .tt-read) :is(h1, h2, h3, p, small) {
+  text-shadow: 0 1px 3px #0a1030, 0 0 14px #0a1030, 0 0 28px #0a1030cc;
 }
+.is-lit :is(.tt-head p, .tt-read h2) { color: #f8f1e2; }
 
 /* 牌名落在淺色的石階上，加一層暗影 */
 .tr-name {
@@ -842,5 +750,74 @@
 }
 
 /* 跑不動的裝置（Ring.tsx 判斷） */
-[data-plain] :is(.tt-beams, .tt-motes) { display: none; }
+[data-plain] :is(.tt-rays, .tt-motes) { display: none; }
 [data-plain] .tt-mist i { animation: none; }
+
+/* ---------- 立體的牌：三層前後分開，燙金會跟著角度閃 ---------- */
+.tilt {
+  display: block;
+  transform-style: preserve-3d;
+}
+.c3 {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 5;
+  transform-style: preserve-3d;
+}
+.th-face .c3 { position: absolute; inset: 0; }
+.c3 > img,
+.c3 > .foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+}
+.c3 > img:first-child {
+  border-radius: 4.5% / 2.7%;
+  box-shadow: 0 14px 40px #0c0a1e99;
+}
+.c3 > img:nth-child(2) { transform: translateZ(16px); }
+.c3 > img:nth-child(3) { transform: translateZ(30px); }
+.c3 > .foil { transform: translateZ(30.5px); }
+.foil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(115deg, transparent 38%, #fff6d4 47%, #fffdf2 50%, #ffe6a4 53%, transparent 62%) calc(50% + var(--g, 0) * 75%) 0 / 320% 100% no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.c3 > .foil { opacity: 0.85; }
+.tr-g > span > .foil { display: none; }
+.tr-g > .is-front > .foil {
+  display: block;
+  z-index: 1;
+  opacity: 0.85;
+}
+.tt-big { perspective: 1200px; }
+
+/* ---------- 上車離開 ---------- */
+.tt-leave {
+  position: absolute;
+  z-index: 3;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px 0 14px;
+  border-radius: 12px;
+  background: #f8f1e2;
+  color: #141c40;
+  font-weight: 900;
+}
+.tt-leave svg { width: 22px; height: 22px; }
+.tt-leave:is(:hover, :focus-visible) { background: #ee9b3c; }
+@media (max-width: 767px) {
+  .tt-leave { top: 14px; left: 14px; bottom: auto; width: 46px; padding: 0; justify-content: center; }
+  .tt-leave span { display: none; }
+}

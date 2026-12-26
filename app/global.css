@@ -461,7 +461,21 @@ button[aria-label="Scroll to Top"] {
   -webkit-mask: linear-gradient(transparent 30%, #000);
   mask: linear-gradient(transparent 30%, #000);
 }
-#tarot-portal.is-out .tp-train img + img { opacity: 0.3; }
+#tarot-portal.is-dawn .tp-train img + img { opacity: 0.3; }
+/* 出了隧道，車身染上神殿的晨光 */
+#tarot-portal .tp-train img.tp-dawn {
+  position: absolute;
+  inset: 0 0 auto;
+  transform: none;
+  opacity: 0;
+  -webkit-mask: none;
+  mask: none;
+  transition: opacity 0.9s 0.2s;
+}
+#tarot-portal.is-dawn .tp-train img.tp-dawn,
+#tarot-portal .tp-come img.tp-dawn { opacity: 1; }
+#tarot-portal .tp-come img.tp-dawn { position: static; }
+#tarot-portal .tp-come img + img { opacity: 0.3; }
 
 /* ---------- 導覽列：欄目滑過或所在頁時，底下刷出一條斜切色帶 ---------- */
 .nav-sec::before {
