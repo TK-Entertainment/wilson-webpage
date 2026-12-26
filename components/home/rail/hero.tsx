@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { openPortal, preloadPortal } from "@/components/tarot/portal";
 import { STOP_X } from "./stops";
 import type { Rail } from "./engine";
-import type { makeRailSound } from "./sound";
+import type { RailSound } from "./sound";
 
 const STOPS = [
   { name: "生活札記", en: "Wilson's Notes", cup: "威爾森的", href: "", unit: "", c: "#2f9e4f", box: ["台北", "上車"] },
@@ -29,7 +29,8 @@ export default function RailHero({ counts }: { counts: number[] }) {
   const rail = useRef<Rail | null>(null);
   const [stop, setStop] = useState(0);
   const [near, setNear] = useState(true);
-  const sound = useRef<ReturnType<typeof makeRailSound> | null>(null);
+  const sound = useRef<RailSound | null>(null);
+  const loudRef = useRef(false);
   const [loud, setLoud] = useState(false);
   const [started, setStarted] = useState(false);
 
@@ -99,7 +100,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
         if (!dead && e.isIntersecting && !document.hidden) r.start();
         else {
           r.stop();
-          sound.current?.frame(0, 0);
+          sound.current?.hush();
         }
       });
       io.observe(root.current);
@@ -109,7 +110,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
         if (!document.hidden && b.bottom > 0) r.start();
         else {
           r.stop();
-          sound.current?.frame(0, 0);
+          sound.current?.hush();
         }
       };
       document.addEventListener("visibilitychange", vis);
@@ -125,7 +126,8 @@ export default function RailHero({ counts }: { counts: number[] }) {
       window.addEventListener("keydown", key);
       clean = () => {
         r.destroy();
-        void sound.current?.ac.close();
+        void acRef.current?.close();
+        acRef.current = null;
         sound.current = null;
         document.documentElement.classList.remove("on-rail");
         window.clearTimeout(t);
@@ -148,20 +150,33 @@ export default function RailHero({ counts }: { counts: number[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const acRef = useRef<AudioContext | null>(null);
   const toggle = async () => {
-    const on = !loud;
+    const on = !loudRef.current;
+    loudRef.current = on;
     setLoud(on);
-    if (on && !sound.current) {
-      // 要在手指按下的當下建立，iPhone 才會准
-      const ac = new AudioContext();
-      const { wire } = await import("./sound");
-      if (!root.current) return void ac.close();
-      sound.current = { ac, ...wire(ac) };
+    // 要在手指按下的當下建立，iPhone 才會准
+    const first = !acRef.current;
+    const ac = (acRef.current ??= new AudioContext());
+    if (on) void ac.resume();
+    if (first) {
+      try {
+        const m = await import("./sound");
+        const ride = await m.loadRide(ac);
+        if (acRef.current !== ac) return;
+        sound.current = { ac, ...m.wire(ac, ride) };
+      } catch {
+        // 沒載到就當作沒開，下次按再試
+        if (acRef.current === ac) {
+          acRef.current = null;
+          loudRef.current = false;
+          setLoud(false);
+        }
+        void ac.close();
+        return;
+      }
     }
-    const s = sound.current;
-    if (!s) return;
-    if (on) await s.ac.resume();
-    s.volume(on ? 0.8 : 0);
+    sound.current?.volume(loudRef.current ? 0.55 : 0);
   };
 
   // 滑鼠左右拖也能開；沒拖動就是點一下（鳥會飛、魚會散、地底會傳出震波）
@@ -265,6 +280,11 @@ export default function RailHero({ counts }: { counts: number[] }) {
           {loud ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
           <span>{loud ? "關聲音" : "開聲音"}</span>
         </button>
+        {loud && (
+          <a className="rh-credit" href="https://commons.wikimedia.org/wiki/File:JRS_EC_kumoha121-16_takuma-kaiganji_122M_2008118.ogg" target="_blank" rel="noreferrer">
+            JR 四國 121 系・錄音 Mitsuki-2368（CC BY-SA 3.0，經剪輯）
+          </a>
+        )}
         <p className={`rh-hint ${started ? "is-gone" : ""}`} aria-hidden="true">往下捲，火車就會開</p>
       </div>
     </section>

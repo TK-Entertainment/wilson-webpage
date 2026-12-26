@@ -256,6 +256,18 @@ a.rh-name:hover strong { background-size: 100% 0.09em; }
 }
 .rh-sound svg { width: 20px; height: 20px; }
 .rh-sound:hover, .rh-sound.is-on { background: #ee9b3c; }
+.rh-credit {
+  position: absolute;
+  z-index: 3;
+  right: 18px;
+  bottom: 134px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgb(10 14 32 / 0.62);
+  color: #f8f5ec;
+  font-size: 11px;
+  line-height: 1.5;
+}
 .rh-hint {
   position: absolute;
   z-index: 1;

@@ -10,3 +10,12 @@ rail-chuffs.mp3
   South Australian Railways Garratt 406 起步時的噴氣聲，取 6 聲排成一個檔
   錄音：SCHolar44 — https://commons.wikimedia.org/wiki/File:South_Australian_Railways_Garratt_406_starts_off.ogg
   授權：CC0（公眾領域貢獻）
+
+
+首頁鐵路用到的火車錄音
+
+rail-ride-121.mp3
+  JR 四國 121 系電車（クモハ121-16）詫間→海岸寺的行駛聲（2008 年 1 月 16 日）
+  錄音：Mitsuki-2368 — https://commons.wikimedia.org/wiki/File:JRS_EC_kumoha121-16_takuma-kaiganji_122M_2008118.ogg
+  授權：CC BY-SA 3.0（https://creativecommons.org/licenses/by-sa/3.0/）
+  本檔為剪輯（取約 15 秒做成循環、去掉馬達尖聲、降低雜音與高音、轉成 mp3），同樣以 CC BY-SA 3.0 釋出。
