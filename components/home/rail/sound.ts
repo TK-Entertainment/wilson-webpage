@@ -2,8 +2,8 @@
 // 開車慢慢淡入、停車淡出。預設關，按了才開。
 import { clamp, smooth } from "./paint";
 
-const RIDE = "/sounds/rail/rail-ride-121.mp3";
-const LOOP = 14.81; // 檔案比一圈多 0.6 秒，從哪裡開始繞都接得起來
+const RIDE = "/sounds/rail/rail-ride-121-v2.mp3";
+const LOOP = 15.26; // 檔案比一圈多 0.6 秒，從哪裡開始繞都接得起來
 
 export async function loadRide(ac: BaseAudioContext, url = RIDE) {
   const r = await fetch(url);
@@ -20,7 +20,7 @@ export function wire(ac: BaseAudioContext, ride: AudioBuffer) {
   const tone = ac.createBiquadFilter();
   tone.type = "lowpass";
   tone.Q.value = 0.3;
-  tone.frequency.value = 900;
+  tone.frequency.value = 2400;
   const move = ac.createGain();
   move.gain.value = 0;
   const out = ac.createGain();
@@ -43,7 +43,7 @@ export function wire(ac: BaseAudioContext, ride: AudioBuffer) {
       const sea = smooth(9900, 10600, x) * (1 - smooth(13100, 13600, x));
       move.gain.setTargetAtTime(speed || s > 0.02 ? e * (1 - sea * 0.25) : 0, t, 0.12);
       src.playbackRate.setTargetAtTime(0.82 + e * 0.2, t, 0.25);
-      tone.frequency.setTargetAtTime((700 + e * 2600) * (1 - sea * 0.82), t, 0.2);
+      tone.frequency.setTargetAtTime((2400 + e * 4600) * (1 - sea * 0.6), t, 0.2);
     },
     // 畫面停掉（切走、捲過首頁）時沒有下一格可以淡出，直接收掉
     hush() {
