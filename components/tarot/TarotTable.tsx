@@ -66,6 +66,9 @@ const LIGHTS = [196, 176, 158, 142, 128, -16, 4, 22, 38, 52, 214, 232, 308, 326]
   return [50 + Math.cos(a) * 46, 71 + Math.sin(a) * 15, 0.26 + near * 0.62].map((n) => +n.toFixed(2));
 });
 
+// 從水面往上飄的光點。[左 %, 起點 %, 飄多久, 從第幾秒開始]
+const MOTES = Array.from({ length: 14 }, (_, i) => [(i * 61.8 + 7) % 100, 66 + ((i * 37) % 22), 9 + ((i * 13) % 8), (i * 5.3) % 16].map((n) => +n.toFixed(1)));
+
 export default function TarotTable() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [mode, setMode] = useState<ModeKey>("one");
@@ -78,6 +81,9 @@ export default function TarotTable() {
   const top = useRef<HTMLElement>(null);
   const night = useRef<HTMLDivElement>(null);
   const dome = useRef<HTMLDivElement>(null);
+  const rows = useRef<(HTMLDivElement | null)[]>([]);
+  const rings = useRef<HTMLDivElement>(null);
+  const ringAt = useRef(0);
   const tray = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
 
@@ -159,7 +165,24 @@ export default function TarotTable() {
   // 牌轉多少，天上的星星就跟著轉
   function turn(angle: number) {
     dome.current?.style.setProperty("transform", `translateZ(calc(var(--rad) * -1 - 60px)) rotateY(${-angle * 0.4}deg)`);
+    // 石柱近的動得多、遠的動得少
+    const sway = Math.sin((angle * Math.PI) / 90);
+    rows.current.forEach((r, i) => r?.style.setProperty("transform", `translateX(${(sway * [5, 12, 26][i]).toFixed(2)}px)`));
     if (night.current) night.current.style.transform = `rotate(${angle * 0.35}deg)`;
+  }
+
+  // 每轉過一張，祭壇外面的水盪開一圈
+  function ripple() {
+    const all = rings.current?.children;
+    if (!all || calm()) return;
+    all[ringAt.current++ % all.length].animate(
+      [
+        { transform: "scale(.9)", opacity: 0 },
+        { transform: "scale(1.02)", opacity: 0.6, offset: 0.2 },
+        { transform: "scale(1.5)", opacity: 0 },
+      ],
+      { duration: 3400, easing: "cubic-bezier(.2,.6,.4,1)" },
+    );
   }
 
   function flip(i: number) {
@@ -201,7 +224,40 @@ export default function TarotTable() {
             <div className="tt-sky">
               <div ref={night} />
             </div>
+            <div className="tt-meteors">
+              <i />
+              <i />
+              <i />
+            </div>
             <div className="tt-moon" />
+            <div className="tt-dawn" />
+            <div className="tt-beams">
+              <i />
+              <i />
+              <i />
+            </div>
+            {/* 神殿的石柱：遠、中、近，左右各一根，進場時從水裡升起 */}
+            {["far", "mid", "near"].map((d, i) => (
+              <div
+                key={d}
+                className={`tt-pillars is-${d}`}
+                ref={(el) => {
+                  rows.current[i] = el;
+                }}
+              >
+                <b />
+                <b />
+              </div>
+            ))}
+            <div className="tt-altar">
+              <div ref={rings}>
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className="tt-dais" />
+            </div>
             {/* 56 張小牌圍成兩層，像穹頂 */}
             <div className="tt-dome">
               <div ref={dome}>
@@ -214,10 +270,18 @@ export default function TarotTable() {
                 ))}
               </div>
             </div>
-            <div className="tt-dawn" />
+            <div className="tt-mist">
+              <i />
+              <i />
+            </div>
             <div className="tt-lights">
               {LIGHTS.map(([x, y, k], i) => (
                 <i key={i} style={{ left: `${x}%`, top: `${y}%`, ["--k" as string]: k, ["--i" as string]: i }} />
+              ))}
+            </div>
+            <div className="tt-motes">
+              {MOTES.map(([x, y, t, d], i) => (
+                <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDuration: `${t}s`, animationDelay: `${-d}s` }} />
               ))}
             </div>
           </div>
@@ -238,6 +302,7 @@ export default function TarotTable() {
             onPick={pick}
             onOpen={setDetail}
             onTurn={turn}
+            onStep={ripple}
           />
         ) : null}
 

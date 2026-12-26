@@ -7,6 +7,7 @@ export type RingMode = "show" | "spin" | "pick";
 
 const N = tarotCards.length;
 const STEP = 360 / N;
+const AUTO = 5; // 自己轉的速度（每秒幾度）
 const src = (key: string) => (key === "back" ? "/img/tarot/back.webp" : `/img/tarot/s/${key}.webp`);
 const mod = (a: number, b: number) => ((a % b) + b) % b;
 
@@ -19,6 +20,7 @@ export default function Ring({
   onPick,
   onOpen,
   onTurn,
+  onStep,
 }: {
   mode: RingMode;
   deck: TarotCard[];
@@ -27,13 +29,15 @@ export default function Ring({
   onOpen: (card: TarotCard) => void;
   // 每一格都叫：整圈轉到哪（度）
   onTurn: (angle: number) => void;
+  // 每換一張到正前方叫一次
+  onStep: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const name = useRef<HTMLParagraphElement>(null);
-  const S = useRef({ a: 0, v: 0.12, drag: null as number | null, moved: 0, front: 0 });
-  const live = useRef({ mode, deck, taken, onPick, onOpen, onTurn });
-  live.current = { mode, deck, taken, onPick, onOpen, onTurn };
+  const S = useRef({ a: 0, v: 0.12, drag: null as number | null, moved: 0, front: 0, rest: 0 });
+  const live = useRef({ mode, deck, taken, onPick, onOpen, onTurn, onStep });
+  live.current = { mode, deck, taken, onPick, onOpen, onTurn, onStep };
 
   useEffect(() => {
     const el = box.current!;
@@ -62,15 +66,29 @@ export default function Ring({
     const ro = new ResizeObserver(size);
     ro.observe(el);
 
-    const frame = () => {
+    let before = 0;
+    let glide = 0;
+    let slow = 0;
+    const frame = (now: number) => {
       const m = live.current.mode;
+      const dt = before ? Math.min(0.05, (now - before) / 1000) : 0;
+      // 真的跑不動就收掉光束和光點，優先保持順（tarot.css 的 data-plain）
+      const raw = before ? now - before : 0;
+      slow = raw > 24 && raw < 200 ? slow + 1 : Math.max(0, slow - 0.4);
+      if (slow > 50) el.closest<HTMLElement>(".tt-stage")?.setAttribute("data-plain", "");
+      before = now;
+      // 沒人碰的時候自己慢慢轉；一碰就停，放手過幾秒再接著轉
+      if (s.drag !== null || m === "spin" || Math.abs(s.v) > 0.12 || document.querySelector("dialog[open]")) s.rest = now + 2600;
+      const idle = !calm && now > s.rest;
+      glide += ((idle ? AUTO : 0) - glide) * Math.min(1, dt * 1.6);
       if (m === "spin") s.v += (calm ? 0 : 7 - s.v) * 0.06;
       if (s.drag === null) {
         s.a += s.v;
         if (m !== "spin") {
           s.v *= 0.965;
           // 快停下來時，對準最近的一張
-          if (Math.abs(s.v) < 0.12) s.a += (Math.round(s.a / STEP) * STEP - s.a) * 0.1;
+          if (idle) s.a -= glide * dt;
+          else if (Math.abs(s.v) < 0.12) s.a += (Math.round(s.a / STEP) * STEP - s.a) * 0.1;
         }
       }
       g.style.transform = `translateZ(${-rad - 60}px) rotateY(${s.a}deg)`;
@@ -78,6 +96,7 @@ export default function Ring({
       const k = Math.round(-s.a / STEP);
       const slot = mod(k, N);
       if (k !== s.front || !shown) {
+        if (shown) live.current.onStep();
         cards[mod(s.front, N)].classList.remove("is-front");
         s.front = k;
         cards[slot].classList.add("is-front");
@@ -109,11 +128,13 @@ export default function Ring({
     live.current.onPick(d[i], el);
     el.classList.add("is-gone");
     // 往下一張轉一格
+    s.rest = performance.now() + 2600;
     s.a = Math.round(s.a / STEP) * STEP - STEP * 0.6;
     s.v = 0;
   }
 
   const turn = (n: number) => {
+    S.current.rest = performance.now() + 4000;
     S.current.a = Math.round(S.current.a / STEP) * STEP - n * STEP * 0.7;
     S.current.v = 0;
   };

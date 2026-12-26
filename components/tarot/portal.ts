@@ -24,7 +24,7 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 // 首頁先把圖載好，按下去才不用等
 export function preloadPortal() {
   const k = innerWidth < innerHeight ? "m" : "d";
-  for (const s of [`${DIR}/tile`, `${DIR}/edge`, `${DIR}/train`, `/img/tarot-lake/${k}-night`, "/img/tarot-lake/stars", "/img/tarot-lake/moon", "/img/tarot/back"]) {
+  for (const s of [`${DIR}/tile`, `${DIR}/edge`, `${DIR}/train`, `/img/tarot-lake/${k}-night`, "/img/tarot-lake/stars", "/img/tarot-lake/moon", "/img/tarot-lake/pillar-1", "/img/tarot-lake/pillar-2", "/img/tarot-lake/dais", "/img/tarot/back"]) {
     const img = new Image();
     img.src = `${s}.webp`;
     img.decode?.().catch(() => {});

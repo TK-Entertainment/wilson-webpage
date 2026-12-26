@@ -72,7 +72,7 @@
   animation: tt-breathe 9s ease-in-out infinite;
 }
 @keyframes tt-breathe {
-  50% { opacity: 0.9; transform: scale(1.025); }
+  50% { opacity: 0.86; }
 }
 /* 小牌圍成的穹頂：牌面朝裡，只看得到後半圈 */
 .tt-dome {
@@ -123,6 +123,160 @@
 }
 @media (max-width: 767px) {
   .is-reading .tt-lights i { opacity: 0.3; }
+}
+/* 流星 */
+.tt-meteors i {
+  position: absolute;
+  left: 82%;
+  top: 4%;
+  width: 190px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff8e4, #cfdcff66 30%, transparent);
+  opacity: 0;
+  animation: tt-meteor 13s linear 4s infinite;
+}
+.tt-meteors i + i { left: 46%; top: -2%; animation-duration: 17s; animation-delay: 9s; }
+.tt-meteors i + i + i { left: 104%; top: 14%; animation-duration: 21s; animation-delay: 14s; }
+@keyframes tt-meteor {
+  0% { opacity: 0; transform: rotate(-24deg) translateX(0); }
+  1.5% { opacity: 1; }
+  7% { opacity: 0; transform: rotate(-24deg) translateX(-620px); }
+  100% { opacity: 0; transform: rotate(-24deg) translateX(-620px); }
+}
+/* 從上面灑下來的月光，慢慢擺 */
+.tt-beams i {
+  position: absolute;
+  top: -6%;
+  left: 16%;
+  width: 34%;
+  height: 92%;
+  background: url(/img/tarot-lake/beam.webp) 0 0 / 100% 100%;
+  transform-origin: 50% 0;
+  animation: tt-beam 15s ease-in-out infinite;
+}
+.tt-beams i:nth-child(2) { left: 34%; animation-duration: 19s; animation-delay: -6s; }
+.tt-beams i:nth-child(3) { left: 46%; width: 26%; animation-duration: 23s; animation-delay: -11s; }
+@keyframes tt-beam {
+  0%, 100% { opacity: 0.35; transform: rotate(9deg); }
+  50% { opacity: 1; transform: rotate(-7deg); }
+}
+/* 石柱：--b 柱腳在哪裡、--h 多高、--x 離邊緣多遠 */
+.tt-pillars {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.tt-pillars.is-far { --b: 65%; --h: 54%; --x: 21%; --d: 0s; --img: url(/img/tarot-lake/pillar-1.webp); }
+.tt-pillars.is-mid { --b: 72%; --h: 88%; --x: 9%; --d: 0.35s; --img: url(/img/tarot-lake/pillar-2.webp); }
+.tt-pillars.is-near { --b: 90%; --h: 128%; --x: -6%; --d: 0.7s; --img: url(/img/tarot-lake/pillar-1.webp); }
+.tt-pillars b {
+  position: absolute;
+  left: var(--x);
+  bottom: calc(100% - var(--b));
+  height: var(--h);
+  aspect-ratio: 320 / 1500;
+}
+.tt-pillars b + b { left: auto; right: var(--x); scale: -1 1; }
+/* 上半是柱子，下半是水裡的倒影；各自裁在水面上，升起來就像從水裡出來 */
+.tt-pillars b::before,
+.tt-pillars b::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--img) 0 0 / 100% 100%;
+  animation: tt-rise 2.6s cubic-bezier(0.2, 0.75, 0.25, 1) var(--d) backwards;
+}
+.tt-pillars b::after {
+  top: 100%;
+  bottom: -100%;
+  scale: 1 -1;
+  opacity: 0.16;
+}
+@keyframes tt-rise {
+  from { clip-path: inset(0 0 100%); transform: translateY(100%); }
+  to { clip-path: inset(0); transform: none; }
+}
+/* 牌底下的祭壇 */
+.tt-altar {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 72%;
+  aspect-ratio: 1500 / 330;
+  translate: -50% -33%;
+}
+.tt-dais,
+.tt-altar > div:first-child i {
+  position: absolute;
+  inset: 0;
+}
+.tt-dais {
+  background: url(/img/tarot-lake/dais.webp) 0 0 / 100% 100%;
+  animation: tt-dais 2s cubic-bezier(0.2, 0.75, 0.25, 1) 0.5s backwards;
+}
+@keyframes tt-dais {
+  from { opacity: 0; transform: translateY(34%); }
+}
+.tt-altar > div:first-child i {
+  inset: 24% 0 8%;
+  border: 2px solid #dfe8ff;
+  border-radius: 50%;
+  opacity: 0;
+}
+/* 水面上的霧 */
+.tt-mist i {
+  position: absolute;
+  left: 0;
+  top: 57%;
+  width: 200%;
+  height: 24%;
+  background: url(/img/tarot-lake/mist.webp) 0 0 / 50% 100%;
+  animation: tt-drift 70s linear infinite;
+}
+.tt-mist i + i {
+  top: 70%;
+  height: 30%;
+  opacity: 0.8;
+  animation-duration: 46s;
+  animation-direction: reverse;
+}
+@keyframes tt-drift {
+  to { transform: translateX(-50%); }
+}
+/* 往上飄的光點 */
+.tt-motes i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(#ffeebc 14%, #ffc87055 24%, transparent 68%);
+  opacity: 0;
+  animation: tt-mote 12s linear infinite;
+}
+@keyframes tt-mote {
+  15% { opacity: 0.9; }
+  50% { transform: translate(16px, -22vh); }
+  75% { opacity: 0.55; }
+  100% { opacity: 0; transform: translate(-10px, -44vh); }
+}
+.tarot-arriving .tt-dais { animation-play-state: paused; }
+.tarot-arriving .tt-pillars b::before,
+.tarot-arriving .tt-pillars b::after { animation-play-state: paused; }
+@media (max-aspect-ratio: 1/1) {
+  .tt-pillars.is-far { --b: 63%; --h: 44%; --x: 15%; }
+  .tt-pillars.is-mid { --b: 68%; --h: 62%; --x: -5%; }
+  .tt-pillars.is-near { --b: 86%; --h: 92%; --x: -27%; }
+  .tt-altar { width: 142%; top: 66%; }
+  .tt-beams i { width: 80%; margin-left: -20%; }
+}
+.tt-pillars.is-far,
+.tt-altar { transition: opacity 1s; }
+.is-reading .tt-pillars.is-far { opacity: 0; }
+.is-reading .tt-altar { opacity: 0.4; }
+.is-reading .tt-mist { display: none; }
+@media (max-width: 767px) {
+  .is-reading .tt-pillars { opacity: 0.35; }
+  .is-reading :is(.tt-dais, .tt-beams, .tt-motes) { opacity: 0.35; animation: none; transition: opacity 1s; }
 }
 /* 水上的浮燈，一盞一盞亮起來 */
 .tt-lights i {
@@ -252,9 +406,6 @@
 .tr-box:not(.is-show) .tr-g img:first-child {
   opacity: 0;
 }
-.tr-g > span {
-  -webkit-box-reflect: below 6px linear-gradient(transparent 62%, rgba(255, 255, 255, 0.2));
-}
 .tr-g > span::after {
   content: "";
   position: absolute;
@@ -281,7 +432,14 @@
   .tr-g > span,
   .tt-moon,
   .tt-dome > div > div,
-  .tt-lights i { animation: none; }
+  .tt-lights i,
+  .tt-beams i,
+  .tt-mist i,
+  .tt-motes i,
+  .tt-meteors i,
+  .tt-dais,
+  .tt-pillars b::before,
+  .tt-pillars b::after { animation: none; }
 }
 .is-pick .tr-g > .is-front img {
   box-shadow: 0 0 44px #f0cf8a66;
@@ -677,3 +835,12 @@
 .is-lit .tt-text * {
   color: #141c40;
 }
+
+/* 牌名落在淺色的石階上，加一層暗影 */
+.tr-name {
+  text-shadow: 0 1px 3px #0a1030, 0 0 18px #0a1030, 0 0 30px #0a1030;
+}
+
+/* 跑不動的裝置（Ring.tsx 判斷） */
+[data-plain] :is(.tt-beams, .tt-motes) { display: none; }
+[data-plain] .tt-mist i { animation: none; }

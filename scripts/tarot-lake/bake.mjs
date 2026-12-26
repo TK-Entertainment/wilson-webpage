@@ -34,7 +34,7 @@ const ev = (expression) => new Promise((ok, no) => {
   ws.send(JSON.stringify({ id: n, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
 });
 await ev(fs.readFileSync(`${tmp}/lake.js`, "utf8"));
-for (const [kind, q, k] of [["moon", 1.2, 0.8], ["light", 2, 0.85], ["stars", 1, 0.8], ["d-night", 1.2, 0.72], ["d-dawn", 1.2, 0.72], ["m-night", 1.7, 0.72], ["m-dawn", 1.7, 0.72]]) {
+for (const [kind, q, k] of [["pillar-1", 1, 0.8], ["pillar-2", 1, 0.8], ["dais", 1.2, 0.8], ["mist", 0.6, 0.7], ["beam", 0.7, 0.7], ["moon", 1.2, 0.8], ["light", 2, 0.85], ["stars", 1, 0.8], ["d-night", 1.2, 0.72], ["d-dawn", 1.2, 0.72], ["m-night", 1.7, 0.72], ["m-dawn", 1.7, 0.72]]) {
   const data = await ev(`bakeLake("${kind}",${q}).toDataURL("image/webp",${k})`);
   const buf = Buffer.from(data.split(",")[1], "base64");
   fs.writeFileSync(path.join(out, `${kind}.webp`), buf);
