@@ -1,9 +1,14 @@
 // 沿線的景。座標：x 往右、y 往下，鐵軌在起站是 y=0。每個 Draw 只負責畫，切塊和捲動由 engine 處理。
 import { Brush, type Ctx, type Draw, type Pt, blob, curve, land, mix, poly, rgba, rng, smooth } from "./paint";
 
+import { INSERT, toOld } from "./stops";
+import { coastRun, deepRun, hillRun, nightRun, reefRun } from "./extra";
+
 export const SEA = 170; // 剖面海平面
 
-export function railY(x: number) {
+// 鐵軌的高度（舊座標）；新路段都是平的
+export const trackY = (x: number) => railY(toOld(x));
+function railY(x: number) {
   if (x < 11400) return 900 * smooth(8900, 11400, x);
   if (x < 15600) return 900 - 1150 * smooth(12600, 15600, x);
   return -250 + 1250 * smooth(18300, 21300, x);
@@ -99,6 +104,13 @@ export const ridge = (n: number): Draw => {
     pts.push([x, R.y - h]);
     if (up) peaks.push({ x, y: R.y - h, w: step });
   }
+  // 路程變長，左邊多接幾座山（另外算，車站前的樣子不變）
+  const r2 = rng(90 + n);
+  for (let x = pts[0][0] - step * 0.9, i = 0; x > -3400; x -= step * (0.6 + r2() * 0.8), i++) {
+    const h = i % 2 ? [330, 330, 280, 190][n] * (0.5 + r2() * 0.7) : [70, 60, 40, 20][n] * r2();
+    pts.unshift([x, R.y - h]);
+    if (i % 2) peaks.unshift({ x, y: R.y - h, w: step });
+  }
   const body = land(pts, 1700);
   return (b) => {
     b.fill(body, b.grad([0, R.y - 340], [0, R.y + 240], [[0, R.c[0]], [1, R.c[1]]]));
@@ -123,38 +135,46 @@ export const ridge = (n: number): Draw => {
 };
 
 // 近處的樹
+function tree(b: Brush, box: { x: number; w: number }, x: number, y: number, h: number, c: string) {
+  const w = h * 0.27;
+  if (!hits(box, x - w - 8, x + w + 8)) return;
+  const p = new Path2D();
+  p.moveTo(x, y - h);
+  for (let k = 1; k <= 5; k++) {
+    const yy = y - h + (h * k) / 5;
+    const ww = (w * k) / 5;
+    p.lineTo(x + ww, yy);
+    p.lineTo(x + ww * 0.55, yy - 5);
+  }
+  p.lineTo(x + 5, y + 900);
+  p.lineTo(x - 5, y + 900);
+  for (let k = 5; k >= 1; k--) {
+    const yy = y - h + (h * k) / 5;
+    const ww = (w * k) / 5;
+    p.lineTo(x - ww * 0.55, yy - 5);
+    p.lineTo(x - ww, yy);
+  }
+  p.closePath();
+  b.fill(p, c);
+  b.shade(poly([[x, y - h], [x + w + 4, y + 4], [x, y + 4]]), rgba("#04141b", 0.75), p);
+  b.shade(poly([[x, y - h], [x - w - 4, y + 4], [x - w * 0.3, y + 4]]), rgba("#e2ae7a", 0.32), p);
+}
 export const pines: Draw = (b, box) => {
   const r = rng(77);
-  for (let i = 0; i < 46; i++) {
+  const r2 = rng(78);
+  for (let i = 0; i < 66; i++) {
+    // 後面 20 棵種在前一段路上，比較疏、比較低
+    if (i >= 46) {
+      tree(b, box, -6700 + (i - 46) * 215 + r2() * 120, 420 + r2() * 60, 170 + r2() * 150, mix("#0f2a33", "#1a3d44", r2()));
+      continue;
+    }
     const x = -2300 + i * 102 + r() * 60;
     const gap = smooth(200, 1000, Math.abs(x));
     const h = 170 + r() * 170;
     const y = 500 - gap * 260 + r() * 40;
-    const w = h * 0.27;
-    const c = mix("#0f2a33", "#1a3d44", r());
-    if (!hits(box, x - w - 8, x + w + 8)) continue;
-    const p = new Path2D();
-    p.moveTo(x, y - h);
-    for (let k = 1; k <= 5; k++) {
-      const yy = y - h + (h * k) / 5;
-      const ww = (w * k) / 5;
-      p.lineTo(x + ww, yy);
-      p.lineTo(x + ww * 0.55, yy - 5);
-    }
-    p.lineTo(x + 5, y + 900);
-    p.lineTo(x - 5, y + 900);
-    for (let k = 5; k >= 1; k--) {
-      const yy = y - h + (h * k) / 5;
-      const ww = (w * k) / 5;
-      p.lineTo(x - ww * 0.55, yy - 5);
-      p.lineTo(x - ww, yy);
-    }
-    p.closePath();
-    b.fill(p, c);
-    b.shade(poly([[x, y - h], [x + w + 4, y + 4], [x, y + 4]]), rgba("#04141b", 0.75), p);
-    b.shade(poly([[x, y - h], [x - w - 4, y + 4], [x - w * 0.3, y + 4]]), rgba("#e2ae7a", 0.32), p);
+    tree(b, box, x, y, h, mix("#0f2a33", "#1a3d44", r()));
   }
-  const g = land([[-2600, 220], [-1500, 260], [-700, 400], [0, 530], [700, 400], [1500, 260], [2600, 220]], 1900);
+  const g = land([[-7000, 430], [-5000, 400], [-3400, 420], [-2600, 330], [-1500, 260], [-700, 400], [0, 530], [700, 400], [1500, 260], [2600, 220]], 1900);
   b.fill(g, b.grad([0, 340], [0, 900], [[0, "#12303a"], [1, "#081c24"]]));
   b.shade(g, b.grad([0, 340], [0, 640], [[0, rgba("#5f8a83", 0.5)], [1, rgba("#5f8a83", 0)]]));
 };
@@ -162,12 +182,15 @@ export const pines: Draw = (b, box) => {
 // 海底近處的海帶
 export const kelpFront: Draw = (b, box) => {
   const r = rng(9);
-  const g = land([[-2200, 330], [-1300, 300], [-600, 385], [100, 430], [800, 370], [1500, 290], [2300, 340]], 1700);
-  for (let i = 0; i < 17; i++) {
-    const x = -1500 + i * 190 + r() * 90;
+  const g = land([[-7400, 340], [-6000, 390], [-4600, 340], [-3300, 400], [-2200, 330], [-1300, 300], [-600, 385], [100, 430], [800, 370], [1500, 290], [2300, 340]], 1700);
+  const r2 = rng(91);
+  for (let i = 0; i < 33; i++) {
+    // 後面 16 株在前一段路上
+    const more = i >= 17;
+    const x = more ? -7000 + (i - 17) * 340 + r2() * 200 : -1500 + i * 190 + r() * 90;
     if (Math.abs(x) < 330) continue;
-    const h = 260 + r() * 330;
-    const lean = (r() - 0.5) * 60;
+    const h = more ? 180 + r2() * 260 : 260 + r() * 330;
+    const lean = ((more ? r2() : r()) - 0.5) * 60;
     if (!hits(box, x - 90, x + 90)) continue;
     const leaf = [new Path2D(), new Path2D()];
     for (let k = 0; k < h / 30; k++) {
@@ -191,7 +214,7 @@ export const kelpFront: Draw = (b, box) => {
 
 const HILL1 = poly([[1290, 90], [1360, -300], [1440, -900], [1480, -3200], [3560, -3200], [3585, -800], [3650, -300], [3705, 60], [3790, 330], [3860, 2200], [1290, 2200]]);
 const HILL3 = poly([[12950, 1330], [13180, 1010], [13290, 640], [13400, 280], [13640, -60], [13760, -640], [13900, -3300], [15840, -3300], [15900, -1000], [16010, -470], [16110, -40], [16290, 500], [16500, 1500], [16700, 2400], [12950, 2600]]);
-const HILL5 = poly([[18700, 2600], [18800, 900], [18890, 0], [18960, -330], [19080, -720], [19230, -1300], [19420, -3300], [26000, -3300], [26000, 3600], [18700, 3600]]);
+const HILL5 = poly([[18700, 2600], [18800, 900], [18890, 0], [18960, -330], [19080, -720], [19230, -1300], [19420, -3300], [29000, -3300], [29000, 3600], [18700, 3600]]);
 
 // 岩層露頭
 const WALL_TOP: Pt[] = [[6380, 1500], [6440, 420], [6490, 90], [6540, -150], [6600, -330], [6790, -470], [7060, -520], [7400, -600], [7760, -560], [8120, -640], [8520, -590], [8860, -500], [9160, -430], [9420, -260], [9640, -40], [9860, 190], [10160, 640], [10460, 1000], [10800, 1180], [11300, 1330], [12200, 1900]];
@@ -335,7 +358,7 @@ function beach(b: Brush) {
   const slope = (x: number, y: number): Pt => [x, y];
   const band = (dy: number, amp: number, ph: number) => {
     const p: Pt[] = [];
-    for (let x = 3500; x <= 6700; x += 200) p.push(slope(x, 96 + dy + (x - 4300) * 0.13 + Math.sin(x / 210 + ph) * amp));
+    for (let x = 3500; x <= 6700; x += 200) p.push(slope(x, 96 + dy + (x - 4300) * 0.13 + Math.sin(x / 210 + ph) * amp + Math.max(0, x - 5700) ** 2 / 1500));
     return p;
   };
   const strip = (dy: number, amp: number, ph: number, t: number, c: string) => {
@@ -363,14 +386,17 @@ function beach(b: Brush) {
 
 // 橋墩落在哪裡
 const pierBase = (x: number) => {
+  if (x === 6000) return 236;
   if (x < 6500) return 150 + (x - 4300) * 0.13;
   if (x < 9700) return 210;
   if (x < 13400) return 1215;
   return 1800;
 };
 
-function viaduct(b: Brush, box: { x: number; w: number }) {
-  const zones: [number, number, string, string, string][] = [
+type Zone = [number, number, string, string, string];
+function viaduct(b: Brush, box: { x: number; w: number }, only?: Zone, y?: number, base = 1800) {
+  const railAt = y === undefined ? railY : () => y;
+  const zones: Zone[] = only ? [only] : [
     [3690, 6560, "#647d83", "#4b6269", "#8fa0a2"],
     [6560, 9800, "#66797a", "#465c61", "#94a19c"],
     [9800, 13300, "#3f7385", "#2b5a70", "#6fa0a8"],
@@ -380,26 +406,26 @@ function viaduct(b: Brush, box: { x: number; w: number }) {
     if (!hits(box, x0 - 60, x1 + 60)) return;
     for (let x = Math.ceil(x0 / 300) * 300; x < x1; x += 300) {
       if (!hits(box, x - 60, x + 60)) continue;
-      const y0 = railY(x) + 30;
-      const y1 = pierBase(x);
+      const y0 = railAt(x) + 30;
+      const y1 = y === undefined ? pierBase(x) : base;
       if (y1 < y0 + 30) continue;
       const g = Math.min(12, (y1 - y0) * 0.02);
       b.fill(poly([[x - 16, y0], [x + 16, y0], [x + 18 + g, y1], [x - 18 - g, y1]]), a);
       b.shade(poly([[x + 4, y0], [x + 16, y0], [x + 18 + g, y1], [x + 5, y1]]), rgba(d, 1));
       b.fill(poly([[x + 6, y0], [x + 16, y0], [x + 18 + g, y1], [x + 8, y1]]), rgba(d, 0.7));
       b.shade(poly([[x - 16, y0], [x + 16, y0], [x + 18, y0 + 110], [x - 18, y0 + 110]]), b.grad([0, y0], [0, y0 + 100], [[0, rgba("#14242c", 0.75)], [1, rgba("#14242c", 0)]]));
-      if (x < 6560) {
+      if (y === undefined ? x < 6560 : base < 400) {
         const e = new Path2D();
         e.ellipse(x, y1, 40, 7, 0, 0, 7);
         b.fill(e, "#f3efe0");
       }
-      if (x > 15900) b.shade(poly([[x - 40, y0 + 160], [x + 40, y0 + 160], [x + 40, y1], [x - 40, y1]]), b.grad([0, y0 + 160], [0, y0 + 620], [[0, rgba("#cdb596", 0)], [1, rgba("#cdb596", 0.9)]]));
+      if (y === undefined ? x > 15900 : base === 1800) b.shade(poly([[x - 40, y0 + 160], [x + 40, y0 + 160], [x + 40, y1], [x - 40, y1]]), b.grad([0, y0 + 160], [0, y0 + 620], [[0, rgba("#cdb596", 0)], [1, rgba("#cdb596", 0.9)]]));
     }
     const up: Pt[] = [];
     const s = Math.max(x0, box.x - 60);
     const e = Math.min(x1, box.x + box.w + 60);
-    for (let x = s; x < e; x += 20) up.push([x, railY(x)]);
-    up.push([e, railY(e)]);
+    for (let x = s; x < e; x += 20) up.push([x, railAt(x)]);
+    up.push([e, railAt(e)]);
     if (up.length < 2) return;
     const deck = (o0: number, o1: number, c: string) => {
       const p = new Path2D();
@@ -550,14 +576,14 @@ function mantle(b: Brush, box: { x: number; y: number; w: number; h: number }) {
     }
 }
 
-export const world: Draw = (b, box) => {
+const oldWorld: Draw = (b, box) => {
   // 起站的地面
   if (hits(box, -4000, 1700)) {
     b.fill(land([[-4000, 60], [-2000, 46], [0, 52], [1500, 44], [1700, 60]], 2400), "#0a1129");
     const rail = poly([[-4000, 6], [1300, 6], [1300, 16], [-4000, 16]]);
     b.fill(rail, "#3b4a74");
   }
-  if (hits(box, 3400, 6700)) beach(b);
+  if (hits(box, 3400, 5990)) beach(b);
   if (hits(box, 1200, 3950)) {
     b.fill(HILL1, "#16234a");
     strata(b, box, HILL1, (y, k) => {
@@ -566,7 +592,7 @@ export const world: Draw = (b, box) => {
     }, (x, k) => 46 * Math.sin(x / 260 + k * 0.35) - (x - 2400) * 0.12, "#0a1230");
     b.shade(poly([[3300, -3200], [3900, -3200], [3900, 2200], [3300, 2200]]), b.grad([3340, 0], [3800, 0], [[0, rgba("#dfe0cd", 0)], [1, rgba("#e9dfc4", 0.6)]]), HILL1);
     b.shade(poly([[1200, -3200], [1800, -3200], [1800, 2200], [1200, 2200]]), b.grad([1300, 0], [1750, 0], [[0, rgba("#070d22", 0.9)], [1, rgba("#070d22", 0)]]), HILL1);
-    tunnel(b, 1330, 3700, box, "#0a1024");
+    tunnel(b, 1348, 3672, box, "#0a1024");
   }
   // 海床
   if (hits(box, 9900, 13600)) {
@@ -616,9 +642,9 @@ export const world: Draw = (b, box) => {
       return b.grad([13200, 0], [15800, 0], [[0, p[0]], [1, p[1]]]);
     }, (x, k) => 58 * Math.sin(x / 300 + k * 0.28) - (x - 14800) * 0.2, "#0c2740");
     b.shade(poly([[15600, -3300], [16900, -3300], [16900, 2600], [15600, 2600]]), b.grad([15640, 0], [16200, 0], [[0, rgba("#f0cfa0", 0)], [1, rgba("#f0cfa0", 0.6)]]), HILL3);
-    tunnel(b, 13330, 16080, box, "#0b1a2c");
+    tunnel(b, 13330, 16014, box, "#0b1a2c");
   }
-  if (hits(box, 18600, 26000)) {
+  if (hits(box, 18600, 29000)) {
     b.fill(HILL5, "#2c4a50");
     if (box.y < 760)
       strata(b, box, HILL5, (y, k) => {
@@ -628,13 +654,14 @@ export const world: Draw = (b, box) => {
       }, (x, k) => 52 * Math.sin(x / 340 + k * 0.3) + 24 * Math.sin(x / 120 + k), "#14202c", 104);
     if (box.y + box.h > 520) {
       const moho: Pt[] = [];
-      for (let x = 18600; x <= 26000; x += 200) moho.push([x, 640 + 34 * Math.sin(x / 330)]);
+      for (let x = 18600; x <= 29000; x += 200) moho.push([x, 640 + 34 * Math.sin(x / 330)]);
       const m = land(moho, 3600);
       b.c.save();
       b.c.clip(HILL5);
       b.c.clip(m);
       b.fill(m, b.grad([0, 1200], [0, 2000], [[0, "#120e20"], [1, "#5a2018"]]));
       mantle(b, box);
+      deepRun(b, box);
       b.shade(m, b.grad([0, 620], [0, 860], [[0, rgba("#0d0a1c", 0.85)], [1, rgba("#0d0a1c", 0)]]));
       b.shade(m, b.grad([0, 1300], [0, 2300], [[0, rgba("#ff8a3c", 0)], [1, rgba("#ff8a3c", 0.9)]]));
       const l = new Path2D();
@@ -643,9 +670,59 @@ export const world: Draw = (b, box) => {
       b.c.restore();
     }
     b.shade(poly([[18600, -3300], [19600, -3300], [19600, 3600], [18600, 3600]]), b.grad([18900, 0], [19500, 0], [[0, rgba("#f0cfa0", 0.4)], [1, rgba("#f0cfa0", 0)]]), HILL5);
-    tunnel(b, 18930, 26000, box, "#120d20", 0.6);
+    tunnel(b, 18930, 29000, box, "#120d20", 0.6);
   }
   viaduct(b, box);
+};
+
+// 新的沿線插在舊景中間：先畫新的，舊景兩邊各多蓋 2，接縫才不會透光
+const RUNS: Draw[] = [
+  nightRun,
+  (b, box) => {
+    if (box.x < 720) {
+      b.c.save();
+      b.c.translate(-6000, 0);
+      beach(b);
+      b.c.restore();
+    }
+    coastRun(student)(b, box);
+    viaduct(b, box, [0, 3604, "#647d83", "#4b6269", "#8fa0a2"], 0, 236);
+  },
+  (b, box) => {
+    reefRun(b, box);
+    viaduct(b, box, [0, 3604, "#3f7385", "#2b5a70", "#6fa0a8"], 900, 1250);
+  },
+  (b, box) => {
+    hillRun(b, box);
+    viaduct(b, box, [0, 3604, "#6d7d80", "#465a62", "#a5a79b"], -250);
+  },
+];
+export const world: Draw = (b, box) => {
+  const part = (x0: number, x1: number, off: number, draw: Draw) => {
+    const a = Math.max(x0, box.x);
+    const z = Math.min(x1, box.x + box.w);
+    if (z <= a) return;
+    b.c.save();
+    b.c.beginPath();
+    b.c.rect(a, box.y - 2, z - a, box.h + 4);
+    b.c.clip();
+    b.c.translate(off, 0);
+    draw(b, { x: a - off, y: box.y, w: z - a, h: box.h });
+    b.c.restore();
+  };
+  let off = 0;
+  INSERT.forEach(([at, len], i) => {
+    part(at + off, at + off + len, at + off, RUNS[i]);
+    off += len;
+  });
+  let from = -9e9;
+  off = 0;
+  INSERT.forEach(([at, len]) => {
+    part(from, at + off + 2, off, oldWorld);
+    off += len;
+    from = at + off - 2;
+  });
+  part(from, 9e9, off, oldWorld);
 };
 
 // 月台（在火車前面）

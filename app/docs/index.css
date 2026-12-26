@@ -1,0 +1,140 @@
+/* 學習日常首頁：岩壁。岩石只是底，字和筆記目錄優先 */
+.ds {
+  --page: #f6f1e4;
+  --ink: #1b2036;
+  --rule: #d9cfb8;
+  background: var(--page);
+  color: var(--ink);
+  overflow: clip;
+}
+.dark .ds { --page: #141a30; --ink: #f3ecda; --rule: #333c5c; }
+.ds-top,
+.ds-name,
+.ds-n,
+.ds-when,
+.ds-notes > div,
+.ds-foot { padding-inline: max(20px, calc(50vw - 600px)); }
+
+.ds-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 168px;
+  background: linear-gradient(#a9c3c6, #e9dfc6);
+  color: #17181c;
+}
+.ds-top h1 { margin: 0; font-size: clamp(30px, 4vw, 50px); font-weight: 900; letter-spacing: 0.03em; line-height: 1.2; }
+.ds-train {
+  position: absolute;
+  right: max(20px, calc(50vw - 600px));
+  bottom: 0;
+  width: min(40%, 470px);
+  height: 74px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 28%);
+  mask: linear-gradient(90deg, transparent, #000 28%);
+}
+.ds-when {
+  margin: 0;
+  padding-block: 7px 13px;
+  background: #26304f;
+  color: #efe4c8;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ds-bed { position: relative; scroll-margin-top: 4rem; }
+.ds-bed h2 { margin: 0; font-size: inherit; }
+.ds-bed button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 66px;
+  color: #17181c;
+  text-align: left;
+}
+.ds-bed.is-light button { color: #fbf5e6; }
+.ds-rock,
+.ds-bed button img {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  width: 100%;
+}
+.ds-bed button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--rock);
+}
+.ds-rock { height: 150px; opacity: 0; transition: opacity 0.4s; clip-path: inset(0 0 74px); }
+.ds-rock.is-on { opacity: 1; }
+.ds-bed button img {
+  top: 0;
+  left: auto;
+  right: 0;
+  width: 62%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 45%);
+  mask: linear-gradient(90deg, transparent, #000 45%);
+  transition: opacity 0.35s;
+}
+.ds-bed button:focus-visible img.is-on,
+.ds-bed.is-open button img.is-on { opacity: 1; }
+@media (hover: hover) { .ds-bed button:hover img.is-on { opacity: 1; } }
+.ds-bed button:focus-visible { outline: 3px solid #ee9b3c; outline-offset: -3px; z-index: 2; }
+.ds-name {
+  position: relative;
+  flex: 1;
+  padding-right: 0;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  transition: translate 0.25s;
+}
+@media (hover: hover) { .ds-bed button:hover .ds-name { translate: 10px 0; } }
+.ds-n {
+  position: relative;
+  z-index: 1;
+  padding-left: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ds-n::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5px calc(max(20px, 50vw - 600px) - 10px) -5px -10px;
+  border-radius: 6px;
+  background: var(--rock);
+}
+
+/* 筆記目錄：乾淨、好讀 */
+.ds-notes { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.32s ease, visibility 0.32s; }
+.ds-bed.is-open .ds-notes { grid-template-rows: 1fr; visibility: visible; }
+.ds-notes > div { min-height: 0; overflow: hidden; background: var(--page); }
+.ds-part { padding-block: 20px 4px; }
+.ds-part:last-child { padding-bottom: 44px; }
+.ds-part h3 { margin: 0 0 4px; font-size: 16px; font-weight: 900; }
+.ds-part ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 56px; }
+.ds-part li { break-inside: avoid; border-bottom: 1px solid var(--rule); }
+.ds-part a { display: block; padding: 11px 0; font-size: 17px; font-weight: 500; line-height: 1.5; }
+.ds-part a:hover { text-decoration: underline; text-decoration-color: #ee9b3c; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.ds-part a:focus-visible { outline: 3px solid #ee9b3c; outline-offset: -2px; }
+
+.ds-foot { position: relative; padding-block: 40px 64px; background: var(--page); font-size: 16px; line-height: 1.9; }
+.ds-foot p { margin: 0 0 10px; max-width: 42em; }
+.ds-foot a { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 700px) {
+  .ds-top { height: 128px; align-items: flex-start; padding-top: 20px; }
+  .ds-train { width: 78%; height: 46px; right: 20px; }
+  .ds-bed button { height: 60px; }
+  .ds-rock { clip-path: inset(0 0 80px); }
+  .ds-name { font-size: 20px; }
+  .ds-part ul { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds * { transition: none !important; }
+}

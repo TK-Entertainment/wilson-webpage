@@ -2,7 +2,7 @@
 
 // 首頁第一個畫面：一條鐵路，六個站。捲動就是開車，站名牌就是選單。
 import Link from "next/link";
-import { Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { openPortal, preloadPortal } from "@/components/tarot/portal";
@@ -19,6 +19,11 @@ const STOPS = [
   { name: "研究", en: "Research", cup: "端起飯碗の", href: "/docs/research", unit: "篇", c: "#9c88b6", box: ["飯碗"] },
 ];
 const LAST = STOPS.length - 1;
+// 自動行駛：到站停一下，再花這麼久開到下一站；使用者一動就讓給他，停手一會兒再接著開
+const DWELL = 5500;
+const LEG = 24000;
+const WAIT = 2600;
+const BOARDED = "rail-boarded";
 const km = (a: number, b: number) => `${((STOP_X[b] - STOP_X[a]) / 1000).toFixed(1)} km`;
 
 export default function RailHero({ counts }: { counts: number[] }) {
@@ -33,6 +38,12 @@ export default function RailHero({ counts }: { counts: number[] }) {
   const loudRef = useRef(false);
   const [loud, setLoud] = useState(false);
   const [started, setStarted] = useState(false);
+  // 上車前：月台上還沒有車，等他按按鈕
+  const [gate, setGate] = useState<"off" | "ask" | "wait">("off");
+  const gateRef = useRef(false);
+  const [auto, setAuto] = useState(true);
+  const autoRef = useRef(true);
+  const touched = useRef(0);
 
   // 一站的捲動距離
   const span = () => {
@@ -41,6 +52,9 @@ export default function RailHero({ counts }: { counts: number[] }) {
   };
   const top = () => root.current!.getBoundingClientRect().top + window.scrollY - (stage.current ? parseFloat(getComputedStyle(stage.current).top) || 0 : 0);
   const goTo = (i: number) => {
+    // 跳站要捲一段時間，這段先不要自動行駛
+    touched.current = performance.now() + 2500;
+    if (gateRef.current) void board(false);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: Math.round(top() + span() * i), behavior: calm ? "auto" : "smooth" });
   };
@@ -54,12 +68,24 @@ export default function RailHero({ counts }: { counts: number[] }) {
       if (dead || !cv || !stage.current || !root.current) return;
       const r = new Rail(cv, 0, calm);
       rail.current = r;
+      let seen = true;
+      try {
+        seen = sessionStorage.getItem(BOARDED) === "1";
+      } catch {}
+      if (!calm && !seen && !location.hash && window.scrollY < 40) {
+        r.hold = true;
+        gateRef.current = true;
+        setGate("ask");
+      }
       r.onReady = () => cv.classList.add("is-on");
       let i0 = 0;
       let n0 = true;
       let s0 = false;
       r.onFrame = (u, v, x, speed) => {
         sound.current?.frame(x, speed);
+        // 快到下一站時報站名（往前開才報，一站一次）
+        const nx = Math.floor(u) + 1;
+        if (v > 0 && nx <= LAST && u - nx + 1 > 0.5 && u - nx + 1 < 0.8) announce(nx);
         const i = Math.round(u);
         const n = Math.abs(u - i) < 0.17;
         const s = u > 0.04;
@@ -71,7 +97,10 @@ export default function RailHero({ counts }: { counts: number[] }) {
       };
       const read = () => {
         if (dead || !root.current) return;
-        r.go((window.scrollY - top()) / span());
+        const at = (window.scrollY - top()) / span();
+        // 沒按按鈕就直接往下捲：當作安靜上車
+        if (gateRef.current && at > 0.03) board(false);
+        r.go(at);
         // 還在鐵路上時不顯示「回到頂端」，免得蓋住路線圖
         document.documentElement.classList.toggle("on-rail", root.current.getBoundingClientRect().bottom > innerHeight * 0.7);
       };
@@ -114,6 +143,52 @@ export default function RailHero({ counts }: { counts: number[] }) {
         }
       };
       document.addEventListener("visibilitychange", vis);
+      // 自動行駛
+      let leg: { from: number; to: number; t0: number; ms: number } | null = null;
+      let set = -1;
+      let still = performance.now();
+      const hands = () => {
+        touched.current = performance.now();
+        leg = null;
+      };
+      const drive = window.setInterval(() => {
+        const now = performance.now();
+        const el = root.current;
+        if (!el || document.hidden || !autoRef.current || calm || gateRef.current || r.intro > 0 || !r.ready) return void (leg = null);
+        // 捲軸不在我們剛剛放的位置＝使用者自己捲了
+        if (set >= 0 && Math.abs(window.scrollY - set) > 3) {
+          set = -1;
+          hands();
+        }
+        // 正在看站名牌、按選單、開著視窗，就等他
+        if (stage.current?.querySelector(".rh-sign:hover, .rh-sign :focus-visible, .rh-map :focus-visible") || document.querySelector("[role=dialog]")) hands();
+        if (now - touched.current < WAIT) {
+          leg = null;
+          set = -1;
+          still = now;
+          return;
+        }
+        const y = window.scrollY - top();
+        const at = y / span();
+        if (at < -0.05 || at >= LAST - 0.002) return void (leg = null);
+        if (!leg) {
+          const i = Math.round(at);
+          if (Math.abs(at - i) < 0.03 && now - still < DWELL) return;
+          const to = Math.min(LAST, Math.floor(at + 0.03) + 1);
+          leg = { from: at, to, t0: now, ms: Math.max(4000, LEG * (to - at)) };
+        }
+        const p = Math.min(1, (now - leg.t0) / leg.ms);
+        // 起步和進站慢，中間等速
+        const e = p < 0.15 ? (p * p) / 0.255 : p > 0.85 ? 1 - ((1 - p) * (1 - p)) / 0.255 : (p - 0.075) / 0.85;
+        window.scrollTo({ top: top() + span() * (leg.from + (leg.to - leg.from) * e), behavior: "instant" });
+        set = window.scrollY;
+        if (p >= 1) {
+          leg = null;
+          still = now;
+        }
+      }, 16);
+      const inputs = ["wheel", "touchstart", "touchmove", "pointerdown", "keydown"] as const;
+      inputs.forEach((n) => window.addEventListener(n, hands, { passive: true }));
       const key = (e: KeyboardEvent) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (!root.current || (e.target as HTMLElement).closest?.("input,textarea,select,[role=dialog]")) return;
@@ -125,6 +200,8 @@ export default function RailHero({ counts }: { counts: number[] }) {
       };
       window.addEventListener("keydown", key);
       clean = () => {
+        window.clearInterval(drive);
+        inputs.forEach((n) => window.removeEventListener(n, hands));
         r.destroy();
         void acRef.current?.close();
         acRef.current = null;
@@ -151,10 +228,17 @@ export default function RailHero({ counts }: { counts: number[] }) {
   }, []);
 
   const acRef = useRef<AudioContext | null>(null);
-  const toggle = async () => {
-    const on = !loudRef.current;
+  const clips = useRef<(AudioBuffer | undefined)[]>([]);
+  const said = useRef(new Set<number>());
+  const announce = (n: number) => {
+    if (!loudRef.current || said.current.has(n) || !clips.current[n]) return;
+    said.current.add(n);
+    sound.current?.say(clips.current[n]!);
+  };
+  const setSound = async (on: boolean) => {
     loudRef.current = on;
     setLoud(on);
+    if (!on && !acRef.current) return;
     // 要在手指按下的當下建立，iPhone 才會准
     const first = !acRef.current;
     const ac = (acRef.current ??= new AudioContext());
@@ -162,6 +246,8 @@ export default function RailHero({ counts }: { counts: number[] }) {
     if (first) {
       try {
         const m = await import("./sound");
+        // 廣播一段一段載，沒載到就不報站
+        STOPS.forEach((_, n) => void m.loadRide(ac, `/sounds/rail/say-${n}.mp3`).then((b) => (clips.current[n] = b)).catch(() => {}));
         const ride = await m.loadRide(ac);
         if (acRef.current !== ac) return;
         sound.current = { ac, ...m.wire(ac, ride) };
@@ -177,6 +263,33 @@ export default function RailHero({ counts }: { counts: number[] }) {
       }
     }
     sound.current?.volume(loudRef.current ? 0.55 : 0);
+  };
+  const toggle = () => void setSound(!loudRef.current);
+
+  // 上車：開聲音就先廣播，列車再進站；廣播沒載到也照樣進站
+  const board = async (withSound: boolean) => {
+    if (!gateRef.current) return;
+    try {
+      sessionStorage.setItem(BOARDED, "1");
+    } catch {}
+    const r = rail.current;
+    const go = () => {
+      gateRef.current = false;
+      setGate("off");
+      if (r) r.hold = false;
+    };
+    if (!withSound) return go();
+    setGate("wait");
+    const t0 = performance.now();
+    await setSound(true);
+    while (!clips.current[0] && performance.now() - t0 < 2500) await new Promise((x) => setTimeout(x, 60));
+    announce(0);
+    window.setTimeout(go, clips.current[0] ? 2600 : 0);
+  };
+  const toggleAuto = () => {
+    autoRef.current = !autoRef.current;
+    touched.current = 0;
+    setAuto(autoRef.current);
   };
 
   // 滑鼠左右拖也能開；沒拖動就是點一下（鳥會飛、魚會散、地底會傳出震波）
@@ -276,16 +389,30 @@ export default function RailHero({ counts }: { counts: number[] }) {
             <li className="rh-me" aria-hidden="true" />
           </ol>
         </nav>
-        <button type="button" className={`rh-sound ${loud ? "is-on" : ""}`} onClick={toggle} aria-pressed={loud}>
-          {loud ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-          <span>{loud ? "關聲音" : "開聲音"}</span>
-        </button>
+        <div className="rh-ctl" hidden={gate !== "off"}>
+          <button type="button" className={auto ? "is-on" : ""} onClick={toggleAuto} aria-pressed={auto}>
+            {auto ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+            <span>{auto ? "停下來" : "自動開"}</span>
+          </button>
+          <button type="button" className={`rh-sound ${loud ? "is-on" : ""}`} onClick={toggle} aria-pressed={loud}>
+            {loud ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+            <span>{loud ? "關聲音" : "開聲音"}</span>
+          </button>
+        </div>
+        {gate !== "off" && (
+          <div className="rh-gate">
+            <button type="button" className="rh-go" disabled={gate === "wait"} onClick={() => void board(true)}>
+              {gate === "wait" ? "列車即將進站" : "上車"}
+            </button>
+            {gate === "ask" && <button type="button" className="rh-quiet" onClick={() => void board(false)}>不開聲音，直接上車</button>}
+          </div>
+        )}
         {loud && (
           <a className="rh-credit" href="https://commons.wikimedia.org/wiki/File:JRS_EC_kumoha121-16_takuma-kaiganji_122M_2008118.ogg" target="_blank" rel="noreferrer">
             JR 四國 121 系・錄音 Mitsuki-2368（CC BY-SA 3.0，經剪輯）
           </a>
         )}
-        <p className={`rh-hint ${started ? "is-gone" : ""}`} aria-hidden="true">往下捲，火車就會開</p>
+        <p className={`rh-hint ${started || gate !== "off" ? "is-gone" : ""}`} aria-hidden="true">列車會自己開，也可以往下捲</p>
       </div>
     </section>
   );

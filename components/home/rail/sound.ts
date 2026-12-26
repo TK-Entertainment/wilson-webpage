@@ -1,6 +1,7 @@
 // 火車的聲音：真的錄音（JR 四國 121 系，見 public/sounds/rail/CREDITS.txt），一直循環，
 // 開車慢慢淡入、停車淡出。預設關，按了才開。
 import { clamp, smooth } from "./paint";
+import { toOld } from "./stops";
 
 const RIDE = "/sounds/rail/rail-ride-121-v2.mp3";
 const LOOP = 15.26; // 檔案比一圈多 0.6 秒，從哪裡開始繞都接得起來
@@ -28,9 +29,24 @@ export function wire(ac: BaseAudioContext, ride: AudioBuffer) {
   src.connect(tone).connect(move).connect(out).connect(ac.destination);
   src.start(0, 0.2);
 
+  // 月台廣播：一次只播一段
+  let voice: AudioBufferSourceNode | null = null;
+  const say = (b: AudioBuffer) => {
+    voice?.stop();
+    const v = ac.createBufferSource();
+    v.buffer = b;
+    v.connect(out);
+    v.start();
+    voice = v;
+    v.onended = () => {
+      if (voice === v) voice = null;
+    };
+  };
+
   let s = 0;
   let last = ac.currentTime;
   return {
+    say,
     volume: (v: number) => out.gain.setTargetAtTime(v, ac.currentTime, 0.2),
     // x＝車頭位置，speed＝每秒走多少單位
     frame(x: number, speed: number, t = ac.currentTime) {
@@ -40,7 +56,8 @@ export function wire(ac: BaseAudioContext, ride: AudioBuffer) {
       last = t;
       s += (want - s) * (1 - Math.exp(-dt / (want > s ? 0.5 : 0.9)));
       const e = Math.sqrt(s);
-      const sea = smooth(9900, 10600, x) * (1 - smooth(13100, 13600, x));
+      const o = toOld(x);
+      const sea = smooth(9900, 10600, o) * (1 - smooth(13100, 13600, o));
       move.gain.setTargetAtTime(speed || s > 0.02 ? e * (1 - sea * 0.25) : 0, t, 0.12);
       src.playbackRate.setTargetAtTime(0.82 + e * 0.2, t, 0.25);
       tone.frequency.setTargetAtTime((2400 + e * 4600) * (1 - sea * 0.6), t, 0.2);

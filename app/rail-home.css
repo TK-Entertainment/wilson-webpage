@@ -1,7 +1,7 @@
 /* 首頁第一個畫面：鐵路。畫面在 components/home/rail，這裡只有站名牌和路線圖 */
 .rh {
   position: relative;
-  height: calc(100svh - 4rem + 5 * 115vh);
+  height: calc(100svh - 4rem + 5 * 190vh);
   background: #0b1230;
 }
 .rh-stage {
@@ -237,11 +237,16 @@ a.rh-name:hover strong { background-size: 100% 0.09em; }
   box-shadow: 0 1px 5px rgb(8 14 36 / 0.6);
   pointer-events: none;
 }
-.rh-sound {
+.rh-ctl {
   position: absolute;
   z-index: 3;
   right: 18px;
   bottom: 82px;
+  display: flex;
+  gap: 8px;
+}
+.rh-ctl[hidden] { display: none; }
+.rh-ctl button {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -254,8 +259,37 @@ a.rh-name:hover strong { background-size: 100% 0.09em; }
   font-weight: 900;
   box-shadow: 0 4px 14px rgb(5 10 30 / 0.3);
 }
-.rh-sound svg { width: 20px; height: 20px; }
-.rh-sound:hover, .rh-sound.is-on { background: #ee9b3c; }
+.rh-ctl svg { width: 20px; height: 20px; }
+.rh-ctl button:hover, .rh-sound.is-on { background: #ee9b3c; }
+
+/* 上車前 */
+.rh-gate {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 66%;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.rh-go {
+  min-width: 210px;
+  padding: 17px 40px 19px;
+  border-radius: 14px;
+  background: #ee9b3c;
+  color: #17181c;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 0 #b5661c, 0 16px 34px rgb(3 6 20 / 0.5);
+  transition: translate 0.12s, box-shadow 0.12s, background 0.2s;
+}
+.rh-go:hover { background: #f7ab50; }
+.rh-go:active, .rh-go:disabled { translate: 0 5px; box-shadow: 0 1px 0 #b5661c, 0 6px 16px rgb(3 6 20 / 0.5); }
+.rh-go:disabled { font-size: 22px; }
+.rh-quiet { padding: 9px 12px; color: #dfe4f5; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.rh-quiet:hover { color: #fff; }
 .rh-credit {
   position: absolute;
   z-index: 3;
@@ -290,8 +324,11 @@ a.rh-name:hover strong { background-size: 100% 0.09em; }
   .rh-cup { font-size: 3.1em; }
   .rh-box b { font-size: 2.5em; }
   .rh-map { width: calc(100% - 64px); }
-  .rh-sound { width: 46px; height: 46px; padding: 0; justify-content: center; right: 14px; }
-  .rh-sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rh-ctl { right: 14px; }
+  .rh-hint { bottom: 176px; }
+  .rh-gate { top: 61%; }
+  .rh-ctl button { width: 46px; height: 46px; padding: 0; justify-content: center; }
+  .rh-ctl span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .rh-map button { min-width: 44px; font-size: 12px; }
   .rh-map button span { display: none; }
   .rh-map .is-now span { display: block; }

@@ -1,11 +1,11 @@
 // 把沿線的景、火車、天氣組起來。位置由外面給（0–5，整數＝到站），這裡負責追上去和畫。
 import { type Ctx, type Pt, type Sprite, clamp, mix, noise, rgba, rng, smooth, sprite } from "./paint";
 import * as S from "./scenes";
-import { STOP_X } from "./stops";
+import { STOP_X, toFar, toNew, toOld } from "./stops";
 import { Tiles } from "./tiles";
 import type { LayerName } from "./layers";
 
-const { CAR, SEA, railY } = S;
+const { CAR, SEA, trackY: railY } = S;
 
 type Set = { name: LayerName; p: number; at: number; from: number; to: number };
 
@@ -50,6 +50,7 @@ export class Rail {
   ];
   cars!: { car: [Sprite, Sprite]; head: [Sprite, Sprite] };
   life!: { whale: Sprite; fish: Sprite[]; jelly: Sprite[] };
+  hold = false; // 還沒上車：列車先不進站
   u = 0;
   want = 0;
   v = 0;
@@ -152,10 +153,10 @@ export class Rail {
     this.u += (this.want - this.u) * (1 - Math.exp(-dt * 4.2));
     if (Math.abs(this.want - this.u) < 0.0004) this.u = this.want;
     this.v += ((this.u - before) / Math.max(dt, 0.001) - this.v) * (1 - Math.exp(-dt * 9));
-    if (this.intro > 0) this.intro = Math.max(0, this.intro - dt / 2.6);
+    if (this.intro > 0 && !this.hold) this.intro = Math.max(0, this.intro - dt / 4.6);
     this.draw(t);
     const x = uToX(this.u);
-    this.onFrame?.(this.u, this.v, x + 200, this.intro > 0 && this.intro < 0.96 ? 2400 * this.intro ** 1.4 : (x - uToX(before)) / Math.max(dt, 0.001));
+    this.onFrame?.(this.u, this.v, x + 200, this.intro > 0 && this.intro < 0.96 ? 1700 * this.intro ** 1.4 : (x - uToX(before)) / Math.max(dt, 0.001));
     // 真的跑不動就省掉即時的顆粒（風景本身的顆粒是畫好的，還在）
     if (raw > 24 && raw < 200) this.slowN++;
     else this.slowN = Math.max(0, this.slowN - 0.5);
@@ -182,7 +183,8 @@ export class Rail {
   // 一層的原點在畫面上的位置
   private origin(z: Set, c: { x: number; y: number }) {
     const ax = STOP_X[z.at];
-    return [this.VW / 2 - (c.x - ax) * z.p, this.ay * this.VH - (c.y - railY(ax)) * z.p];
+    const d = z.p < 1 ? toFar(c.x) - toFar(ax) : c.x - ax;
+    return [this.VW / 2 - d * z.p, this.ay * this.VH - (c.y - railY(ax)) * z.p];
   }
   private putSet(z: Set, c: { x: number; y: number }, now: number) {
     const [X, Y] = this.origin(z, c);
@@ -199,7 +201,9 @@ export class Rail {
     const k = this.s * this.dpr;
     const T = now / 1000;
     const c = this.cam();
-    const on = (z: Set) => c.x >= z.from && c.x < z.to;
+    const ox = toOld(c.x);
+    const fx = toFar(c.x);
+    const on = (z: Set) => ox >= z.from && ox < z.to;
     this.tiles.missing = 0;
     const [far1, far2, sea, r0, r1, r2, r3, lamp, plat, kelp, pine] = this.sets;
 
@@ -207,17 +211,17 @@ export class Rail {
     let a = SKY[0];
     let b = SKY[0];
     for (let i = 0; i < SKY.length; i++) {
-      if (SKY[i][0] <= c.x) a = b = SKY[i];
-      if (SKY[i][0] > c.x) { b = SKY[i]; break; }
+      if (SKY[i][0] <= ox) a = b = SKY[i];
+      if (SKY[i][0] > ox) { b = SKY[i]; break; }
     }
-    const f = b[0] > a[0] ? (c.x - a[0]) / (b[0] - a[0]) : 0;
+    const f = b[0] > a[0] ? (ox - a[0]) / (b[0] - a[0]) : 0;
     o.setTransform(k, 0, 0, k, 0, 0);
     const hz = this.ay * VH - 190;
     const g = o.createLinearGradient(0, 0, 0, hz + 60);
     [1, 2, 3].forEach((i) => g.addColorStop([0, 0, 0.62, 1][i], mix(a[i] as string, b[i] as string, f)));
     o.fillStyle = g;
     o.fillRect(0, 0, VW, VH);
-    const night = c.x < 2500;
+    const night = ox < 2500;
     if (night) {
       this.stars.forEach(([x, y], i) => {
         o.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(T * 0.7 + i * 1.7));
@@ -226,9 +230,9 @@ export class Rail {
         o.fillRect(((x * 2400 - c.x * 0.03) % 2400 + 2400) % 2400 - 100, y * hz * 0.95, r, r);
       });
       o.globalAlpha = 1;
-    } else if (c.x < 20500) {
-      const dusk = c.x > 14850;
-      const sx = VW / 2 + (dusk ? 330 - (c.x - 17400) * 0.04 : Math.min(430, VW * 0.3) - (c.x - 5000) * 0.03);
+    } else if (ox < 20500) {
+      const dusk = ox > 14850;
+      const sx = VW / 2 + (dusk ? 330 - (fx - toFar(STOP_X[4])) * 0.04 : Math.min(430, VW * 0.3) - (fx - toFar(STOP_X[1])) * 0.03);
       const sy = this.ay * VH - (dusk ? 560 : 430) + (c.y - (dusk ? -250 : 0)) * -0.05;
       const G = o.createRadialGradient(sx, sy, 60, sx, sy, 520);
       G.addColorStop(0, rgba("#fff0cf", 0.75));
@@ -274,24 +278,26 @@ export class Rail {
     const Y0 = this.ay * VH - c.y;
     const toWorld = () => o.setTransform(k, 0, 0, k, X0 * k, Y0 * k);
     const view = { x: -X0, y: -Y0 };
-    const wet = view.x + VW > 9500 && view.x < 14000 && view.y + VH > SEA - 30;
+    const wet = view.x + VW > toNew(9500) && view.x < toNew(14000) && view.y + VH > SEA - 30;
     const water = new Path2D();
     const front = new Path2D();
     const surf = new Path2D();
     if (wet) {
       toWorld();
       const y = (x: number) => SEA + Math.sin(x / 150 + T * 1.1) * 7 + Math.sin(x / 61 - T * 1.7) * 3;
-      const l = Math.max(9500, view.x - 20);
-      const r = Math.min(14000, view.x + VW + 20);
+      const W0 = toNew(9846);
+      const W1 = toNew(13446);
+      const l = Math.max(toNew(9500), view.x - 20);
+      const r = Math.min(toNew(14000), view.x + VW + 20);
       water.moveTo(l, y(l));
       for (let x = l; x <= r; x += 24) water.lineTo(x, y(x));
       // 蓋在火車前面的水色：只到兩邊的岩壁為止
-      front.moveTo(9846, y(9846));
-      for (let x = 9846; x <= 13446; x += 24) front.lineTo(x, y(x));
-      ([[13446, SEA], [13400, 280], [13290, 640], [13180, 1010], [12950, 1330], [12950, 2600], [10800, 2600], [10800, 1180], [10460, 1000], [10160, 640], [9880, 215]] as Pt[]).forEach((q) => front.lineTo(...q));
+      front.moveTo(W0, y(W0));
+      for (let x = W0; x <= W1; x += 24) front.lineTo(x, y(x));
+      ([[13446, SEA], [13400, 280], [13290, 640], [13180, 1010], [12950, 1330], [12950, 2600], [10800, 2600], [10800, 1180], [10460, 1000], [10160, 640], [9880, 215]] as Pt[]).forEach((q) => front.lineTo(toNew(q[0]), q[1]));
       front.closePath();
-      surf.moveTo(9846, y(9846));
-      for (let x = 9846; x <= 13446; x += 24) surf.lineTo(x, y(x));
+      surf.moveTo(W0, y(W0));
+      for (let x = W0; x <= W1; x += 24) surf.lineTo(x, y(x));
       water.lineTo(r, view.y + VH + 20);
       water.lineTo(l, view.y + VH + 20);
       water.closePath();
@@ -307,7 +313,7 @@ export class Rail {
         o.setTransform(1, 0, 0, 1, 0, 0);
         o.fillStyle = this.film();
         const y0 = Math.max(0, (Y0 + SEA) * k);
-        o.fillRect((X0 + 9500) * k, y0, 4500 * k, this.canvas.height - y0);
+        o.fillRect((X0 + toNew(9500)) * k, y0, (toNew(14000) - toNew(9500)) * k, this.canvas.height - y0);
       }
     }
     toWorld();
@@ -348,18 +354,18 @@ export class Rail {
       const y = railY(x + 40);
       t.want("world", lv, x - this.VW / 2, y - this.ay * this.VH, this.VW, this.VH, now);
       this.sets.forEach((z) => {
-        if (x < z.from || x >= z.to) return;
+        if (toOld(x) < z.from || toOld(x) >= z.to) return;
         const [X, Y] = this.origin(z, { x, y });
         t.want(z.name, lv, -X, -Y, this.VW, this.VH, now);
       });
     };
     const d = this.v < -0.01 ? -1 : 1;
-    look(this.u + 0.1 * d, 0);
-    look(this.u + 0.22 * d, 0);
-    if (!this.coarse) for (let k = 0; k <= 40; k++) look((Math.round(this.u * 8) / 8 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) / 8), 1);
+    look(this.u + 0.07 * d, 0);
+    look(this.u + 0.15 * d, 0);
+    if (!this.coarse) for (let k = 0; k <= 64; k++) look((Math.round(this.u * 8) / 8 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) / 8), 1);
     if (!this.coarse && this.ready && !t.queue.some((q) => q.lv && !t.map.has(q.key))) this.coarse = true;
-    for (const e of [0.34, 0.46]) look(this.u + e * d, 0);
-    look(this.u - 0.1 * d, 0);
+    for (const e of [0.23, 0.32]) look(this.u + e * d, 0);
+    look(this.u - 0.07 * d, 0);
     t.flush(now);
     if (++this.n % 30 === 0) t.sweep(now, 1200);
   }
@@ -369,7 +375,8 @@ export class Rail {
     const { ctx: o } = this;
     const nose = c.x + Math.min(330, this.VW * 0.2) - (this.intro ? 2600 * this.intro ** 2.4 : 0);
     // 夜裡、水裡、隧道裡點燈
-    const lit = (x: number) => {
+    const lit = (X: number) => {
+      const x = toOld(X);
       const day = Math.max(smooth(3560, 3900, x) * (1 - smooth(9900, 11200, x)), smooth(15900, 16300, x) * (1 - smooth(18750, 19100, x)));
       return 1 - day;
     };
@@ -451,13 +458,14 @@ export class Rail {
   private coastLife(c: { x: number; y: number }, T: number) {
     const { ctx: o, VW, VH } = this;
     const k = this.s * this.dpr;
-    const X = VW / 2 - (c.x - 5000) * 0.12;
+    const far = toFar(c.x) - toFar(STOP_X[1]);
+    const X = VW / 2 - far * 0.12;
     const Y = this.ay * VH - c.y * 0.12;
     o.setTransform(k, 0, 0, k, X * k, Y * k);
     o.lineCap = "round";
     o.lineWidth = 3;
     // 海面反光
-    const sx = Math.min(430, VW * 0.3) + (c.x - 5000) * 0.09;
+    const sx = Math.min(430, VW * 0.3) + far * 0.09;
     for (let i = 0; i < 11; i++) {
       const w = (74 - i * 4.4) * (0.72 + 0.28 * Math.sin(T * 1.3 + i * 2.1));
       const q = Math.sin(T * 0.8 + i * 1.7) * 14;
@@ -469,7 +477,7 @@ export class Rail {
     }
     for (let i = 0; i < 34; i++) {
       const y = -166 + (i / 34) ** 1.4 * 560;
-      const x = ((i * 397) % 2200) - 1000 + Math.sin(T * 0.5 + i) * 20;
+      const x = ((i * 397) % 3200) - 1000 + Math.sin(T * 0.5 + i) * 20;
       o.strokeStyle = rgba("#e4ece2", 0.22 + 0.3 * Math.abs(Math.sin(T * 0.6 + i * 2.3)));
       o.beginPath();
       o.moveTo(x, y);
@@ -492,7 +500,7 @@ export class Rail {
     o.clip(water);
     // 光束
     for (let i = 0; i < 9; i++) {
-      const x = 10100 + i * 430 + (c.x - 12000) * 0.45 + Math.sin(T * 0.25 + i) * 40;
+      const x = c.x - 1900 + ((((i * 430 - (c.x - STOP_X[3]) * 0.55) % 3870) + 3870) % 3870) + Math.sin(T * 0.25 + i) * 40;
       const w = 90 + (i % 3) * 70;
       const r = o.createLinearGradient(0, SEA, 0, 1250);
       const a = 0.17 + 0.07 * Math.sin(T * 0.5 + i * 1.9);
@@ -507,13 +515,13 @@ export class Rail {
       o.fill();
     }
     const at = (x: number, y: number, p: number) => {
-      const X = VW / 2 - (c.x - 12000) * p + x;
+      const X = VW / 2 - (c.x - STOP_X[3]) * p + x;
       const Y = this.ay * VH - (c.y - 900) * p + y;
       o.setTransform(k, 0, 0, k, X * k, Y * k);
     };
     // 鯨魚跟著車游
     const side = VW > 1300 ? 1 : 0.62;
-    at((VW > 1300 ? 270 : 40) + Math.sin(T * 0.16) * 60 + (c.x - 12000) * 0.42, (VW > 1300 ? -400 : -400) + Math.sin(T * 0.35) * 16, 0.72);
+    at((VW > 1300 ? 270 : 40) + Math.sin(T * 0.16) * 60 + (c.x - STOP_X[3]) * 0.42, (VW > 1300 ? -400 : -400) + Math.sin(T * 0.35) * 16, 0.72);
     o.rotate(Math.sin(T * 0.35 + 1) * 0.025);
     o.scale(0.94 * side, 0.94 * side);
     this.life.whale.put(o);
@@ -552,7 +560,7 @@ export class Rail {
 
   // 地底：地震波一圈一圈傳出來
   private quake(T: number, now: number, view: { x: number; y: number }) {
-    if (view.x + this.VW < 20300) return;
+    if (view.x + this.VW < STOP_X[5] - 1700) return;
     const { ctx: o } = this;
     const wave = (x: number, y: number, r: number, a: number) => {
       if (a <= 0.01) return;
@@ -567,7 +575,7 @@ export class Rail {
       o.strokeStyle = rgba("#ff7d4a", a * 0.55);
       o.stroke();
     };
-    const hx = 22620;
+    const hx = STOP_X[5] + 620;
     const hy = 1330;
     for (let i = 0; i < 3; i++) {
       const q = (T * 0.13 + i / 3) % 1;
@@ -586,7 +594,7 @@ export class Rail {
   }
 
   private ripples(now: number, c: { x: number; y: number }) {
-    if (c.x < 10800 || c.x > 13600) return;
+    if (toOld(c.x) < 10800 || toOld(c.x) > 13600) return;
     const { ctx: o } = this;
     const k = this.s * this.dpr;
     o.setTransform(k, 0, 0, k, (this.VW / 2 - c.x) * k, (this.ay * this.VH - c.y) * k);

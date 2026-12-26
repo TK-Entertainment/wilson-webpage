@@ -3,22 +3,22 @@ import type { Draw } from "./paint";
 import * as S from "./scenes";
 
 export type Box = { x0: number; y0: number; x1: number; y1: number };
-const far = (y0: number, y1: number): Box => ({ x0: -2600, x1: 2600, y0, y1 });
-const all: Box = { x0: -2600, x1: 24600, y0: -2600, y1: 2600 };
+const far = (y0: number, y1: number, x0 = -2600): Box => ({ x0, x1: 2600, y0, y1 });
+const all: Box = { x0: -2600, x1: 42600, y0: -2600, y1: 2600 };
 
 export const BOX = {
   world: all,
   nightFar: far(-700, 900),
   nightCity: far(-700, 900),
   coastFar: far(-760, 1500),
-  ridge0: far(-1000, 1700),
-  ridge1: far(-1000, 1700),
-  ridge2: far(-1000, 1700),
-  ridge3: far(-1000, 1700),
+  ridge0: far(-1000, 1700, -3400),
+  ridge1: far(-1000, 1700, -3400),
+  ridge2: far(-1000, 1700, -3400),
+  ridge3: far(-1000, 1700, -3400),
   lamps: { ...all, x1: 1300 },
   platform: { ...all, x1: 1300 },
-  kelp: far(-500, 1700),
-  pines: far(-600, 1900),
+  kelp: far(-500, 1700, -7400),
+  pines: far(-600, 1900, -7000),
 } satisfies Record<string, Box>;
 export type LayerName = keyof typeof BOX;
 
