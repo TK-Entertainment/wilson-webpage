@@ -445,7 +445,13 @@ button[aria-label="Scroll to Top"] {
 #tarot-portal .tp-disc {
   position: absolute;
   border-radius: 50%;
-  background: #4cb8b0;
+  /* 瑪瑙一圈圈的紋路，中間是洞 */
+  background: radial-gradient(
+    closest-side,
+    #15122f 82%, #f3ecdc 82.4% 84%, #7584a8 84.2% 84.8%, #dfe3e4 85% 86.4%, #8da0b8 86.6% 87.4%,
+    #efe0c2 87.6% 90%, #b9785a 90.2% 90.8%, #e9cfa0 91% 92.6%, #d9934c 92.8% 95.4%, #8e4a35 95.6% 96.4%,
+    #c97f45 96.6% 98.6%, #3c5553 98.8%
+  );
   will-change: transform;
 }
 #tarot-portal .tp-body {
@@ -461,25 +467,9 @@ button[aria-label="Scroll to Top"] {
   width: min(34vw, 180px);
   aspect-ratio: 3 / 5;
   border-radius: 4.3% / 2.6%;
-  box-shadow: 10px 10px 0 #1c2135;
 }
 #tarot-portal.is-opening .tp-card {
   animation: tp-spin 0.85s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-#tarot-portal.is-closing .tp-card {
-  animation: tp-glitch 0.4s steps(1) both;
-}
-#tarot-portal .tp-line {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-}
-#tarot-portal .tp-ok {
-  color: #d6a53c;
-  opacity: 0;
-}
-#tarot-portal.is-closing .tp-ok {
-  opacity: 1;
 }
 #tarot-portal .tp-stars {
   position: absolute;
@@ -492,7 +482,7 @@ button[aria-label="Scroll to Top"] {
   left: 50%;
   width: 18px;
   aspect-ratio: 1;
-  background: #d6a53c;
+  background: #f0cf8a;
   clip-path: polygon(
     50% 0,
     62% 38%,
@@ -513,13 +503,12 @@ button[aria-label="Scroll to Top"] {
   transform: rotate(var(--a)) translateX(min(42vw, 320px)) scale(1);
 }
 #tarot-portal .tp-stars i:nth-child(3n) {
-  background: #ebe7de;
+  background: #fff6ea;
   width: 12px;
 }
 #tarot-portal .tp-stars i:nth-child(3n + 1) {
-  background: #e2782d;
+  background: #b79bd0;
   width: 14px;
-  clip-path: circle(50%);
 }
 @keyframes tp-spin {
   from {
@@ -529,20 +518,6 @@ button[aria-label="Scroll to Top"] {
 @keyframes tp-burst {
   to {
     transform: rotate(var(--a)) translateX(min(42vw, 320px)) scale(1);
-  }
-}
-@keyframes tp-glitch {
-  0% {
-    filter: drop-shadow(-6px 0 #e2782d) drop-shadow(6px 0 #26304f);
-    clip-path: inset(10% 0 55% 0);
-  }
-  30% {
-    filter: drop-shadow(6px 0 #e2782d) drop-shadow(-6px 0 #26304f);
-    clip-path: inset(60% 0 8% 0);
-  }
-  60% {
-    filter: none;
-    clip-path: none;
   }
 }
 

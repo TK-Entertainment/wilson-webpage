@@ -1,6 +1,6 @@
 // 進出抽牌頁的「穿越」轉場
-// 1. openPortal：紫色圓從點擊位置擴散蓋滿畫面，中央的牌背旋轉放大，然後換頁
-// 2. closePortal：抽牌頁載入後，紫色圓收起，露出牌桌
+// 1. openPortal：晶洞從點擊的地方打開、蓋滿畫面（外圍是瑪瑙的紋路），中央的牌背旋轉放大，然後換頁
+// 2. closePortal：抽牌頁載入後，洞收起來，露出牌
 // 遮罩直接掛在 <body> 上（不歸 React 管），所以換頁時會留著，由新頁面負責收掉
 // 圓用 transform: scale 做（交給顯示卡處理），不用 clip-path，否則每一格都要重算整個畫面而卡頓
 
@@ -16,22 +16,23 @@ export function preloadPortal() {
   const img = new Image();
   img.src = BACK;
   img.decode?.().catch(() => {});
+  const k = innerWidth < innerHeight ? "m" : "d";
+  for (const p of ["wall", "front"]) new Image().src = `/img/tarot-cave/${p}-${k}.webp`;
 }
 
 function build(x: number, y: number) {
   const el = document.createElement("div");
   el.id = ID;
   el.setAttribute("aria-hidden", "true");
-  // 圓的半徑要能蓋住離圓心最遠的角落
+  // 圓的半徑要能蓋住離圓心最遠的角落；外圍 18% 是瑪瑙，所以再放大一點
   const r = Math.ceil(
-    Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)),
+    Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) / 0.82,
   );
   el.innerHTML = `
     <div class="tp-disc" style="left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px"></div>
     <div class="tp-body">
       <div class="tp-stars">${Array.from({ length: 14 }, (_, i) => `<i style="--k:${i}"></i>`).join("")}</div>
       <img class="tp-card" src="${BACK}" alt="" decoding="sync" />
-      <p class="tp-line font-mono-label">&gt; 開啟牌桌 ......<span class="tp-ok"> OK</span></p>
     </div>
   `;
   document.body.appendChild(el);
