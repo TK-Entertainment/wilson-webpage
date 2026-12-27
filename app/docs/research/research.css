@@ -65,6 +65,9 @@
 .rs-notes a small { font-size: 14px; color: var(--soft); white-space: nowrap; }
 .rs-board .rs-with { font-size: 14px; color: var(--soft); }
 .rs :focus-visible { outline: 3px solid #ee9b3c; outline-offset: 3px; }
+.rs-drag input:focus-visible { outline: 0; }
+.rs-drag input:focus-visible::-webkit-slider-thumb { outline: 3px solid #ee9b3c; outline-offset: 2px; }
+.rs-drag input:focus-visible::-moz-range-thumb { outline: 3px solid #ee9b3c; outline-offset: 2px; }
 
 @media (max-width: 860px) {
   .rs-first { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; padding: 20px 0 56px; }

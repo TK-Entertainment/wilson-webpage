@@ -144,7 +144,7 @@ export default function Lab({ children }: { children: ReactNode }) {
             </div>
             <p className="rs-foot">
               地震波是示意的，波速是用 VBRc 的彈性模型算的：純橄欖石、3 GPa（約 100 公里深）。
-              {a !== null && b !== null ? "差這麼多，就是因為岩石參數只差了 3 GPa，所以要先徹底懂正向計算，才能從觀測反推溫度。" : ""}
+              {a !== null && b !== null ? "差這麼多，只因為兩種岩石的 G₀ 差了 3 GPa。所以要先徹底懂正向計算，才能從觀測反推溫度。" : ""}
             </p>
           </section>
         </section>
