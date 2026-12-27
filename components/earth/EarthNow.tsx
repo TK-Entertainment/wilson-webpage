@@ -91,7 +91,7 @@ export default function EarthNow() {
 
   // 重要度只在資料更新時重算（不跟著每秒的時鐘跑）
   const evs = useMemo(
-    () => toEvents(quakes, nat, alerts, updated ?? 0),
+    () => toEvents(quakes, nat, alerts, updated ?? Date.now()),
     [quakes, nat, alerts, updated],
   );
   const byKey = useMemo(() => new Map(evs.map((e) => [e.key, e])), [evs]);

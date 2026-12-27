@@ -570,14 +570,25 @@ export default function Rail({ data }: { data: RailData }) {
           [p[0] - 12, p[1], 0],
           [p[0] + 12, p[1] + fs * 1.3, 1],
           [p[0] - 12, p[1] - fs * 1.3, 0],
+          [p[0] + 12, p[1] - fs * 1.5, 1],
+          [p[0] - 12, p[1] + fs * 1.5, 0],
         ];
         const fits = ([x, , r]: number[]) => (r ? x + w < W - 6 : x - w > 6);
-        const c = cands.find((k) => fits(k) && !hit(k[2] ? [k[0], k[1] - fs * 0.7, k[0] + w, k[1] + fs * 0.7] : [k[0] - w, k[1] - fs * 0.7, k[0], k[1] + fs * 0.7])) ?? cands.find(fits) ?? cands[p[0] < W / 2 ? 0 : 1];
+        // 還是放不下（一站二十幾個名詞）：往上下、左右一格一格找空位
+        const x0 = Math.max(8, Math.min(W - w - 8, p[0] + 12));
+        for (let k = 2; k < 26; k++)
+          for (const sg of [1, -1])
+            for (const x of [x0, Math.max(8, Math.min(W - w - 8, p[0] - 12 - w)), 8, W - w - 8]) {
+              const y = p[1] + sg * k * fs * 0.8;
+              if (y > l.fr.top + 4 && y < H - l.fr.bottom + 10) cands.push([x, y, 1]);
+            }
+        const free = (k: number[]) => !hit(k[2] ? [k[0], k[1] - fs * 0.7, k[0] + w, k[1] + fs * 0.7] : [k[0] - w, k[1] - fs * 0.7, k[0], k[1] + fs * 0.7]);
+        const c = cands.find((k) => fits(k) && free(k)) ?? cands.find(fits) ?? cands[p[0] < W / 2 ? 0 : 1];
         const [x, y, r] = c;
         boxes.push(r ? [x, y - fs * 0.7, x + w, y + fs * 0.7] : [x - w, y - fs * 0.7, x, y + fs * 0.7]);
         boxes.push([p[0] - 6, p[1] - 6, p[0] + 6, p[1] + 6]);
         place[i] = { x, y, right: !!r };
-        l.lbl.push({ b: r ? [p[0] - 14, y - fs, x + w + 8, y + fs] : [x - w - 8, y - fs, p[0] + 14, y + fs], q });
+        l.lbl.push({ b: r ? [x - 6, y - fs * 0.8, x + w + 6, y + fs * 0.8] : [x - w - 6, y - fs * 0.8, x + 6, y + fs * 0.8], q });
       }
       st.terms.forEach((q, i) => {
         const p = P[i];
@@ -589,6 +600,17 @@ export default function Rail({ data }: { data: RailData }) {
         ctx.textAlign = right ? "left" : "right";
         const x = place[i].x * dpr,
           y = place[i].y * dpr;
+        // 名字離星星遠：拉一條細線
+        if (Math.abs(place[i].y - p[1]) > fs * 1.55) {
+          const w = ctx.measureText(txt).width;
+          const near = Math.max(right ? x : x - w, Math.min(right ? x + w : x, p[0] * dpr));
+          ctx.strokeStyle = `rgba(255,226,170,${(isSel || hov ? 0.9 : 0.4) * a0})`;
+          ctx.lineWidth = dpr;
+          ctx.beginPath();
+          ctx.moveTo(p[0] * dpr, p[1] * dpr);
+          ctx.lineTo(near, y + (place[i].y > p[1] ? -1 : 1) * fs * 0.6 * dpr);
+          ctx.stroke();
+        }
         ctx.fillStyle = isSel ? `rgba(255,226,160,${a0})` : l.seen.has(q.id) ? `rgba(255,196,140,${0.95 * a0})` : `rgba(226,234,255,${(hov ? 1 : 0.84) * a0})`;
         ctx.shadowColor = "rgba(0,0,0,.9)";
         ctx.shadowBlur = 6 * dpr;
