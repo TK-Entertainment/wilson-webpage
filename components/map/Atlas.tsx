@@ -1,6 +1,6 @@
 "use client";
 
-// 生活足跡：左邊的地圖固定，右邊的照片往下捲；捲到哪，小火車就沿環島鐵路開到那裡。
+// 生活足跡：地圖鋪滿整頁固定不動，照片浮在上面往下捲；捲到哪，小火車就沿環島鐵路開到那裡。
 // 右邊的內容在伺服器端排好（app/map/page.tsx），這裡只看帶著 data-place 的東西捲到哪。
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Cat, MapData, Pin } from "./chart";
@@ -29,8 +29,10 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
       const been = new Set(pins.map((p) => p.county));
       const at = new Map(pins.map((p) => [p.id, A.project(map, p.county, p.lng, p.lat)]));
       let base = A.bake(map, been, night());
+      let sea = A.sea(night());
       let C = A.palette(night());
-      let [W, H, q] = [0, 0, 1];
+      // 畫布鋪滿整頁，V 是左邊沒被照片蓋住的寬度
+      let [W, H, q, V] = [0, 0, 1, 0];
       let only: Cat | null = null;
       let whole = false;
       let on: Pin | null = null;
@@ -44,7 +46,7 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
       let last = 0;
 
       const goal = () => {
-        const fit = Math.min(W / 640, H / 850);
+        const fit = Math.min(V / 640, H / 850);
         if (!on || whole) return { x: 300, y: 398, z: fit };
         const [x, y] = at.get(on.id)!;
         return { x, y, z: Math.max(fit * 2.3, 1.9) };
@@ -53,7 +55,7 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
         const d = (((to - s) % loop.len) + loop.len) % loop.len;
         return d > loop.len / 2 ? d - loop.len : d;
       };
-      const toScreen = ([x, y]: [number, number]): [number, number] => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2];
+      const toScreen = ([x, y]: [number, number]): [number, number] => [(x - cam.x) * cam.z + V / 2, (y - cam.y) * cam.z + H / 2];
 
       const mark = (p: Pin, x: number, y: number, r: number) => {
         o.beginPath();
@@ -81,7 +83,7 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
         const [x, y] = toScreen(at.get(p.id)!);
         o.font = `900 ${W < 500 ? 15 : 18}px ${getComputedStyle(el!).fontFamily}`;
         const w = o.measureText(p.name).width;
-        const X = Math.min(W - w - 14, Math.max(14, x - w / 2));
+        const X = Math.min(V - w - 14, Math.max(14, x - w / 2));
         const Y = y - 20;
         o.lineJoin = "round";
         o.lineWidth = 6;
@@ -93,11 +95,11 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
       function paint() {
         const z = cam.z;
         o.setTransform(q, 0, 0, q, 0, 0);
-        o.fillStyle = C.sea;
-        o.fillRect(0, 0, W, H);
         o.save();
-        o.translate(W / 2 - cam.x * z, H / 2 - cam.y * z);
+        o.translate(V / 2 - cam.x * z, H / 2 - cam.y * z);
         o.scale(z, z);
+        o.fillStyle = sea;
+        o.fillRect(cam.x - V / 2 / z, cam.y - H / 2 / z, W / z, H / z);
         o.drawImage(base, A.AREA.x, A.AREA.y, A.AREA.w, A.AREA.h);
         if (geoOn) {
           rock.forEach((im, i) => {
@@ -219,6 +221,7 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
         q = Math.min(devicePixelRatio || 1, 2);
         W = c.clientWidth;
         H = c.clientHeight;
+        V = small.matches ? W : el.querySelector<HTMLElement>(".at-list")!.offsetLeft;
         c.width = Math.round(W * q);
         c.height = Math.round(H * q);
         Object.assign(cam, W && !raf ? goal() : {});
@@ -332,6 +335,7 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
       ro.observe(c);
       const theme = new MutationObserver(() => {
         base = A.bake(map, been, night());
+        sea = A.sea(night());
         C = A.palette(night());
         wake();
       });

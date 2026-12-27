@@ -70,13 +70,34 @@ export function nearest(l: Loop, [x, y]: Pt) {
 }
 
 /* ── 底圖 ── */
-const DAY = { sea: "#8fb9bf", deep: "#5d95a3", foam: "#d8e6de", land: "#a9bd9c", been: "#efdfb4", line: "#6f8a74", hill: "#5f9184", dark: "#2c5a58", rail: "#26356a", tie: "#fbf5e6", ink: "#1b2650", halo: "#fbf5e6" };
-const NIGHT = { sea: "#1d2c56", deep: "#131d40", foam: "#40598c", land: "#3d5570", been: "#c9b586", line: "#22335a", hill: "#35566b", dark: "#14284a", rail: "#0f1736", tie: "#e9dfc6", ink: "#fbf5e6", halo: "#131d40" };
+const DAY = { sea: "#8fb9bf", foam: "#d8e6de", land: "#a9bd9c", been: "#efdfb4", line: "#6f8a74", hill: "#5f9184", dark: "#2c5a58", rail: "#26356a", tie: "#fbf5e6", ink: "#1b2650", halo: "#fbf5e6" };
+const NIGHT = { sea: "#1d2c56", foam: "#40598c", land: "#3d5570", been: "#c9b586", line: "#22335a", hill: "#35566b", dark: "#14284a", rail: "#0f1736", tie: "#e9dfc6", ink: "#fbf5e6", halo: "#131d40" };
 export const palette = (night: boolean) => (night ? NIGHT : DAY);
 // 烘的範圍（地圖單位）和解析度
 export const AREA = { x: -280, y: -300, w: 1160, h: 1400, q: 2 };
 
 const RIDGE: [number, number][] = [[121.62, 24.62], [121.42, 24.42], [121.3, 24.18], [121.27, 23.9], [121.12, 23.62], [120.98, 23.36], [120.92, 23.1], [120.82, 22.84], [120.78, 22.6], [120.78, 22.38]];
+
+// 海：一塊可以無限接下去的圖，地圖和照片底下是同一片
+const SEA = 640;
+export function sea(night: boolean) {
+  const C = palette(night);
+  const { q } = AREA;
+  const cv = canvasOf(SEA * q, SEA * q);
+  const g = ctxOf(cv);
+  g.setTransform(q, 0, 0, q, 0, 0);
+  const b = new Brush(g, cv.width, cv.height, q * 0.55, canvasOf(1, 1));
+  b.fill(poly([[0, 0], [SEA, 0], [SEA, SEA], [0, SEA]]), C.sea);
+  const r = rng(12);
+  for (let i = 0; i < 48; i++) {
+    const L = 8 + r() * 20;
+    b.line(new Path2D(`M${4 + r() * (SEA - L - 8)} ${4 + r() * (SEA - 8)}h${L}`), rgba(C.foam, 0.4), 1.3);
+  }
+  b.film(0.8);
+  const p = g.createPattern(cv, "repeat")!;
+  p.setTransform(new DOMMatrix().scale(1 / q));
+  return p;
+}
 
 export function bake(m: MapData, been: Set<string>, night: boolean) {
   const C = palette(night);
@@ -85,9 +106,6 @@ export function bake(m: MapData, been: Set<string>, night: boolean) {
   const g = ctxOf(cv);
   g.setTransform(q, 0, 0, q, -x * q, -y * q);
   const b = new Brush(g, cv.width, cv.height, q * 0.55, canvasOf(1, 1));
-  const all = poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
-  b.fill(all, C.sea);
-  b.shade(all, b.rad([300, 400], 860, [[0.3, rgba(C.deep, 0)], [1, rgba(C.deep, 0.95)]]));
   const land = m.counties.map((c) => ({ ...c, p: new Path2D(c.d) }));
   const island = new Path2D();
   land.forEach((c) => island.addPath(c.p));
@@ -99,14 +117,7 @@ export function bake(m: MapData, been: Set<string>, night: boolean) {
   g.translate(5, 7);
   b.shade(island, rgba(C.dark, 0.6));
   g.restore();
-  // 浪
   const r = rng(12);
-  for (let i = 0; i < 230; i++) {
-    const X = x + r() * w;
-    const Y = y + r() * h;
-    const L = 8 + r() * 20;
-    b.line(new Path2D(`M${X} ${Y}h${L}`), rgba(C.foam, 0.4), 1.3);
-  }
   for (const c of land) {
     b.fill(c.p, been.has(c.name) ? C.been : C.land);
     b.shade(c.p, b.grad([120, 200], [470, 640], [[0, rgba("#ffffff", night ? 0.08 : 0.3)], [0.5, rgba("#ffffff", 0)]]));
