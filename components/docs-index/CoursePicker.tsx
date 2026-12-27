@@ -4,6 +4,7 @@
 // 滑過去右邊換成那科的野外照，點下去地層裂開，底下就是筆記目錄。
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Crossing from "./Crossing";
 import { ROCK } from "./rock";
 
 export type PickCourse = {
@@ -50,8 +51,6 @@ export default function CoursePicker({ terms, note }: { terms: PickTerm[]; note:
       if (dead || !el) return;
       width = el.clientWidth;
       const q = Math.min(devicePixelRatio || 1, 2);
-      const tr = el.querySelector<HTMLCanvasElement>(".ds-train");
-      if (tr) m.paintTrain(tr, q);
       const list = [...el.querySelectorAll<HTMLCanvasElement>(".ds-rock")];
       const w = width;
       const next = () => {
@@ -98,7 +97,7 @@ export default function CoursePicker({ terms, note }: { terms: PickTerm[]; note:
     <main className="ds" ref={root}>
       <header className="ds-top">
         <h1>你要準備哪一科？</h1>
-        <canvas className="ds-train" aria-hidden="true" />
+        <Crossing />
       </header>
       {terms.map((t) => (
         <section className="ds-term" key={t.name} aria-label={t.name}>

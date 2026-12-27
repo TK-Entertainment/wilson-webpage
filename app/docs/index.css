@@ -17,22 +17,27 @@
 
 .ds-top {
   position: relative;
-  display: flex;
-  align-items: center;
-  height: 168px;
-  background: linear-gradient(#a9c3c6, #e9dfc6);
+  height: 252px;
+  padding-top: 30px;
+  overflow: hidden;
+  background: linear-gradient(#a9c3c6, #e9dfc6 82%);
   color: #17181c;
 }
-.ds-top h1 { margin: 0; font-size: clamp(30px, 4vw, 50px); font-weight: 900; letter-spacing: 0.03em; line-height: 1.2; }
-.ds-train {
-  position: absolute;
-  right: max(20px, calc(50vw - 600px));
-  bottom: 0;
-  width: min(40%, 470px);
-  height: 74px;
-  -webkit-mask: linear-gradient(90deg, transparent, #000 28%);
-  mask: linear-gradient(90deg, transparent, #000 28%);
-}
+.ds-top h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(30px, 4vw, 50px); font-weight: 900; letter-spacing: 0.03em; line-height: 1.2; }
+
+/* 平交道：--x 馬路在哪，--rail 鐵軌離底部多高，--k 火車多大 */
+.dc { --x: 0.76; --rail: 34; --k: 0.52; position: absolute; inset: 0; pointer-events: none; }
+.dc-ground { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+.dc-ground.is-on { opacity: 1; }
+.dc-train { position: absolute; left: 0; bottom: calc(var(--rail) * 1px - 2px); visibility: hidden; will-change: transform; }
+.dc-gate { position: absolute; left: calc(var(--x) * 100%); bottom: 3px; width: 212px; translate: -50% 0; }
+.dc-gate svg { display: block; width: 100%; overflow: visible; }
+.dc-arm { transform-box: view-box; transform-origin: 18px 85.5px; transform: rotate(-82deg); transition: transform 1.5s cubic-bezier(0.4, 0, 0.3, 1); }
+.is-shut .dc-arm { transform: none; transition-delay: 0.7s; }
+.dc-l, .dc-r { fill: #5a2a30; }
+.is-shut .dc-l { animation: dc-blink 0.9s steps(1) infinite; }
+.is-shut .dc-r { animation: dc-blink 0.9s steps(1) -0.45s infinite; }
+@keyframes dc-blink { 0% { fill: #ff4f34; filter: drop-shadow(0 0 5px #ff6a48); } 50% { fill: #5a2a30; filter: none; } }
 .ds-when {
   margin: 0;
   padding-block: 7px 13px;
@@ -128,8 +133,9 @@
 .ds-foot a { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 700px) {
-  .ds-top { height: 128px; align-items: flex-start; padding-top: 20px; }
-  .ds-train { width: 78%; height: 46px; right: 20px; }
+  .ds-top { height: 176px; padding-top: 18px; }
+  .dc { --x: 0.7; --rail: 26; --k: 0.36; }
+  .dc-gate { width: 150px; }
   .ds-bed button { height: 60px; }
   .ds-rock { clip-path: inset(0 0 80px); }
   .ds-name { font-size: 20px; }

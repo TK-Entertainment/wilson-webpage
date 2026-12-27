@@ -1,7 +1,6 @@
 // 學習日常：每一科一層岩石。左邊留給字，花紋只在右半邊、壓低對比，不搶筆記。
 // 模組會用到 Path2D，只能在瀏覽器裡載入。
 import { Brush, type Pt, blob, canvasOf, ctxOf, curve, land, mix, poly, rgba, rng } from "@/components/home/rail/paint";
-import { CAR, train } from "@/components/home/rail/scenes";
 import { ROCK } from "./rock";
 
 type P = (b: Brush, w: number, h: number, base: string) => void;
@@ -199,20 +198,4 @@ export function paintBed(id: string, w: number, h: number, q: number) {
   b.film();
   g.restore();
   return c;
-}
-
-// 停在最上面的火車（跟首頁同一列）
-export function paintTrain(c: HTMLCanvasElement, q: number) {
-  const w = c.clientWidth, h = c.clientHeight;
-  if (!w) return;
-  c.width = w * q;
-  c.height = h * q;
-  const g = ctxOf(c);
-  const k = h / 172;
-  const b = new Brush(g, c.width, c.height, q * k, canvasOf(1, 1));
-  for (let i = 0; i * (CAR + 6) < w / k + CAR; i++) {
-    g.setTransform(q * k, 0, 0, q * k, (w - (228 + i * (CAR + 6)) * k) * q, (h - 2) * q);
-    train(i ? "car" : "head", false)(b, { x: 0, y: 0, w: 0, h: 0 });
-  }
-  g.setTransform(1, 0, 0, 1, 0, 0);
 }
