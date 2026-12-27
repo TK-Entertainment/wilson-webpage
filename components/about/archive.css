@@ -31,7 +31,7 @@
 .ax-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 14px 0 8px; font-size: 14px; color: var(--soft); }
 .ax-ctl button:disabled { opacity: 0.5; }
 .ax-player { margin-top: 18px; }
-.ax-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 22px 0; margin: 26px 0 0; padding: 0; list-style: none; }
+.ax-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 22px 0; margin: 40px 0 0; padding: 0; list-style: none; }
 .ax-rack.g-music { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
 .ax-rack button { display: block; width: 100%; text-align: left; }
 .ax-rack span { display: flex; align-items: flex-end; height: 158px; padding: 0 8px; border-bottom: 9px solid #a8764a; box-shadow: 0 5px 0 #6d4527; }
