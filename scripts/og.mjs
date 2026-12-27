@@ -44,24 +44,16 @@ const SECTIONS = {
     color: C.teal,
     ghost: "COFFEE",
   },
-  gallery: {
-    no: "03",
-    label: "來杯果汁の生活影像",
-    latin: "JUICE // GALLERY",
-    description: "來杯果汁，收藏生活裡的照片與影片。",
-    color: C.orange,
-    ghost: "JUICE",
-  },
   map: {
-    no: "04",
-    label: "帶著飲料出門の足跡地圖",
-    latin: "FOOTPRINTS // MAP",
-    description: "去過的地方、生活裡有趣的點，一個一個打卡，把版圖慢慢點亮。",
+    no: "03",
+    label: "來杯果汁の生活足跡",
+    latin: "JUICE // FOOTPRINTS",
+    description: "來杯果汁，看看去過的地方，和在那裡拍的照片。",
     color: C.teal,
     ghost: "MAP",
   },
   about: {
-    no: "06",
+    no: "05",
     label: "關於我",
     latin: "ABOUT // WILSON",
     description: "出生自台中豐原的平凡小孩，內心永遠住著一個 15 歲的小屁孩。",
@@ -448,7 +440,7 @@ async function main() {
         lines: ["威爾森的", "生活札記"],
         accent: 2,
         description:
-          "來杯好茶聊聊日常碎念，來杯咖啡記下學習日常，來杯果汁收藏生活影像。",
+          "來杯好茶聊聊日常碎念，來杯咖啡記下學習日常，來杯果汁收藏生活足跡。",
         footer: "TEA / COFFEE / JUICE",
       },
     ],
@@ -466,8 +458,8 @@ async function main() {
       },
     ]);
   }
-  const push = (section, list) => {
-    const s = SECTIONS[section];
+  const push = (section, list, base = SECTIONS[section]) => {
+    const s = base;
     for (const item of list) {
       if (section === "docs" && item.slug === "") continue; // 學習日常首頁用 docs.png
       jobs.push([
@@ -485,7 +477,7 @@ async function main() {
   };
   push("blog", blog);
   push("docs", docs);
-  push("gallery", gallery);
+  push("gallery", gallery, SECTIONS.map);
 
   const allText = jobs
     .map(([, j]) => `${j.title}${j.description ?? ""}`)

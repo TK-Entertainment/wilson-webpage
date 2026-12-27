@@ -1,4 +1,4 @@
-// 足跡地圖的畫：海、縣市、山、環島鐵路。底圖烘一次，之後每格只搬圖和畫線。
+// 生活足跡的畫：海、縣市、山、環島鐵路。底圖烘一次，之後每格只搬圖和畫線。
 import { Brush, type Pt, canvasOf, ctxOf, poly, rgba, rng } from "@/components/home/rail/paint";
 
 type Proj = { lng0: number; lat1: number; k: number; ox?: number; oy?: number };

@@ -60,7 +60,7 @@ const BlogPreviewPost = defineDocumentType(() => ({
   },
 }));
 
-// 來杯果汁の生活影像：一則一個相簿，照片放在 public/img/gallery/<檔名>/
+// 生活足跡的相簿：一則一個相簿，照片放在 public/img/gallery/<檔名>/
 const Album = defineDocumentType(() => ({
   name: "Album",
   filePathPattern: "gallery/**",
@@ -131,7 +131,7 @@ function rehypeLocalImageSize() {
   };
 }
 
-// 來杯什麼の足跡地圖：一個打卡點一個 yaml（content/places/），縣市依座標自動判斷
+// 來杯果汁の生活足跡：一個打卡點一個 yaml（content/places/），縣市依座標自動判斷
 
 type Ring = number[][];
 function inRing(x: number, y: number, r: Ring) {

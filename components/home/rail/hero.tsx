@@ -1,6 +1,6 @@
 "use client";
 
-// 首頁第一個畫面：一條鐵路，六個站。捲動就是開車，站名牌就是選單。
+// 首頁第一個畫面：一條鐵路，五個站。捲動就是開車，站名牌就是選單。
 import Link from "next/link";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -11,22 +11,28 @@ import { STOP_X } from "./stops";
 import type { Rail } from "./engine";
 import type { RailSound } from "./sound";
 
+// at：停在 STOP_X 的第幾個景。海底（3）沒有站，車會慢慢開過去
 const STOPS = [
-  { name: "生活札記", en: "Wilson's Notes", cup: "威爾森的", href: "", unit: "", c: "#2f9e4f", box: ["台北", "上車"] },
-  { name: "日常碎念", en: "Journal", cup: "來杯好茶の", href: "/blog", unit: "篇", c: "#d6a53c", box: ["茶"] },
-  { name: "學習日常", en: "Course Notes", cup: "來杯咖啡の", href: "/docs", unit: "篇", c: "#4cb8b0", box: ["咖啡"] },
-  { name: "生活影像", en: "Photos", cup: "來杯果汁の", href: "/gallery", unit: "本", c: "#e2782d", box: ["果汁"] },
-  { name: "足跡地圖", en: "Footprints", cup: "帶份甜點の", href: "/map", unit: "處", c: "#8fa878", box: ["甜點"] },
-  { name: "研究", en: "Research", cup: "端起飯碗の", href: "/docs/research", unit: "篇", c: "#9c88b6", box: ["飯碗"] },
+  { at: 0, name: "生活札記", en: "Wilson's Notes", cup: "威爾森的", href: "", unit: "", c: "#2f9e4f", box: ["台北", "上車"] },
+  { at: 1, name: "日常碎念", en: "Journal", cup: "來杯好茶の", href: "/blog", unit: "篇", c: "#d6a53c", box: ["茶"] },
+  { at: 2, name: "學習日常", en: "Course Notes", cup: "來杯咖啡の", href: "/docs", unit: "篇", c: "#4cb8b0", box: ["咖啡"] },
+  { at: 4, name: "生活足跡", en: "Footprints", cup: "來杯果汁の", href: "/map", unit: "處", c: "#e2782d", box: ["果汁"] },
+  { at: 5, name: "研究", en: "Research", cup: "端起飯碗の", href: "/docs/research", unit: "篇", c: "#9c88b6", box: ["飯碗"] },
 ];
 const LAST = STOPS.length - 1;
+// 鐵路全長（以景為單位）
+const END = STOPS[LAST].at;
+const nearest = (u: number) => STOPS.reduce((b, s, i) => (Math.abs(s.at - u) < Math.abs(STOPS[b].at - u) ? i : b), 0);
+const after = (u: number) => STOPS.findIndex((s) => s.at > u);
 // 自動行駛：到站停一下，再花這麼久開到下一站；使用者一動就讓給他，停手一會兒再接著開
 const DWELL = 5500;
 const LEG = 24000;
 const WAIT = 2600;
 const BOARDED = "rail-boarded";
-const CHIME = STOPS.length;
-const km = (a: number, b: number) => `${((STOP_X[b] - STOP_X[a]) / 1000).toFixed(1)} km`;
+// 每一站的廣播
+const SAY = ["say-0", "say-1", "say-2", "say-map", "say-5"];
+const CHIME = SAY.length;
+const km = (a: number, b: number) => `${((STOP_X[STOPS[b].at] - STOP_X[STOPS[a].at]) / 1000).toFixed(1)} km`;
 
 export default function RailHero({ counts }: { counts: number[] }) {
   const router = useRouter();
@@ -47,10 +53,10 @@ export default function RailHero({ counts }: { counts: number[] }) {
   const autoRef = useRef(true);
   const touched = useRef(0);
 
-  // 一站的捲動距離
+  // 一個景的捲動距離
   const span = () => {
     const el = root.current!;
-    return (el.offsetHeight - stage.current!.offsetHeight) / LAST;
+    return (el.offsetHeight - stage.current!.offsetHeight) / END;
   };
   const top = () => root.current!.getBoundingClientRect().top + window.scrollY - (stage.current ? parseFloat(getComputedStyle(stage.current).top) || 0 : 0);
   const goTo = (i: number) => {
@@ -58,7 +64,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
     touched.current = performance.now() + 2500;
     if (gateRef.current) void board(false);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.round(top() + span() * i), behavior: calm ? "auto" : "smooth" });
+    window.scrollTo({ top: Math.round(top() + span() * STOPS[i].at), behavior: calm ? "auto" : "smooth" });
   };
 
   useEffect(() => {
@@ -89,15 +95,16 @@ export default function RailHero({ counts }: { counts: number[] }) {
       r.onFrame = (u, v, x, speed) => {
         sound.current?.frame(x, leaving.current ? 1500 : speed);
         // 快到下一站時報站名（往前開才報，一站一次）
-        const nx = Math.floor(u) + 1;
-        if (v > 0 && nx <= LAST && u - nx + 1 > 0.5 && u - nx + 1 < 0.8) announce(nx);
-        const i = Math.round(u);
-        const n = Math.abs(u - i) < 0.17;
+        const nx = after(u);
+        const left = nx < 0 ? 0 : STOPS[nx].at - u;
+        if (v > 0 && left > 0.2 && left < 0.5) announce(nx);
+        const i = nearest(u);
+        const n = Math.abs(u - STOPS[i].at) < 0.17;
         const s = u > 0.04;
         if (i !== i0) setStop((i0 = i));
         if (n !== n0) setNear((n0 = n));
         if (s !== s0) setStarted((s0 = s));
-        stage.current?.style.setProperty("--u", (u / LAST).toFixed(4));
+        stage.current?.style.setProperty("--u", (u / END).toFixed(4));
         stage.current?.style.setProperty("--sway", `${Math.max(-7, Math.min(7, v * 9)).toFixed(2)}deg`);
       };
       const read = () => {
@@ -175,11 +182,10 @@ export default function RailHero({ counts }: { counts: number[] }) {
         }
         const y = window.scrollY - top();
         const at = y / span();
-        if (at < -0.05 || at >= LAST - 0.002) return void (leg = null);
+        if (at < -0.05 || at >= END - 0.002) return void (leg = null);
         if (!leg) {
-          const i = Math.round(at);
-          if (Math.abs(at - i) < 0.03 && now - still < DWELL) return;
-          const to = Math.min(LAST, Math.floor(at + 0.03) + 1);
+          if (Math.abs(at - STOPS[nearest(at)].at) < 0.03 && now - still < DWELL) return;
+          const to = STOPS[after(at + 0.03)]?.at ?? END;
           leg = { from: at, to, t0: now, ms: Math.max(4000, LEG * (to - at)) };
         }
         const p = Math.min(1, (now - leg.t0) / leg.ms);
@@ -201,7 +207,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
         const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!d) return;
         e.preventDefault();
-        goTo(Math.max(0, Math.min(LAST, Math.round(r.want) + d)));
+        goTo(Math.max(0, Math.min(LAST, nearest(r.want) + d)));
       };
       window.addEventListener("keydown", key);
       clean = () => {
@@ -259,7 +265,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
       try {
         const m = await import("./sound");
         // 廣播一段一段載，沒載到就不報站
-        [...STOPS.map((_, n) => `say-${n}`), "chime-tra"].forEach((f, n) => void m.loadRide(ac, `/sounds/rail/${f}.mp3`).then((b) => (clips.current[n] = b)).catch(() => {}));
+        [...SAY, "chime-tra"].forEach((f, n) => void m.loadRide(ac, `/sounds/rail/${f}.mp3`).then((b) => (clips.current[n] = b)).catch(() => {}));
         const ride = await m.loadRide(ac);
         if (acRef.current !== ac) return;
         sound.current = { ac, ...m.wire(ac, ride) };
@@ -401,7 +407,7 @@ export default function RailHero({ counts }: { counts: number[] }) {
         <nav className="rh-map" aria-label="路線圖">
           <ol>
             {STOPS.map((x, i) => (
-              <li key={x.name} className={i === stop ? "is-now" : ""} style={{ left: `${(i / LAST) * 100}%`, ["--c" as string]: x.c } as CSSProperties}>
+              <li key={x.name} className={i === stop ? "is-now" : ""} style={{ left: `${(x.at / END) * 100}%`, ["--c" as string]: x.c } as CSSProperties}>
                 <button type="button" onClick={() => goTo(i)} aria-current={i === stop ? "step" : undefined}>
                   <i />
                   <span>{x.name}</span>

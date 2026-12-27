@@ -38,7 +38,7 @@ export function GET() {
       description: album.description,
       date: album.date,
       categories: [
-        "來杯果汁の生活影像",
+        "來杯果汁の生活足跡",
         ...(album.location ? [album.location] : []),
       ],
     })),

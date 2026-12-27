@@ -120,9 +120,8 @@ const LIKES = ["畫畫", "烹飪", "看劇", "看電影", "收藏書"];
 const SECTIONS = [
   { href: "/blog", no: "01", label: "日常碎念", c: "var(--gold)" },
   { href: "/docs", no: "02", label: "學習日常", c: "var(--teal)" },
-  { href: "/gallery", no: "03", label: "生活影像", c: "var(--orange)" },
-  { href: "/map", no: "04", label: "足跡地圖", c: "var(--sage)" },
-  { href: "/docs/research", no: "05", label: "研究", c: "var(--plum)" },
+  { href: "/map", no: "03", label: "生活足跡", c: "var(--sage)" },
+  { href: "/docs/research", no: "04", label: "研究", c: "var(--plum)" },
 ];
 
 function Label({ children }: { children: string }) {
@@ -136,7 +135,7 @@ function Label({ children }: { children: string }) {
 export default function AboutPage() {
   return (
     <main className="px-6 py-10 md:px-12">
-      <PageHeader code="[06] 來杯什麼都好の" title="關於我" en="ABOUT" color="var(--rose)" />
+      <PageHeader code="[05] 來杯什麼都好の" title="關於我" en="ABOUT" color="var(--rose)" />
 
       <p className="max-w-3xl text-2xl font-black leading-relaxed md:text-3xl">
         出生自台中豐原的平凡小孩，

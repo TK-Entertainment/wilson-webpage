@@ -1,6 +1,6 @@
 "use client";
 
-// 足跡和影像：左邊的地圖固定，右邊的照片往下捲；捲到哪，小火車就沿環島鐵路開到那裡。
+// 生活足跡：左邊的地圖固定，右邊的照片往下捲；捲到哪，小火車就沿環島鐵路開到那裡。
 // 右邊的內容在伺服器端排好（app/map/page.tsx），這裡只看帶著 data-place 的東西捲到哪。
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Cat, MapData, Pin } from "./chart";
@@ -357,7 +357,7 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
 
   return (
     <main className="at" ref={root}>
-      <section className="at-map" aria-label="臺灣足跡地圖">
+      <section className="at-map" aria-label="臺灣地圖">
         <canvas ref={cv} role="img" aria-label="臺灣地圖，標出去過的地方和環島鐵路" />
         <div className="at-tools">
           <button type="button" aria-pressed={whole} onClick={() => (setWhole(!whole), api.current?.whole(!whole))}>

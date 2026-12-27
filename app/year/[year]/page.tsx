@@ -154,7 +154,7 @@ export default async function YearPage({
           <p className="yr-note">這一年還沒有打卡紀錄。</p>
         )}
         <p className="yr-note">
-          <Link href="/map" className="yr-link">到足跡地圖看看 →</Link>
+          <Link href="/map" className="yr-link">到生活足跡看看 →</Link>
         </p>
       </section>
 

@@ -13,8 +13,7 @@
 | --- | --- | --- |
 | 來杯好茶の日常碎念 | `/blog` | `content/blog/*.mdx` |
 | 來杯咖啡の學習日常 | `/docs` | `content/docs/**` |
-| 來杯果汁の生活影像 | `/gallery` | `content/gallery/*.mdx`（另有依月份自動產生的打卡相簿） |
-| 帶著飲料出門の足跡地圖 | `/map` | `content/places/*.yaml`、`*.json` |
+| 來杯果汁の生活足跡 | `/map` | `content/places/*.yaml`、`*.json`；相簿在 `content/gallery/*.mdx`（`/gallery/<檔名>`，另有依月份自動產生的打卡相簿） |
 | 喝完茶の來抽一張牌（彩蛋） | `/tarot` | `utils/tarot.ts`、`utils/tarotMinor.ts` |
 
 網站首頁的羅盤是抽牌頁的入口；抽牌頁沒有出現在導覽列。
@@ -42,7 +41,7 @@ outsideLink:
 - 封面圖放在 `public/img/<檔名>/cover.png`，資料夾名稱要和 `.mdx` 檔名相同；不需要封面就把 `image:` 留空
 - 標籤要出現在「主題板」，必須先在 `utils/tagsicon.ts` 登記（`iconList.set("板名", 圖示)`）
 
-### 生活影像（`content/gallery/`）
+### 生活足跡的相簿（`content/gallery/`）
 
 一則一個相簿。新增 `.mdx` 檔，檔名就是網址（例如 `2026-10-kenting.mdx` → `/gallery/2026-10-kenting`），
 照片和影片放在 `public/img/gallery/<檔名>/`：
@@ -108,7 +107,7 @@ description: 一句話簡介
 ---
 ```
 
-筆記（以及日常碎念、生活影像）都可以寫 LaTeX 數學公式：行內用 `$...$`，獨立一行的區塊用 `$$...$$`：
+筆記（以及日常碎念、生活足跡）都可以寫 LaTeX 數學公式：行內用 `$...$`，獨立一行的區塊用 `$$...$$`：
 
 ```mdx
 理想氣體方程式 $PV = nRT$ 可以寫在句子裡。
@@ -121,7 +120,7 @@ $$
 - 公式太長時會在框內左右捲動，不會撐開整頁
 - 公式裡的 `{`、`}` 不會被當成 MDX 語法；但公式「以外」的文字若要寫大括號，仍要寫成 `\{`、`\}`
 
-### 足跡地圖（`content/places/`）
+### 生活足跡的打卡點（`content/places/`）
 
 一個打卡點一個檔案，縣市會依座標自動判斷，完整格式見 [`content/places/README.md`](content/places/README.md)：
 
@@ -136,8 +135,8 @@ album: 相簿檔名（選填）
 youtube: https://youtu.be/…（選填）
 ```
 
-照片和短片放在 `public/img/places/<檔名>/`（`1.jpg`、`2.jpg`、`video.mp4`），會自動出現在地圖卡片、
-「生活影像」的月份打卡相簿（`/gallery/checkins-2026-10`），以及首頁的照片輪播。
+照片和短片放在 `public/img/places/<檔名>/`（`1.jpg`、`2.jpg`、`video.mp4`），會自動出現在生活足跡頁、
+月份打卡相簿（`/gallery/checkins-2026-10`），以及首頁的照片輪播。
 
 #### 用 iPhone 捷徑即時打卡
 
@@ -183,7 +182,7 @@ export const commentsConfig = {
 
 ### RSS 訂閱
 
-網址是 `/rss.xml`，會列出所有日常碎念與生活影像（新到舊），建置時產生成靜態檔案。
+網址是 `/rss.xml`，會列出所有日常碎念與生活足跡（新到舊），建置時產生成靜態檔案。
 
 ## 專案原理
 

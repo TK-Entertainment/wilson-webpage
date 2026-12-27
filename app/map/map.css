@@ -1,4 +1,4 @@
-/* 足跡與影像：左邊地圖固定，右邊照片往下捲 */
+/* 生活足跡：左邊地圖固定，右邊照片往下捲 */
 .container:has(> .at) { max-width: none; padding: 0; }
 .at { --page: #f3ecdb; --ink: #1b2650; --soft: #5a5f78; --rule: rgb(27 38 80 / 0.18); --board: #fdfaf1; --foot: #dcdfe4; display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); background: var(--page); color: var(--ink); }
 .dark .at { --page: #141b38; --ink: #f8f0dc; --soft: #b7c0dc; --rule: rgb(248 240 220 / 0.2); }

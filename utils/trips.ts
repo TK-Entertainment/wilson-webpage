@@ -2,7 +2,7 @@ import { allAlbums, allPlaces } from "contentlayer/generated";
 import photoData from "@/components/gallery/photoData.json";
 import { placeName, sameTrip, tripTitle } from "@/utils/checkinAlbums";
 
-// 生活影像：把打卡照片和手動相簿整理成一趟一趟（日期連著、寫的話一樣就算同一趟）
+// 生活足跡：把打卡照片和手動相簿整理成一趟一趟（日期連著、寫的話一樣就算同一趟）
 
 export type Shot = {
   kind: "photo" | "video" | "youtube";

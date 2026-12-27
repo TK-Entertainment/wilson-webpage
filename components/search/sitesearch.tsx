@@ -31,7 +31,7 @@ const SECTION_META: Record<
     accent: "bg-[var(--teal)] text-bh-ink",
   },
   gallery: {
-    label: "生活影像",
+    label: "生活足跡",
     shape: "h-3 w-3 bg-[var(--orange)]",
     accent: "bg-[var(--orange)] text-bh-ink",
   },
@@ -299,7 +299,7 @@ export default function SiteSearch() {
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {query.trim() === "" ? (
             <div className="px-4 py-6 font-mono-label text-sm text-muted-foreground">
-              <p>&gt; 輸入關鍵字，搜尋日常碎念、學習日常與生活影像</p>
+              <p>&gt; 輸入關鍵字，搜尋日常碎念、學習日常與生活足跡</p>
               <ul className="mt-4 flex flex-wrap gap-4" aria-hidden="true">
                 {(Object.keys(SECTION_META) as SearchSection[]).map((k) => (
                   <li key={k} className="flex items-center gap-2">

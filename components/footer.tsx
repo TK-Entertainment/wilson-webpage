@@ -4,10 +4,9 @@ import Logo from "@/components/logo";
 const sections = [
   { href: "/blog", no: "01", label: "日常碎念", c: "var(--gold)" },
   { href: "/docs", no: "02", label: "學習日常", c: "var(--teal)" },
-  { href: "/gallery", no: "03", label: "生活影像", c: "var(--orange)" },
-  { href: "/map", no: "04", label: "足跡地圖", c: "var(--sage)" },
-  { href: "/docs/research", no: "05", label: "研究", c: "var(--plum)" },
-  { href: "/about", no: "06", label: "關於我", c: "var(--rose)" },
+  { href: "/map", no: "03", label: "生活足跡", c: "var(--sage)" },
+  { href: "/docs/research", no: "04", label: "研究", c: "var(--plum)" },
+  { href: "/about", no: "05", label: "關於我", c: "var(--rose)" },
 ];
 
 export default function Footer() {

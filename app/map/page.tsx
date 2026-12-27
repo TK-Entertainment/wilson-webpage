@@ -12,8 +12,8 @@ import { getTrips, type Shot, type Trip } from "@/utils/trips";
 import "./map.css";
 
 export const metadata: Metadata = pageMetadata({
-  title: "威爾森的生活札記 | 帶著飲料出門の足跡地圖",
-  description: "去過的地方、生活裡有趣的點，一個一個打卡，把台灣的版圖慢慢點亮。",
+  title: "威爾森的生活札記 | 來杯果汁の生活足跡",
+  description: "來杯果汁，看看去過的地方，和在那裡拍的照片。",
   path: "/map",
   image: "map",
 });
@@ -59,7 +59,7 @@ export default function MapPage() {
   return (
     <Atlas pins={pins} map={mapData as unknown as MapData}>
       <header className="at-head">
-        <h1>足跡與影像</h1>
+        <h1>生活足跡</h1>
         <p>
           去過 {counties} 個縣市、{pins.length} 個地方。往下捲，火車會開到拍照的地方。
         </p>

@@ -48,11 +48,13 @@ const config = {
       "interior-5-core": "core",
       "interior-6-las": "lithosphere-asthenosphere",
     };
-    return Object.entries(moved).map(([from, to]) => ({
+    // 2026-12-27：生活影像併進生活足跡（相簿子頁 /gallery/<檔名> 不動）
+    const gallery = { source: "/gallery", destination: "/map", permanent: true };
+    return [gallery, ...Object.entries(moved).map(([from, to]) => ({
       source: `/docs/geophysics/${from}`,
       destination: `/docs/earth-interior/${to}`,
       permanent: true,
-    }));
+    }))];
   },
 };
 

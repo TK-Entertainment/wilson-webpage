@@ -21,7 +21,7 @@ export const dynamicParams = false;
 export function generateStaticParams(): { slug: string }[] {
   const params = [
     ...allAlbums.map((album) => ({ slug: album.slug })),
-    // 足跡地圖打卡照片自動整理的月份相簿
+    // 生活足跡打卡照片自動整理的月份相簿
     ...getCheckinAlbums().map((album) => ({ slug: album.slug })),
   ];
 
@@ -39,9 +39,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (checkin) {
     return pageMetadata({
       title: `威爾森的生活札記 | ${checkin.title}`,
-      description: `${checkin.month.replace("-", " 年 ")} 月在足跡地圖打卡的 ${checkin.photos.length} 張照片：${checkin.counties.join("、")}。`,
+      description: `${checkin.month.replace("-", " 年 ")} 月在生活足跡打卡的 ${checkin.photos.length} 張照片：${checkin.counties.join("、")}。`,
       path: `/gallery/${checkin.slug}`,
-      image: "gallery",
+      image: "map",
       type: "article",
       publishedTime: checkin.date,
     });
@@ -49,10 +49,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const album = allAlbums.find((album) => album.slug == params.slug);
 
   return pageMetadata({
-    title: `威爾森的生活札記 | ${album?.title ?? "生活影像"}`,
+    title: `威爾森的生活札記 | ${album?.title ?? "生活足跡"}`,
     description: album?.description,
     path: `/gallery/${params.slug}`,
-    image: album ? `gallery/${album.slug}` : "gallery",
+    image: album ? `gallery/${album.slug}` : "map",
     type: "article",
     publishedTime: album?.date,
   });
@@ -73,10 +73,10 @@ export default async function AlbumPage(props: Props) {
       <div className="mx-auto max-w-4xl px-2 pt-4 md:px-12 md:pt-8">
         <header className="nd-not-prose mb-8 border-b-4 border-foreground pb-8 md:pt-8 pt-4">
           <Link
-            href="/gallery"
+            href="/map"
             className="font-mono-label text-sm font-bold hover:text-bh-red"
           >
-            ← 回到生活影像
+            ← 回到生活足跡
           </Link>
           <p className="mt-4 font-mono-label text-sm font-bold text-bh-blue dark:text-bh-yellow">
             {formatDate(album.date)}
@@ -100,17 +100,17 @@ export default async function AlbumPage(props: Props) {
   );
 }
 
-// 打卡相簿：足跡地圖上有照片的打卡點，依月份整理
+// 打卡相簿：生活足跡上有照片的打卡點，依月份整理
 function CheckinAlbumPage({ album }: { album: CheckinAlbum }) {
   return (
     <MDXContent>
       <div className="mx-auto max-w-4xl px-2 pt-4 md:px-12 md:pt-8">
         <header className="nd-not-prose mb-8 border-b-4 border-foreground pb-8 md:pt-8 pt-4">
           <Link
-            href="/gallery"
+            href="/map"
             className="font-mono-label text-sm font-bold hover:text-bh-red"
           >
-            ← 回到生活影像
+            ← 回到生活足跡
           </Link>
           <p className="mt-4 font-mono-label text-sm font-bold text-bh-blue dark:text-bh-yellow">
             CHECK-IN {"//"} {album.photos.length} 則 {"//"}{" "}
@@ -122,7 +122,7 @@ function CheckinAlbumPage({ album }: { album: CheckinAlbum }) {
           <p className="mt-4 text-lg font-medium leading-relaxed">
             這個月在
             <Link href="/map" className="mx-1 underline decoration-2 underline-offset-4 hover:text-bh-red">
-              足跡地圖
+              生活足跡
             </Link>
             打卡時拍的照片。
           </p>

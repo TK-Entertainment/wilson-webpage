@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const siteUrl = "https://wilson.trygong.uk";
 export const siteName = "威爾森的生活札記";
 export const siteDescription =
-  "來杯好茶聊聊日常碎念，來杯咖啡記下學習日常，來杯果汁收藏生活影像。";
+  "來杯好茶聊聊日常碎念，來杯咖啡記下學習日常，來杯果汁收藏生活足跡。";
 
 // 每個頁面都帶上 RSS 連結（子頁面設定 alternates 會整個覆蓋父層，所以統一在這裡加）
 export const rssAlternate = {

@@ -32,14 +32,12 @@ export default function Home({
   posts,
   albums,
   postCount,
-  albumCount,
   activity,
 }: {
   counts: number[];
   posts: HomePost[];
   albums: HomeAlbum[];
   postCount: number;
-  albumCount: number;
   activity: HomeActivity[];
 }) {
   return (
@@ -94,9 +92,9 @@ export default function Home({
         <div>
           <div className="hm-head">
             <i aria-hidden="true" />
-            <h2>最新影像</h2>
-            <Link href="/gallery" className="font-mono-label">
-              ALL({albumCount}) →
+            <h2>最新照片</h2>
+            <Link href="/map" className="font-mono-label">
+              生活足跡 →
             </Link>
           </div>
           <div className="hm-photos">

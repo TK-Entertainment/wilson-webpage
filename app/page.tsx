@@ -139,7 +139,6 @@ export default function HomePage() {
   const counts = [
     allBlogs.length,
     allDocs.length - research,
-    allAlbums.length + checkinAlbums.length,
     allPlaces.length,
     research,
   ];
@@ -152,7 +151,6 @@ export default function HomePage() {
         albums={albums}
         activity={activity}
         postCount={allBlogs.length}
-        albumCount={allAlbums.length + checkinAlbums.length}
       />
     </main>
   );
