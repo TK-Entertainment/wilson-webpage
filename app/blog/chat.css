@@ -153,8 +153,8 @@
 .bx-sound svg { width: 20px; height: 20px; }
 .bx-credit {
   position: absolute;
-  left: calc(10% + 54px);
-  top: calc(72% - 48px);
+  left: 10%;
+  top: calc(72% - 88px);
   padding: 3px 9px;
   border-radius: 6px;
   background: rgb(10 14 32 / 0.62);
