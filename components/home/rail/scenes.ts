@@ -1,4 +1,5 @@
 // 沿線的景。座標：x 往右、y 往下，鐵軌在起站是 y=0。每個 Draw 只負責畫，切塊和捲動由 engine 處理。
+import { G, OPTIC, grain } from "./grains";
 import { Brush, type Ctx, type Draw, type Pt, blob, curve, land, mix, poly, rgba, rng, smooth } from "./paint";
 
 import { INSERT, toOld } from "./stops";
@@ -501,55 +502,16 @@ function strata(b: Brush, box: { x: number; y: number; w: number; h: number }, b
 }
 
 // 地函：橄欖岩的薄片，一顆一顆的晶體在正交偏光下的干涉色
-const OPTIC = ["#2f7f9d", "#c95f86", "#e0b04a", "#4d9a76", "#7a5fae", "#d8854a", "#93a94f", "#38588f", "#b98fb0", "#e6cf86", "#59646f", "#3a3b52"];
 function mantle(b: Brush, box: { x: number; y: number; w: number; h: number }) {
-  const G = 132;
-  const seed = (i: number, j: number): Pt => {
-    const r = rng(i * 7919 + j * 104729 + 5);
-    return [(i + 0.08 + r() * 0.84) * G, (j + 0.08 + r() * 0.84) * G];
-  };
   const i0 = Math.floor(box.x / G) - 1;
   const i1 = Math.ceil((box.x + box.w) / G) + 1;
   const j0 = Math.max(3, Math.floor(box.y / G) - 1);
   const j1 = Math.ceil((box.y + box.h) / G) + 1;
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++) {
-      const o = seed(i, j);
-      let c: Pt[] = [[o[0] - 300, o[1] - 300], [o[0] + 300, o[1] - 300], [o[0] + 300, o[1] + 300], [o[0] - 300, o[1] + 300]];
-      for (let v = -2; v <= 2; v++)
-        for (let u = -2; u <= 2; u++) {
-          if (!u && !v) continue;
-          const q = seed(i + u, j + v);
-          const nx = q[0] - o[0];
-          const ny = q[1] - o[1];
-          const m = (q[0] ** 2 + q[1] ** 2 - o[0] ** 2 - o[1] ** 2) / 2;
-          const next: Pt[] = [];
-          c.forEach((a, k) => {
-            const z = c[(k + 1) % c.length];
-            const da = a[0] * nx + a[1] * ny - m;
-            const dz = z[0] * nx + z[1] * ny - m;
-            if (da <= 0) next.push(a);
-            if (da < 0 !== dz < 0) {
-              const t = da / (da - dz);
-              next.push([a[0] + (z[0] - a[0]) * t, a[1] + (z[1] - a[1]) * t]);
-            }
-          });
-          c = next;
-        }
-      if (c.length < 3) continue;
-      // 縮一點、角磨圓
-      const p = new Path2D();
-      const s = c.map(([x, y]): Pt => [o[0] + (x - o[0]) * 0.965, o[1] + (y - o[1]) * 0.965]);
-      s.forEach((a, k) => {
-        const z = s[(k + 1) % s.length];
-        const w = s[(k + 2) % s.length];
-        const A: Pt = [a[0] + (z[0] - a[0]) * 0.82, a[1] + (z[1] - a[1]) * 0.82];
-        const B: Pt = [z[0] + (w[0] - z[0]) * 0.18, z[1] + (w[1] - z[1]) * 0.18];
-        if (k) p.lineTo(...A);
-        else p.moveTo(...A);
-        p.quadraticCurveTo(...z, ...B);
-      });
-      p.closePath();
+      const g = grain(i, j);
+      if (!g) continue;
+      const { o, s, p } = g;
       const r = rng(i * 31 + j * 1777);
       const y = o[1];
       const hot = smooth(1250, 2000, y);

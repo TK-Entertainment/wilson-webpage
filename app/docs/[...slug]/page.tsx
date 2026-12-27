@@ -83,7 +83,8 @@ export const dynamicParams = false;
 
 export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
   const params = allDocs
-    .filter((page) => page.slug !== "")
+    // 研究首頁有自己的頁面（app/docs/research）
+    .filter((page) => page.slug !== "" && page.slug !== "research")
     .map((page) => ({
       slug: page.slug.split("/"),
     }));
