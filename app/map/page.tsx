@@ -4,6 +4,7 @@ import { allAlbums, allBlogs, allPlaces } from "contentlayer/generated";
 import { Burst } from "@/components/gallery/Shots";
 import { Zoomable } from "@/components/lightbox";
 import Atlas from "@/components/map/Atlas";
+import { Scrap } from "@/components/map/Scrap";
 import type { Cat, MapData } from "@/components/map/chart";
 import mapData from "@/data/map/taiwan-map.json";
 import { placeName } from "@/utils/checkinAlbums";
@@ -61,11 +62,13 @@ export default function MapPage() {
       <header className="at-head">
         <h1>生活足跡</h1>
         <p>
-          去過 {counties} 個縣市、{pins.length} 個地方。往下捲，火車會開到拍照的地方。
+          去過 {counties} 個縣市、{pins.length} 個地方。往下捲，火車會開到拍照的地方。<span className="at-mouse">照片可以拿起來挪。</span>
         </p>
       </header>
       <Zoomable>
-        {trips.map((t) => (
+        {trips.map((t) => {
+          const all = t.rows.flat();
+          return (
           <section key={t.key} className={`at-stop c-${t.cat}`} data-cat={t.cat}>
             <div className="at-sign" data-place={t.places[0].id}>
               <h2>{t.title}</h2>
@@ -89,17 +92,16 @@ export default function MapPage() {
               {t.rows.map((row, i) => (
                 <div className="at-row" key={i}>
                   {row.map((s) => (
-                    <figure key={s.srcs[0]} data-place={s.placeId} style={{ ["--ar" as string]: s.ar.toFixed(4) }}>
-                      <span className="at-media">
-                        <Media shot={s} />
-                      </span>
-                    </figure>
+                    <Scrap key={s.srcs[0]} shot={s} i={all.indexOf(s)} cat={t.cat}>
+                      <Media shot={s} />
+                    </Scrap>
                   ))}
                 </div>
               ))}
             </div>
           </section>
-        ))}
+          );
+        })}
       </Zoomable>
       <section className="at-rest">
         <h2>也去過，還沒放照片</h2>

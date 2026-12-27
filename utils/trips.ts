@@ -13,8 +13,9 @@ export type Shot = {
   /** 寬 ÷ 高 */
   ar: number;
   place: string;
-  /** 這個地點的第一張才標地名 */
-  label?: string;
+  /** 這個地點的第一張（做成明信片） */
+  first?: boolean;
+  date: string;
   placeId?: string;
 };
 export type Cat = "trip" | "life" | "work" | "wild";
@@ -26,12 +27,12 @@ const DAY = 86400000;
 
 type Raw = { cat: Cat; placeId?: string; date: string; order: string; text: string; place: string; href?: string; shots: Shot[] };
 
-function photos(srcs: string[], alt: string, place: string, placeId?: string) {
+function photos(srcs: string[], alt: string, place: string, date: string, placeId?: string) {
   const out: Shot[] = [];
   for (const src of srcs) {
     const last = out[out.length - 1];
     if (DATA[src]?.burst && last) last.srcs.push(src);
-    else out.push({ kind: "photo", srcs: [src], alt, ar: ratio(src), place, placeId });
+    else out.push({ kind: "photo", srcs: [src], alt, ar: ratio(src), place, date, placeId });
   }
   return out;
 }
@@ -41,16 +42,17 @@ function fromPlaces(): Raw[] {
     .filter((p) => p.date && p.date.length >= 10)
     .map((p) => {
       const place = placeName(p.name);
-      const base = { alt: `${place}（${p.countyName}）`, place, placeId: p.id };
+      const date = p.date!.slice(0, 10);
+      const base = { alt: `${place}（${p.countyName}）`, place, date, placeId: p.id };
       return {
         cat: p.category,
         placeId: p.id,
-        date: p.date!.slice(0, 10),
+        date,
         order: p.id,
         text: (p.text ?? "").trim(),
         place,
         shots: [
-          ...photos((p.photos as string[] | undefined) ?? [], base.alt, place, p.id),
+          ...photos((p.photos as string[] | undefined) ?? [], base.alt, place, date, p.id),
           ...((p.videos as string[] | undefined) ?? []).map((v) => ({ ...base, kind: "video" as const, srcs: [v], ar: 1 })),
           ...(p.youtubeId ? [{ ...base, kind: "youtube" as const, srcs: [p.youtubeId], ar: 16 / 9 }] : []),
         ],
@@ -65,25 +67,26 @@ function fromAlbums(): Raw[] {
     const place = a.location ?? a.title;
     // 相簿對到地圖上的哪個點
     const placeId = allPlaces.find((p) => p.album === a.slug)?.id;
+    const date = a.date.slice(0, 10);
     const shots: Shot[] = [
       ...[...raw.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)].map((m) => ({
-        kind: "photo" as const, srcs: [m[2]], alt: m[1] || a.title, ar: ratio(m[2]), place, placeId,
+        kind: "photo" as const, srcs: [m[2]], alt: m[1] || a.title, ar: ratio(m[2]), place, date, placeId,
       })),
       ...[...raw.matchAll(/<Video\b[^>]*>/g)].flatMap(([tag]) => {
         const at = (k: string) => tag.match(new RegExp(`${k}="([^"]+)"`))?.[1];
         const src = at("src");
         const poster = at("poster");
         return src
-          ? [{ kind: "video" as const, srcs: [src], poster, alt: at("caption") ?? a.title, ar: poster ? ratio(poster) : 16 / 9, place, placeId }]
+          ? [{ kind: "video" as const, srcs: [src], poster, alt: at("caption") ?? a.title, ar: poster ? ratio(poster) : 16 / 9, place, date, placeId }]
           : [];
       }),
     ];
-    return { cat: "trip" as const, placeId, date: a.date.slice(0, 10), order: a.slug, text: a.title, place, href: `/gallery/${a.slug}`, shots };
+    return { cat: "trip" as const, placeId, date, order: a.slug, text: a.title, place, href: `/gallery/${a.slug}`, shots };
   }).filter((r) => r.shots.length);
 }
 
 // 排成一列一列：每列的寬高比加起來不一樣，照片自然有大有小
-const RHYTHM = [1.3, 2.6, 2, 3.3];
+const RHYTHM = [1.3, 2.6, 2, 2.6];
 function rows(shots: Shot[]) {
   const out: Shot[][] = [];
   let row: Shot[] = [];
@@ -123,7 +126,7 @@ export function getTrips(): Trip[] {
     .map((g) => {
       const shots = g.flatMap((r) => r.shots);
       shots.forEach((s, i) => {
-        if (i === 0 || shots[i - 1].place !== s.place) s.label = s.place;
+        if (i === 0 || shots[i - 1].place !== s.place) s.first = true;
       });
       const title = tripTitle(g.map((r) => r.text), g[0].place);
       return {
@@ -134,7 +137,7 @@ export function getTrips(): Trip[] {
         from: g[0].date,
         to: g[g.length - 1].date,
         href: g.find((r) => r.href)?.href,
-        rows: rows(shots.map((s) => (s.label === title ? { ...s, label: undefined } : s))),
+        rows: rows(shots),
         count: shots.length,
       };
     })

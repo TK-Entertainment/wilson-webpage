@@ -2,6 +2,7 @@
 
 // 生活足跡：地圖鋪滿整頁固定不動，照片浮在上面往下捲；捲到哪，小火車就沿環島鐵路開到那裡。
 // 右邊的內容在伺服器端排好（app/map/page.tsx），這裡只看帶著 data-place 的東西捲到哪。
+import { scraps } from "./scraps";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Cat, MapData, Pin } from "./chart";
 
@@ -240,8 +241,8 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
         for (const x of scrollY < 60 ? [] : spots) {
           const r = x.getBoundingClientRect();
           if (!r.height) continue;
-          if (r.top > y) break;
-          now = x;
+          // 照片高高低低，後面的可能比前面的高，所以整串看完
+          if (r.top <= y) now = x;
         }
         const p = (now && byId.get(now.dataset.place!)) || null;
         if (p === on) return;
@@ -323,6 +324,7 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
         },
       };
 
+      const pack = scraps(el, calm);
       s = A.nearest(loop, at.get(spots[0]?.dataset.place ?? "") ?? [500, 100]);
       size();
       c.classList.add("is-on");
@@ -342,6 +344,7 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
       theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
       clean = () => {
         cancelAnimationFrame(raf);
+        pack();
         ro.disconnect();
         theme.disconnect();
         c.removeEventListener("pointermove", move);
