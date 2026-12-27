@@ -50,6 +50,8 @@ export class Rail {
   ];
   cars!: { car: [Sprite, Sprite]; head: [Sprite, Sprite] };
   life!: { whale: Sprite; fish: Sprite[]; jelly: Sprite[] };
+  inside = false; // 坐在車裡往窗外看：不畫自己的車、月台和近景（日常碎念頁）
+  pilot?: (t: number) => number; // 有給的話，每一格要開到哪由它決定
   hold = false; // 還沒上車：列車先不進站
   u = 0;
   want = 0;
@@ -67,7 +69,8 @@ export class Rail {
   onFrame?: (u: number, v: number, x: number, speed: number) => void;
   running = false;
 
-  constructor(public canvas: HTMLCanvasElement, public nav: number, public still = false) {
+  constructor(public canvas: HTMLCanvasElement, public nav: number, public still = false, inside = false) {
+    this.inside = inside;
     this.ctx = canvas.getContext("2d", { alpha: false })!;
     const r = rng(21);
     for (let i = 0; i < 46; i++) {
@@ -103,7 +106,7 @@ export class Rail {
     canvas.height = Math.round(H * this.dpr);
     this.VW = W / this.s;
     this.VH = H / this.s;
-    this.ay = this.VH > 1300 ? 0.7 : 0.76;
+    this.ay = this.inside ? 0.86 : this.VH > 1300 ? 0.7 : 0.76;
     const q = this.s * this.dpr;
     this.tiles.reset(q, -this.ay * this.VH + this.nav / this.s + 16);
     this.grain = null;
@@ -150,6 +153,7 @@ export class Rail {
     const dt = Math.min(0.05, raw / 1000);
     this.last = t;
     const before = this.u;
+    if (this.pilot) this.want = clamp(this.pilot(t), 0, STOP_X.length - 1);
     this.u += (this.want - this.u) * (1 - Math.exp(-dt * 4.2));
     if (Math.abs(this.want - this.u) < 0.0004) this.u = this.want;
     this.v += ((this.u - before) / Math.max(dt, 0.001) - this.v) * (1 - Math.exp(-dt * 9));
@@ -321,8 +325,8 @@ export class Rail {
     if (on(lamp)) this.putSet(lamp, c, now);
     toWorld();
     this.quake(T, now, view);
-    this.drawTrain(c, T, night);
-    if (wet) {
+    if (!this.inside) this.drawTrain(c, T, night);
+    if (wet && !this.inside) {
       // 水裡的東西蓋一層水色，水面一條亮線
       o.fillStyle = rgba("#1f7f95", 0.2);
       o.fill(front);
@@ -331,7 +335,7 @@ export class Rail {
       o.lineCap = "round";
       o.stroke(surf);
     }
-    if (on(plat)) {
+    if (on(plat) && !this.inside) {
       this.putSet(plat, c, now);
       this.clock(c);
     }

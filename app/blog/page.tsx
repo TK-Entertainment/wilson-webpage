@@ -1,69 +1,35 @@
-"use client";
-import TagSidebar from "@/components/Navigation/tagsidebar";
-import Actionbar from "@/components/Navigation/actionbar";
-import PostBlock from "@/components/PostLayout/postblock";
-import PageHeader from "@/components/PageHeader";
+import { allPlaces } from "contentlayer/generated";
+import BlogChat, { type Post } from "@/components/blog/BlogChat";
 import { allBlogs } from "@/utils/blogs";
-import { useState, useEffect } from "react";
+import { formatDate } from "@/utils/date";
+import { getTagsMap, tagHref } from "@/utils/tags";
+import "./chat.css";
+
+// 文章沒設封面就用影片的預覽圖或內文第一張圖
+const cover = (raw: string, image?: string) =>
+  image || raw.match(/poster="([^"]+)"/)?.[1] || raw.match(/<img[^>]*src="([^"]+)"/)?.[1] || raw.match(/!\[[^\]]*\]\(([^)\s]+)\)/)?.[1];
 
 export default function BlogPage() {
-  const postSorted = allBlogs.sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
-  const [isMobile, setIsMobile] = useState(false);
-  const [showTagMenu, setShowTagMenu] = useState(false);
-
-  useEffect(() => {
-    function handleResize() {
-      setIsMobile(window.innerWidth < 768);
-    }
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    window.scrollTo(0, 0);
-  }, []);
-
+  const posts: Post[] = [...allBlogs]
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .map((p) => ({
+      href: p.outside ? `${p.outsideLink}` : `/blog/${p.slug}`,
+      title: p.title,
+      date: formatDate(p.date),
+      description: p.description ?? "",
+      cover: cover(p.body.raw, p.image),
+      outside: !!p.outside,
+    }));
+  const tags = [...getTagsMap().entries()].sort((a, b) => b[1].count - a[1].count).map(([name]) => ({ name, href: tagHref(name) }));
+  // 最近一次有照片、自己有寫話的打卡
+  const last = allPlaces
+    .filter((p) => (p.date?.length ?? 0) >= 10 && p.text?.trim() && (p.photos as string[] | undefined)?.length)
+    .sort((a, b) => b.date!.localeCompare(a.date!) || b.id.localeCompare(a.id))[0];
   return (
-    <>
-      <Actionbar showTagMenu={showTagMenu} setShowTagMenu={setShowTagMenu} />
-      <div className="grid grid-cols-9">
-        <div
-          className={`${
-            showTagMenu
-              ? "col-span-full"
-              : "max-md:hidden col-span-2 border-r-4 border-foreground pr-4"
-          }`}
-        >
-          <TagSidebar />
-        </div>
-        <div
-          className={`${
-            showTagMenu
-              ? "hidden"
-              : "col-span-7 max-md:col-span-full px-6 sm:px-10 pt-10 max-w-3xl"
-          }`}
-        >
-          <PageHeader
-            code="[01] 來杯好茶の"
-            title="日常碎念"
-            en="TEA"
-            color="var(--gold)"
-          />
-          <div className="border-b-2 border-foreground">
-            {postSorted.length == 0 ? (
-              <p className="border-t-2 border-foreground py-6 font-mono-label text-sm font-bold">
-                {"> 第一杯茶正在泡，碎念即將上桌"}
-                <span className="caret" aria-hidden="true" />
-              </p>
-            ) : (
-              <></>
-            )}
-            {postSorted.map((post) => (
-              <PostBlock key={post.slug} page={post} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
+    <BlogChat
+      posts={posts}
+      tags={tags}
+      trip={last ? { text: last.text!.trim(), src: (last.photos as string[])[0], alt: `${last.name}（${last.countyName}）` } : null}
+    />
   );
 }
