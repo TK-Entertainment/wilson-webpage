@@ -1,97 +1,49 @@
-/* 日常碎念首頁：觀光列車的包廂。車廂是算好的圖（scripts/blog-cabin），這裡排位置和文字 */
+/* 日常碎念首頁：首頁那列車的車廂裡。牆、遮光簾、茶是 cabin.ts 畫的，這裡排位置和文字 */
 .container:has(> .bx) { max-width: none; padding: 0; }
 .bx {
-  --cream: #f6ead0;
-  --brass: #e0ac5c;
-  --ink: #2a1a10;
+  --ink: #1b2650;
+  --soft: #5a5f78;
+  --rule: rgb(27 38 80 / 0.2);
+  --hot: #b4530f;
+  --bubble: #fffdf6;
+  --mine: #2b3c78;
+  --band: 172px;
+  --edge: clamp(28px, 3.4vw, 60px);
   position: relative;
   height: calc(100svh - 4rem);
-  min-height: 560px;
+  min-height: 580px;
   overflow: hidden;
-  background: #1c0f08;
-  color: var(--cream);
+  background: #f3ecdb;
+  color: var(--ink);
 }
-/* 跟車廂圖同比例，蓋滿整頁，靠左上 */
-.bx-scene {
-  --view: d;
+.dark .bx { --ink: #f8f0dc; --soft: #bcc4de; --rule: rgb(248 240 220 / 0.22); --hot: #ffb968; --bubble: #3b4a80; --mine: #e8923f; background: #2a3869; }
+.bx-wall { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 窗外的光照在牆上：海底偏藍、地底偏紅 */
+.bx-light { position: absolute; inset: 0 0 var(--band); pointer-events: none; opacity: 0.34; mix-blend-mode: multiply; background: radial-gradient(ellipse 85% 100% at 34% 45%, var(--light, transparent), transparent); }
+.dark .bx-light { opacity: 0.2; mix-blend-mode: soft-light; }
+.bx-wall, .bx-blind, .bx-tea { opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+.bx.is-on :is(.bx-wall, .bx-blind, .bx-tea) { opacity: 1; }
+.bx-win {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: max(100%, calc((100svh - 4rem) * 16 / 9), 996px);
-  aspect-ratio: 16 / 9;
-  transform: translateY(var(--bob, 0));
-}
-.bx-win { isolation: isolate; position: absolute; left: 8.4%; top: 22.1%; width: 47.3%; height: 47.2%; overflow: hidden; background: #b4c6ca; }
-.bx-win canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; cursor: pointer; }
-.bx-win canvas.is-on { opacity: 1; }
-.bx-win::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--glass, #fff); mix-blend-mode: multiply; }
-/* 玻璃：四周暗一點，斜斜一道反光，暗的時候映出桌燈 */
-.bx-win > i {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(112deg, transparent 58%, rgb(255 255 255 / 0.07) 58.2% 66%, transparent 66.2% 69%, rgb(255 255 255 / 0.05) 69.2% 71%, transparent 71.2%);
-  box-shadow: inset 0 0 60px rgb(10 6 4 / 0.42), inset 0 14px 26px rgb(10 6 4 / 0.4);
-}
-.bx-win > i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: calc(var(--dark, 0) * 0.9);
-  background: radial-gradient(ellipse 13% 17% at 36% 82%, rgb(255 208 138 / 0.5), rgb(255 170 90 / 0.13) 55%, transparent 100%);
-}
-.bx-room { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
-.bx-room.is-on { opacity: 1; }
-.bx-steam { position: absolute; left: 31.2%; top: 56%; width: 5%; height: 15.4%; pointer-events: none; }
-
-/* 方向幕：背後有燈的布，換字時往上捲 */
-.bx-sign {
-  position: absolute;
-  left: 19.02%;
-  top: 8.53%;
-  width: 25.55%;
-  height: 7.27%;
-  margin: 0;
+  left: var(--edge);
+  top: 48px;
+  width: 64%;
+  bottom: calc(var(--band) + 58px);
+  border-radius: 46px;
   overflow: hidden;
-  container-type: size;
-  background: linear-gradient(#e9d9b2, #fdf1d0 45%, #e2cd9f);
-  box-shadow: inset 0 0 14px rgb(90 50 10 / 0.6), inset 0 5px 8px rgb(40 20 5 / 0.5);
-  color: #1d2340;
-  pointer-events: none;
+  background: #b4c6ca;
+  isolation: isolate;
 }
-.bx-sign span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: min(47cqh, 7.6cqw);
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  animation: bx-roll 0.5s cubic-bezier(0.3, 0.1, 0.2, 1);
-}
-@keyframes bx-roll { from { transform: translateY(100%); } }
+.bx-win > canvas:first-child { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; cursor: pointer; transform: translateY(var(--bob, 0)) scale(1.006); }
+.bx-win > canvas.is-on { opacity: 1 !important; }
+.bx-win > i { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.16), inset 0 10px 30px rgb(13 21 51 / 0.3); }
+.bx-blind { position: absolute; left: 0; top: 0; width: 100%; height: 64px; }
+.bx-tea { position: absolute; left: calc(var(--edge) + 7%); bottom: calc(var(--band) + 4px); width: 176px; height: 200px; }
+.bx-cup { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bx-steam { position: absolute; left: 4%; bottom: 66%; width: 78%; height: 120%; }
 
-/* ---------- 右邊：文章和聊天 ---------- */
-.bx-side {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  left: max(68.5%, calc((100svh - 4rem) * 16 / 9 * 0.685));
-  padding: 0 clamp(20px, 2.6vw, 48px) 0 0;
-  display: flex;
-  flex-direction: column;
-}
-.bx-side::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 -8%;
-  background: linear-gradient(90deg, transparent, rgb(22 11 6 / 0.62) 16%);
-}
-.bx-side { z-index: 1; }
+/* ---------- 右邊的牆：文章和聊天 ---------- */
+.bx-side { position: absolute; right: var(--edge); top: 0; bottom: calc(var(--band) + 10px); left: calc(64% + var(--edge) * 2 + 22px); display: flex; flex-direction: column; }
 .bx-log {
   flex: 1;
   min-height: 0;
@@ -102,17 +54,17 @@
 }
 .bx-log::-webkit-scrollbar { display: none; }
 .bx-log h1 { margin: 0; font-size: clamp(34px, 3.3vw, 54px); font-weight: 900; line-height: 1.2; letter-spacing: 0.04em; }
-.bx-log header p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: rgb(246 234 208 / 0.8); }
+.bx-log header p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: var(--soft); }
 .bx-posts { list-style: none; margin: clamp(14px, 2.6svh, 26px) 0 0; padding: 0; }
-.bx-posts li { border-top: 1px solid rgb(224 172 92 / 0.34); }
-.bx-posts li:last-child { border-bottom: 1px solid rgb(224 172 92 / 0.34); }
+.bx-posts li { border-top: 1px solid var(--rule); }
+.bx-posts li:last-child { border-bottom: 1px solid var(--rule); }
 .bx-posts a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 11px 0; }
 .bx-posts b { display: block; font-size: 17px; font-weight: 900; line-height: 1.5; text-wrap: balance; transition: color 0.2s; }
-.bx-posts small { display: block; margin-top: 2px; font-size: 13px; color: rgb(246 234 208 / 0.68); }
+.bx-posts small { display: block; margin-top: 2px; font-size: 13px; color: var(--soft); }
 .bx-posts img { flex: none; width: 88px; height: 58px; object-fit: cover; border-radius: 4px; transition: transform 0.35s; }
-.bx-posts a:hover b { color: #ffc978; }
+.bx-posts a:hover b { color: var(--hot); }
 .bx-posts a:hover img { transform: scale(1.06); }
-.bx-more { min-height: 44px; font-weight: 900; color: var(--brass); }
+.bx-more { min-height: 44px; font-weight: 900; color: var(--hot); }
 
 .bx-talk { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .bx-talk:not(:empty) { padding-top: 22px; }
@@ -120,15 +72,15 @@
   max-width: 88%;
   padding: 10px 16px;
   border-radius: 16px 16px 16px 4px;
-  background: linear-gradient(#fbf2de, #f1e3c4);
+  background: var(--bubble);
   color: var(--ink);
   font-size: 16px;
   line-height: 1.65;
-  box-shadow: 0 6px 16px rgb(10 4 0 / 0.35);
   animation: bx-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both;
 }
-.bx-b.is-me { align-self: flex-end; margin-top: 12px; border-radius: 16px 16px 4px 16px; background: linear-gradient(#34508c, #263d70); color: #f8efdb; }
+.bx-b.is-me { align-self: flex-end; margin-top: 12px; border-radius: 16px 16px 4px 16px; background: var(--mine); color: #fbf5e6; }
 .bx-b:first-child { margin-top: 0; }
+.dark .bx-b.is-me { color: #1b2650; font-weight: 700; }
 @keyframes bx-in { from { opacity: 0; transform: translateY(12px); } }
 .bx-b.is-pic { padding: 5px; }
 .bx-b.is-pic img { display: block; width: 100%; max-height: 270px; object-fit: cover; border-radius: 12px 12px 12px 2px; }
@@ -140,66 +92,54 @@
 .bx-tags { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .bx-tags a { padding: 5px 0; font-weight: 900; text-decoration: underline; text-decoration-color: #c9812f; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
-.bx-ask { flex: none; padding: 12px 0 clamp(14px, 2.6svh, 26px); }
-.bx-ask h2 { margin: 0 0 8px; font-size: 17px; font-weight: 900; }
-.bx-ask ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.bx-ask button, .bx-end a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  width: 100%;
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 6px;
-  background: rgb(246 234 208 / 0.12);
-  box-shadow: inset 0 0 0 1px rgb(224 172 92 / 0.45);
-  color: var(--cream);
-  font-size: 14px;
-  white-space: nowrap;
-  transition: background 0.18s, color 0.18s, opacity 0.2s, transform 0.1s;
-}
-.bx-ask b { font-weight: 900; }
-.bx-ask small { font-size: 12px; color: var(--brass); }
-.bx-ask button.is-asked { background: none; }
-.bx-ask button.is-asked b { opacity: 0.62; }
-.bx-ask button:hover, .bx-end a:hover { background: var(--cream); color: var(--ink); }
-.bx-ask button:hover b { opacity: 1; }
-.bx-ask button:hover small { color: #8c4f12; }
-.bx-ask button:active { transform: scale(0.98); }
-.bx-ask button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
-.bx-end { display: flex; gap: 8px; }
-.bx-end > * { width: auto !important; min-height: 46px !important; padding: 0 20px !important; font-weight: 900; }
-.bx-end button { background: var(--cream); color: var(--ink); }
-.bx :focus-visible { outline: 3px solid #ffc978; outline-offset: 2px; }
+/* ---------- 路線圖：每一站是一個問題 ---------- */
+.bx-ask { position: absolute; left: 0; right: 0; bottom: 0; height: var(--band); padding: 18px var(--edge) 0; color: #fbf5e6; }
+.bx-ask header { display: flex; align-items: center; gap: 10px; height: 36px; }
+.bx-ask h2 { margin: 0 8px 0 0; font-size: 19px; font-weight: 900; line-height: 36px; overflow: hidden; }
+.bx-ask h2 span { display: block; animation: bx-roll 0.45s cubic-bezier(0.3, 0.1, 0.2, 1); }
+@keyframes bx-roll { from { transform: translateY(100%); } }
+.bx-ask header :is(button, a) { min-height: 36px; display: grid; place-items: center; padding: 0 16px; border-radius: 8px; background: #fbf5e6; color: #1b2650; font-size: 15px; font-weight: 900; }
+.bx-ask ul { position: relative; list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.bx-ask ul::before { content: ""; position: absolute; left: calc(var(--edge) * -1); right: calc(var(--edge) * -1); top: 14px; height: 4px; background: #8b9ac8; }
+.bx-ask li button { position: relative; display: block; width: 100%; padding: 36px 4px 8px; text-align: center; white-space: nowrap; }
+.bx-ask li button::before { content: ""; position: absolute; left: calc(50% - 9px); top: 7px; width: 18px; height: 18px; border-radius: 50%; border: 4px solid #fbf5e6; background: #1b2650; transition: background 0.2s, transform 0.2s, border-color 0.2s; }
+.bx-ask b { display: block; font-size: 16px; font-weight: 900; line-height: 1.5; }
+.bx-ask small { display: block; font-size: 13px; color: #c3cce6; }
+.bx-ask .is-asked::before { background: #fbf5e6; }
+.bx-ask .is-here b { color: #ffc27a; }
+.bx-ask li button:hover::before { background: #e8923f; transform: scale(1.3); }
+.bx-ask li button:hover b { color: #ffc27a; }
+.bx-ask li button[aria-disabled="true"] { cursor: default; }
+.bx-train { position: absolute; z-index: 1; left: 0; top: 0; width: calc(100% / var(--n)); display: grid; place-items: center; pointer-events: none; transform: translateX(calc(var(--at) * 100%)); transition: transform 2.6s cubic-bezier(0.6, 0, 0.2, 1); }
+.bx-ask ul[style*="--at: -1"] .bx-train, .bx-ask ul[style*="--at:-1"] .bx-train { transform: translateX(calc(-50% + 14px)); }
+.bx-train svg { width: 62px; margin-top: 1px; }
+.bx :focus-visible { outline: 3px solid #e8923f; outline-offset: 2px; }
 
-.bx-sound { position: absolute; left: 47.6%; top: 25%; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: rgb(20 10 5 / 0.55); color: var(--cream); }
-.bx-sound svg { width: 20px; height: 20px; }
-.bx-credit { position: absolute; left: 14%; top: 24.6%; padding: 3px 9px; border-radius: 4px; background: rgb(20 10 5 / 0.66); color: var(--cream); font-size: 11px; }
+.bx-sound { position: absolute; right: 24px; bottom: 22px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; background: #fbf5e6; color: #1b2650; font-size: 15px; font-weight: 900; }
+.bx-sound svg { width: 19px; height: 19px; }
+.bx-credit { position: absolute; right: 24px; bottom: 74px; padding: 3px 9px; border-radius: 4px; background: rgb(18 26 58 / 0.72); color: #fbf5e6; font-size: 12px; }
 
-@media (max-width: 960px), (max-aspect-ratio: 3/2) {
-  .bx { display: flex; flex-direction: column; }
-  .bx-scene { --view: m; position: relative; flex: none; margin: 0 auto; width: min(100%, calc(44svh / 0.86)); aspect-ratio: 1 / 0.86; }
-  .bx-win { left: 9%; top: 20.8%; width: 82%; height: 54%; }
-  .bx-win > i::after { background: radial-gradient(ellipse 13% 17% at 31% 88%, rgb(255 208 138 / 0.5), rgb(255 170 90 / 0.13) 55%, transparent 100%); }
-  .bx-steam { left: 51.5%; top: 58%; width: 9%; height: 19%; }
-  .bx-sign { left: 27.81%; top: 5.49%; width: 44.38%; height: 8.26%; }
-  .bx-sound { left: auto; right: 17%; top: 23%; }
-  .bx-credit { left: 17%; top: 23.5%; max-width: 48%; }
-  .bx-side { position: relative; inset: auto; flex: 1; min-height: 0; padding: 0; }
-  .bx-side::before { inset: 0; background: linear-gradient(#1c0f08, #26150b); }
-  .bx-log { padding: 16px 20px 12px; }
+@media (max-width: 960px), (max-aspect-ratio: 1/1) {
+  .bx { --edge: 20px; --band: 148px; display: flex; flex-direction: column; }
+  .bx-win { position: relative; flex: none; left: auto; top: auto; bottom: auto; margin: 28px 20px 0; width: auto; height: 32svh; border-radius: 30px; }
+  .bx-blind { height: 42px; }
+  .bx-tea { left: 34px; top: calc(28px + 32svh - 87px); bottom: auto; width: 88px; height: 100px; }
+  .bx-side { position: relative; inset: auto; flex: 1; min-height: 0; margin: 34px 0 var(--band); }
+  .bx-log { padding: 14px 20px 14px; }
   .bx-log h1 { font-size: 30px; }
   .bx-log header p { font-size: 14px; }
   .bx-posts { margin-top: 12px; }
-  .bx-ask { padding: 10px 0 14px; box-shadow: 0 -1px rgb(224 172 92 / 0.34); }
-  .bx-ask h2 { margin-left: 20px; }
-  .bx-ask ul { display: flex; overflow-x: auto; scrollbar-width: none; padding: 2px 20px; gap: 8px; }
-  .bx-ask li { flex: none; }
-  .bx-ask button { min-height: 46px; gap: 12px; font-size: 15px; }
-  .bx-end { padding: 2px 20px; }
+  .bx-ask { padding-top: 12px; padding-inline: 0; }
+  .bx-ask header { padding: 0 20px; }
+  .bx-ask h2 { font-size: 17px; }
+  .bx-ask ul { margin-top: 6px; grid-template-columns: repeat(var(--n), 136px); overflow-x: auto; scrollbar-width: none; }
+  .bx-ask ul::before { left: 0; right: auto; width: calc(var(--n) * 136px); }
+  .bx-train { width: 136px; }
+  .bx-ask ul[style*="--at: -1"] .bx-train, .bx-ask ul[style*="--at:-1"] .bx-train { transform: translateX(-34px); }
+  .bx-sound { right: 14px; bottom: 14px; font-size: 14px; padding: 0 13px; }
+  .bx-credit { right: 14px; bottom: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bx-b, .is-typing i, .bx-sign span { animation: none; }
-  .bx-win canvas, .bx-room, .bx-posts img { transition: none; }
+  .bx-b, .is-typing i, .bx-ask h2 span { animation: none; }
+  .bx-wall, .bx-blind, .bx-tea, .bx-win canvas, .bx-train, .bx-posts img { transition: none; }
 }

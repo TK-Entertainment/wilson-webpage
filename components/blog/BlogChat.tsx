@@ -4,7 +4,7 @@
 // 回答都取自〈Hello World!〉和文章、打卡裡本人寫過的話
 import Link from "next/link";
 import { Volume2, VolumeX } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Rail } from "@/components/home/rail/engine";
 import type { RailSound } from "@/components/home/rail/sound";
 
@@ -105,9 +105,11 @@ export default function BlogChat({ posts, tags, trip }: Props) {
   ];
 
   const root = useRef<HTMLElement>(null);
-  const scene = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLCanvasElement>(null);
-  const room = useRef<HTMLCanvasElement>(null);
+  const wall = useRef<HTMLCanvasElement>(null);
+  const blind = useRef<HTMLCanvasElement>(null);
+  const cup = useRef<HTMLCanvasElement>(null);
+  const band = useRef<HTMLElement>(null);
   const steam = useRef<HTMLCanvasElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const rail = useRef<Rail | null>(null);
@@ -124,26 +126,26 @@ export default function BlogChat({ posts, tags, trip }: Props) {
   const [typing, setTyping] = useState(false);
   const [all, setAll] = useState(false);
   const [loud, setLoud] = useState(false);
-  // 方向幕：平常寫怎麼玩，滑過問題先翻給你看，開車時寫往哪裡
+  // 路線圖上面那行：平常寫怎麼玩，開車時寫往哪裡
   const [sign, setSign] = useState(IDLE);
-  const [peek, setPeek] = useState("");
+  // 小火車停在第幾站，-1 是還沒出發
+  const [stop, setStop] = useState(-1);
 
   useEffect(() => {
     let dead = false;
     let clean = () => {};
     const calm = calmNow();
     void Promise.all([import("@/components/home/rail/engine"), import("./cabin")]).then(([{ Rail }, cabin]) => {
-      const [el, sc, cv, rm, st] = [root.current, scene.current, view.current, room.current, steam.current];
-      if (dead || !el || !sc || !cv || !rm || !st) return;
+      const [el, cv, wl, bl, cp, st, bd] = [root.current, view.current, wall.current, blind.current, cup.current, steam.current, band.current];
+      if (dead || !el || !cv || !wl || !bl || !cp || !st || !bd) return;
       const r = new Rail(cv, 0, calm, true);
       rail.current = r;
       r.intro = 0;
       r.u = r.want = START;
       leg.current.t0 = performance.now();
-      const o = rm.getContext("2d")!;
       const so = st.getContext("2d")!;
-      let pic: Awaited<ReturnType<typeof cabin.loadRoom>> | null = null;
-      let kind = "";
+      const night = () => document.documentElement.classList.contains("dark");
+      let drawn = -1;
       let level = tea.current;
       let last = performance.now();
       const paint = (u: number, speed: number) => {
@@ -151,33 +153,30 @@ export default function BlogChat({ posts, tags, trip }: Props) {
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
         level = calm ? tea.current : level + (tea.current - level) * (1 - Math.exp(-dt * 1.6));
-        pic?.draw(o, u, level);
+        const lv = Math.round(level * 60) / 60;
+        if (lv !== drawn) cabin.drawTea(cp, (drawn = lv), night());
         cabin.drawSteam(so, st.width, st.height, now / 1000, level);
-        // 夜裡玻璃上映出桌燈
-        const { dark, glass } = cabin.glassAt(u);
-        sc.style.setProperty("--dark", dark);
-        sc.style.setProperty("--glass", glass);
+        el.style.setProperty("--light", cabin.lightAt(u));
         // 車開得快就輕輕晃
         const k = Math.min(1, Math.abs(speed) / 2200);
-        sc.style.setProperty("--bob", `${(Math.sin(now / 92) * 0.7 * k + Math.sin(now / 310) * 0.9 * k).toFixed(2)}px`);
+        el.style.setProperty("--bob", `${(Math.sin(now / 92) * 0.7 * k + Math.sin(now / 310) * 0.9 * k).toFixed(2)}px`);
       };
-      const measure = async () => {
-        const v = getComputedStyle(sc).getPropertyValue("--view").trim() === "m" ? "m" : "d";
+      const measure = () => {
         const dpr = Math.min(devicePixelRatio || 1, 2);
         st.width = Math.round(st.clientWidth * dpr);
         st.height = Math.round(st.clientHeight * dpr);
-        if (v !== kind) {
-          kind = v;
-          const next = await cabin.loadRoom(v);
-          if (dead || kind !== v) return;
-          rm.width = next.W;
-          rm.height = next.H;
-          pic = next;
-        }
+        const w = cv.parentElement!;
+        const box = { x: w.offsetLeft, y: w.offsetTop, w: w.offsetWidth, h: w.offsetHeight };
+        cabin.drawWall(wl, box, bd.offsetTop, Number.parseFloat(getComputedStyle(w).borderRadius), night());
+        cabin.drawBlind(bl, night());
+        drawn = -1;
         paint(r.u, 0);
-        rm.classList.add("is-on");
+        el.classList.add("is-on");
       };
-      void measure();
+      measure();
+      // 切換深淺色＝車廂開關燈
+      const theme = new MutationObserver(measure);
+      theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
       r.onReady = () => cv.classList.add("is-on");
       r.pilot = (t) => {
         const { from, to, t0, ms } = leg.current;
@@ -212,7 +211,7 @@ export default function BlogChat({ posts, tags, trip }: Props) {
         clearTimeout(t);
         t = window.setTimeout(() => {
           r.resize();
-          void measure();
+          measure();
         }, 120);
       });
       ro.observe(cv);
@@ -220,6 +219,7 @@ export default function BlogChat({ posts, tags, trip }: Props) {
         clearTimeout(t);
         io.disconnect();
         ro.disconnect();
+        theme.disconnect();
         document.removeEventListener("visibilitychange", vis);
         r.destroy();
         rail.current = null;
@@ -256,25 +256,25 @@ export default function BlogChat({ posts, tags, trip }: Props) {
   }
   const say = (x: Omit<Msg, "id">) => setMsgs((l) => [...l, { ...x, id: n.current++ }]);
 
-  function ask({ q, to: name, a }: (typeof asks)[number]) {
+  function ask({ q, to: name, a }: (typeof asks)[number], i: number) {
     if (typing) return;
     const used = asked.includes(q) ? asked : [...asked, q];
     setAsked(used);
-    setPeek("");
+    setStop(i);
     tea.current = 1 - used.length / asks.length;
     say({ me: true, body: q });
     setTyping(true);
     let t = 0;
-    a.forEach((line, i) => {
+    a.forEach((line, k) => {
       // 車先動，話慢一點才到
       if (!calmNow()) t += line.wait ?? 0;
       const go = t;
-      t += calmNow() ? 0 : i ? 1500 : 1100;
+      t += calmNow() ? 0 : k ? 1500 : 1100;
       if (line.to !== undefined) timers.current.push(window.setTimeout(() => drive(line.to!, line.at ?? name.slice(2)), go));
       timers.current.push(
         window.setTimeout(() => {
           say({ body: line.body, pic: line.pic });
-          if (i === a.length - 1) setTyping(false);
+          if (k === a.length - 1) setTyping(false);
         }, t),
       );
     });
@@ -283,6 +283,7 @@ export default function BlogChat({ posts, tags, trip }: Props) {
     tea.current = 1;
     setAsked([]);
     setMsgs([]);
+    setStop(-1);
     log.current?.scrollTo({ top: 0 });
     drive(START, IDLE);
   }
@@ -315,35 +316,35 @@ export default function BlogChat({ posts, tags, trip }: Props) {
 
   const done = asked.length === asks.length && !typing;
   const shown = all ? posts : posts.slice(0, FIRST);
-  const face = (!typing && peek) || sign;
 
   return (
     <main className="bx" ref={root}>
-      <div className="bx-scene" ref={scene}>
-        <div className="bx-win">
-          <canvas
-            ref={view}
-            aria-hidden="true"
-            onPointerDown={(e) => {
-              const b = e.currentTarget.getBoundingClientRect();
-              rail.current?.tap(e.clientX - b.left, e.clientY - b.top);
-            }}
-          />
-          <i aria-hidden="true" />
-        </div>
-        <canvas className="bx-room" ref={room} aria-hidden="true" />
-        <canvas className="bx-steam" ref={steam} aria-hidden="true" />
-        <p className="bx-sign" aria-live="polite">
-          <span key={face}>{face}</span>
-        </p>
-        <button type="button" className="bx-sound" onClick={() => void toggleSound()} aria-pressed={loud} aria-label={loud ? "關聲音" : "開聲音"}>
+      <canvas className="bx-wall" ref={wall} aria-hidden="true" />
+      <i className="bx-light" aria-hidden="true" />
+      <div className="bx-win">
+        <canvas
+          ref={view}
+          aria-hidden="true"
+          onPointerDown={(e) => {
+            const b = e.currentTarget.getBoundingClientRect();
+            rail.current?.tap(e.clientX - b.left, e.clientY - b.top);
+          }}
+        />
+        <i aria-hidden="true" />
+        <canvas className="bx-blind" ref={blind} aria-hidden="true" />
+        <button type="button" className="bx-sound" onClick={() => void toggleSound()} aria-pressed={loud}>
           {loud ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+          {loud ? "關聲音" : "開聲音"}
         </button>
         {loud ? (
           <a className="bx-credit" href="https://commons.wikimedia.org/wiki/File:JRS_EC_kumoha121-16_takuma-kaiganji_122M_2008118.ogg" target="_blank" rel="noreferrer">
             JR 四國 121 系・錄音 Mitsuki-2368（CC BY-SA 3.0，經剪輯）
           </a>
         ) : null}
+      </div>
+      <div className="bx-tea" aria-hidden="true">
+        <canvas className="bx-steam" ref={steam} />
+        <canvas className="bx-cup" ref={cup} />
       </div>
 
       <div className="bx-side">
@@ -388,40 +389,43 @@ export default function BlogChat({ posts, tags, trip }: Props) {
             ) : null}
           </div>
         </div>
-        <section className="bx-ask" aria-labelledby="bx-ask">
-          <h2 id="bx-ask">{done ? "茶喝完了" : "問我一句"}</h2>
+      </div>
+
+      <section className="bx-ask" ref={band} aria-labelledby="bx-ask">
+        <header>
+          <h2 id="bx-ask" aria-live="polite">
+            <span key={done ? "done" : sign}>{done ? "茶喝完了" : sign}</span>
+          </h2>
           {done ? (
-            <div className="bx-end">
+            <>
               <button type="button" onClick={refill}>
                 再來一杯
               </button>
               <a href="https://instagram.com/sleepy__wilson" target="_blank" rel="noreferrer">
                 到 IG 找我聊聊！
               </a>
-            </div>
-          ) : (
-            <ul>
-              {asks.map((x) => (
-                <li key={x.q}>
-                  <button
-                    type="button"
-                    className={asked.includes(x.q) ? "is-asked" : ""}
-                    aria-disabled={typing}
-                    onClick={() => ask(x)}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && setPeek(x.to)}
-                    onPointerLeave={() => setPeek("")}
-                    onFocus={() => setPeek(x.to)}
-                    onBlur={() => setPeek("")}
-                  >
-                    <b>{x.q}</b>
-                    <small>{x.to}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+            </>
+          ) : null}
+        </header>
+        <ul style={{ "--n": asks.length, "--at": stop } as CSSProperties}>
+          <li className="bx-train" aria-hidden="true">
+            <svg viewBox="0 0 54 20">
+              <path d="M2 1h36c8 0 13 7 14 14v2H2z" fill="#fbf5e6" />
+              <path d="M2 12h49l1 3H2z" fill="#e8923f" />
+              <path d="M2 15h50v3H2z" fill="#3a4c8c" />
+              <path d="M6 4h6v5H6zM15 4h6v5h-6zM24 4h6v5h-6zM35 4h3c4 0 6 3 8 5H35z" fill="#1b2650" />
+            </svg>
+          </li>
+          {asks.map((x, i) => (
+            <li key={x.q}>
+              <button type="button" className={`${asked.includes(x.q) ? "is-asked" : ""} ${stop === i ? "is-here" : ""}`} aria-disabled={typing} onClick={() => ask(x, i)}>
+                <b>{x.q}</b>
+                <small>{x.to}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }
