@@ -16,12 +16,12 @@ const disc = (x: number, y: number, r: number) => {
   p.arc(x, y, r, 0, 7);
   return p;
 };
-const wheels = (b: Brush, xs: number[], r = 14, c = "#59648a") =>
+export const wheels = (b: Brush, xs: number[], r = 14, c = "#59648a") =>
   xs.forEach((x) => {
     b.fill(disc(x, -r + 2, r), "#0d1429");
     b.fill(disc(x, -r + 2, r * 0.38), c);
   });
-const frame = (b: Brush, L: number, y = -32, c = "#131b38") => b.fill(poly([[-L / 2 + 14, y], [L / 2 - 14, y], [L / 2 - 24, -11], [-L / 2 + 24, -11]]), c);
+export const frame = (b: Brush, L: number, y = -32, c = "#131b38") => b.fill(poly([[-L / 2 + 14, y], [L / 2 - 14, y], [L / 2 - 24, -11], [-L / 2 + 24, -11]]), c);
 const band = (b: Brush, body: Path2D, y0: number, y1: number, c: string) => {
   b.c.save();
   b.c.clip(body);
@@ -51,7 +51,7 @@ const lamp = (b: Brush, x: number, y: number, r = 7) => {
 const home = (kind: "car" | "head"): Unit => ({ len: kind === "head" ? CAR + 8 : CAR, draw: (b) => train(kind, false)(b, { x: 0, y: 0, w: 0, h: 0 }) });
 
 /* ── 柴電機車：橘色車身、白腰帶 ── */
-const diesel = (c: string, belt: string): Unit => ({
+export const diesel = (c: string, belt: string): Unit => ({
   len: 330,
   draw: (b) => {
     frame(b, 330, -34);

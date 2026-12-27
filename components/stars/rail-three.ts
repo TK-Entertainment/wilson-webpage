@@ -122,7 +122,19 @@ void main(){
   c = 1.0 - (1.0 - c) * (1.0 - vec3(1.0, 0.74, 0.5) * uWarm * b);   // 底部暖光霧
   vec2 q = (vUv - 0.5) * vec2(uAspect, 1.0);
   c *= mix(1.0, 0.8, smoothstep(0.35, 1.15, length(q)));       // 暗角
-  c += (h12(gl_FragCoord.xy + fract(uTime * 7.31) * 173.0) - 0.5) * uGrain;
+  // 跟首頁同一種畫法：顏色收成幾階平塗，階跟階之間用不會動的顆粒接起來
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  vec3 ink = vec3(0.055, 0.078, 0.18), sea = vec3(0.16, 0.24, 0.46), dusk = vec3(0.78, 0.5, 0.42), sand = vec3(0.96, 0.75, 0.5), milk = vec3(1.0, 0.965, 0.88);
+  vec3 pal = lum < 0.3 ? mix(ink, sea, lum / 0.3) : lum < 0.52 ? mix(sea, dusk, (lum - 0.3) / 0.22) : lum < 0.74 ? mix(dusk, sand, (lum - 0.52) / 0.22) : mix(sand, milk, min(1.0, (lum - 0.74) / 0.2));
+  c = mix(c, pal, 0.52);
+  float gr = h12(floor(gl_FragCoord.xy / max(1.0, uPx * 0.9)));
+  float lv = 9.0;
+  float l2 = max(0.001, dot(c, vec3(0.2126, 0.7152, 0.0722)));
+  float st = l2 * lv;
+  float edge = smoothstep(0.18, 0.82, fract(st));
+  float flat2 = (floor(st) + step(gr, edge)) / lv;
+  c *= mix(1.0, flat2 / l2, 0.62 * smoothstep(0.02, 0.12, l2));
+  c += (gr - 0.5) * uGrain * 1.3;
   // 集中線：坐車跑快的時候，畫面邊緣一條條往中間的白線（每 1/10 秒換一次）
   if (uSpeed > 0.01) {
     float ang = atan(q.y, q.x) * 57.2958 + 180.0;
@@ -198,7 +210,7 @@ export function makeRenderer(canvas: HTMLCanvasElement, rail: Rail, { quality }:
   }
 
   // ---- 電車：只遠看（近拍的 3D 模型一看就假） ----
-  const train = createTrain(THREE, { cars: 3, stripe: "#e8483f" });
+  const train = createTrain(THREE, { cars: 3, stripe: "#ee9b3c" });
   scene.add(train.group);
 
   // ---- 三角標和燈 ----

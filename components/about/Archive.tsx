@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import "./archive.css";
 
-// 收藏庫：書、歌、電影共用一套「檔案」介面（和首頁照片同一套：細框＋四角對位記號、等寬字標籤、換檔時錯位閃一下）
+// 收藏：書、歌、電影、劇都擺在列車的行李架上，點一件就拿下來看
 // 圖片來源：書封＝博客來、專輯封面＝Spotify、海報與劇照＝TMDB，版權屬原作者／出版社／片商。
 export type ArchiveItem = {
   title: string;
@@ -62,6 +62,7 @@ function loadApi(): Promise<IFrameAPI> {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+const TAB: Record<string, string> = { books: "書", music: "歌", films: "電影", drama: "劇" };
 const mmss = (ms: number) => `${pad(Math.floor(ms / 60000))}:${pad(Math.floor(ms / 1000) % 60)}`;
 
 export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
@@ -126,159 +127,109 @@ export default function Archive({ tabs }: { tabs: ArchiveTab[] }) {
 
   return (
     <div className="ax">
-      <div className="ax-tabs font-mono-label" role="tablist">
+      <div className="ax-tabs" role="tablist" aria-label="收藏分類">
         {tabs.map((tb, k) => (
           <button
             key={tb.key}
             role="tab"
             type="button"
             aria-selected={k === t}
-            className={k === t ? "on" : ""}
             onClick={() => {
               setT(k);
               setShot(0);
               setSwap((n) => n + 1);
             }}
           >
-            <span className="kj">{tb.kanji}</span>
-            {tb.en}
-            <em>{pad(tb.items.length)}</em>
+            {TAB[tb.key] ?? tb.kanji}
+            <small>{tb.items.length}</small>
           </button>
         ))}
       </div>
 
-      {/* ---- 目前這一筆 ---- */}
-      <div className={`ax-view ${isFilm ? "is-wide" : ""} ${isMusic ? "is-music" : ""}`}>
-        {isFilm ? (
-          <div className="ax-frame ax-screen">
-            <div key={`${i}-${shot}-${swap}`} className="ax-img ax-swap">
-              {shot === 0 ? (
-                <>
-                  {/* 海報：後面墊一張放大、變暗的劇照 */}
-                  <img className="ax-bgfill" src={slides[1] ?? slides[0]} alt="" referrerPolicy="no-referrer" />
-                  <img className="ax-poster" src={slides[0]} alt={`《${it.title}》海報`} referrerPolicy="no-referrer" />
-                </>
-              ) : (
-                <img className="ax-still" src={slides[shot]} alt={`《${it.title}》劇照 ${shot}`} referrerPolicy="no-referrer" />
-              )}
+      {/* 拿下來看的這一件 */}
+      <div className={`ax-view v-${tab.key}`}>
+        <div className="ax-stand">
+          {isFilm ? (
+            <div className="ax-screen">
+              <div key={`${i}-${shot}-${swap}`} className="ax-in">
+                {shot === 0 ? (
+                  <>
+                    {/* 海報後面墊一張放大、變暗的劇照 */}
+                    <img className="fill" src={slides[1] ?? slides[0]} alt="" referrerPolicy="no-referrer" />
+                    <img className="poster" src={slides[0]} alt={`《${it.title}》海報`} referrerPolicy="no-referrer" />
+                  </>
+                ) : (
+                  <img className="still" src={slides[shot]} alt={`《${it.title}》劇照 ${shot}`} referrerPolicy="no-referrer" />
+                )}
+              </div>
+              <button type="button" className="prev" onClick={() => go(-1)} aria-label="上一張">
+                ◀
+              </button>
+              <button type="button" className="next" onClick={() => go(1)} aria-label="下一張">
+                ▶
+              </button>
+              <span aria-live="polite">
+                {shot + 1}／{slides.length}
+              </span>
             </div>
-            <span className="ax-rec font-mono-label" aria-hidden="true">
-              ● REC <b>{pad(i + 1)}</b> {shot === 0 ? "POSTER" : "STILL"}
-            </span>
-            <span className="ax-count font-mono-label" aria-live="polite">
-              IMG {pad(shot + 1)} / {pad(slides.length)}
-            </span>
-            <button type="button" className="ax-nav prev" onClick={() => go(-1)} aria-label="上一張">
-              ‹
-            </button>
-            <button type="button" className="ax-nav next" onClick={() => go(1)} aria-label="下一張">
-              ›
-            </button>
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        ) : (
-          <div key={`${t}-${i}-${swap}`} className="ax-frame ax-swap">
-            <span className="ax-img">
+          ) : (
+            <div key={`${t}-${i}-${swap}`} className={`ax-in ${isMusic ? "ax-record" : "ax-book"}`}>
+              {isMusic ? <span className={playing ? "disc spin" : "disc"} aria-hidden="true" style={{ ["--art" as string]: `url(${it.img})` }} /> : null}
               <img src={it.img} alt={it.title} referrerPolicy="no-referrer" />
-              {isMusic ? (
-                <span
-                  className={`ax-disc ${playing ? "spin" : ""}`}
-                  aria-hidden="true"
-                  style={{ backgroundImage: `url(${it.img})` }}
-                />
-              ) : null}
-            </span>
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-        )}
+            </div>
+          )}
+        </div>
 
         <div className="ax-meta">
-          <p className="ax-cmd font-mono-label">
-            &gt; open archive/{tab.key}/{pad(i + 1)}
-            <span className="cur" aria-hidden="true" />
-          </p>
-          <h3 className="ax-title">{it.href ? <Link href={it.href}>{it.title} →</Link> : it.title}</h3>
-          <dl className="font-mono-label">
-            {it.sub ? (
-              <div>
-                <dt>{tab.key === "music" ? "ARTIST" : "AUTHOR"}</dt>
-                <dd>{it.sub}</dd>
-              </div>
-            ) : null}
-            {it.year ? (
-              <div>
-                <dt>YEAR</dt>
-                <dd>{it.year}</dd>
-              </div>
-            ) : null}
-            {it.note ? (
-              <div>
-                <dt>NOTE</dt>
-                <dd>{it.note}</dd>
-              </div>
-            ) : null}
-            <div>
-              <dt>SRC</dt>
-              <dd>
-                <a href={it.src.url} target="_blank" rel="noopener noreferrer">
-                  {it.src.label} ↗
-                </a>
-              </dd>
-            </div>
-            {isMusic ? (
-              <div>
-                <dt>STATUS</dt>
-                <dd className={playing ? "live" : ""}>
-                  {playing ? "▶ PLAYING" : ready ? "■ STANDBY" : "… LOADING"}
-                  {pos.d ? ` ${mmss(pos.p)} / ${mmss(pos.d)}` : ""}
-                </dd>
-              </div>
-            ) : null}
-          </dl>
+          <h3>{it.href ? <Link href={it.href}>{it.title}</Link> : it.title}</h3>
+          {it.sub ? <p>{it.sub}</p> : null}
+          {it.year ? <p>{it.year} 年</p> : null}
+          {it.note ? <p>{it.note}</p> : null}
+          {it.href ? (
+            <p>
+              <Link className="rp-link" href={it.href}>
+                讀我寫的心得
+              </Link>
+            </p>
+          ) : null}
           {isMusic ? (
-            <div className="ax-ctl font-mono-label">
-              <button
-                type="button"
-                disabled={!ready}
-                onClick={() => (playing ? ctrl.current?.togglePlay() : pick(i))}
-              >
-                {playing ? "❚❚ PAUSE" : "▶ PLAY"}
+            <div className="ax-ctl">
+              <button type="button" className="rp-btn" disabled={!ready} onClick={() => (playing ? ctrl.current?.togglePlay() : pick(i))}>
+                {!ready ? "準備中" : playing ? "暫停" : "播放"}
               </button>
+              {pos.d ? (
+                <span>
+                  {mmss(pos.p)}／{mmss(pos.d)}
+                </span>
+              ) : null}
               {hint && !playing ? <span>沒聲音的話，按下方播放器的 ▶</span> : null}
             </div>
           ) : null}
+          <p>
+            <a className="rp-link" href={it.src.url} target="_blank" rel="noopener noreferrer">
+              在 {it.src.label} {isMusic ? "聽" : "看"}
+            </a>
+          </p>
         </div>
       </div>
 
-      {/* Spotify 播放器（灰階，和頁面一致）；只在「音」顯示 */}
+      {/* Spotify 播放器；只在「歌」顯示 */}
       <div ref={host} className="ax-player" hidden={!isMusic} />
 
-      {/* ---- 清單：平常灰階、選到才上色 ---- */}
-      <ul className={`ax-grid g-${tab.key}`}>
+      {/* 行李架：全部擺在上面，點一件拿下來 */}
+      <ul className={`ax-rack g-${tab.key}`}>
         {tab.items.map((x, k) => (
           <li key={x.title + k}>
-            <button type="button" className={k === i ? "on" : ""} onClick={() => pick(k)} aria-pressed={k === i}>
-              <span className="th">
+            <button type="button" onClick={() => pick(k)} aria-pressed={k === i}>
+              <span>
                 <img src={x.img} alt="" loading="lazy" referrerPolicy="no-referrer" />
-              </span>
-              <span className="cap font-mono-label">
-                <em>No.{pad(k + 1)}</em>
-                {x.year ? ` // ${x.year}` : ""}
               </span>
               <b>{x.title}</b>
             </button>
           </li>
         ))}
       </ul>
-      <p className="ax-credit font-mono-label">
-        {"// 圖片來源：書封 博客來、專輯封面 Spotify、海報與劇照 TMDB；版權屬原出版社、唱片公司、片商與電視台"}
-      </p>
+      <p className="rp-note">圖片來源：書封 博客來、專輯封面 Spotify、海報與劇照 TMDB；版權屬原出版社、唱片公司、片商與電視台。</p>
     </div>
   );
 }

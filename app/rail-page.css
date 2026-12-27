@@ -1,0 +1,32 @@
+/* 整頁一張畫、牌子浮在上面：關於我、今日地球、年度回顧共用 */
+.container:has(> .rp) { max-width: none; padding: 0; }
+.rp { --board: #fdfaf1; --ink: #17181c; --soft: #565b72; --navy2: #26325c; --hot: #a8431a; --c: #ee9b3c; display: grid; overflow-x: clip; background: var(--deep, #14304c); color: var(--ink); }
+.rp-bg { grid-area: 1 / 1; position: sticky; top: 4rem; width: 100%; height: calc(100svh - 4rem); opacity: 0; transition: opacity 0.6s; }
+.rp-bg.is-on { opacity: 1; }
+.rp-over { grid-area: 1 / 1; z-index: 1; min-width: 0; padding: 0 clamp(14px, 4vw, 64px) 120px; pointer-events: none; }
+.rp-over > * { pointer-events: auto; }
+.rp-first { max-width: 1240px; min-height: calc(100svh - 4rem); margin: 0 auto; padding: 32px 0; pointer-events: none; }
+.rp-first > * { pointer-events: auto; }
+.rp-board, .rp-sign { overflow: hidden; border-radius: 12px; background: var(--board); box-shadow: 0 0 0 4px #8d99b1; }
+.rp-board { max-width: 1000px; margin: 0 auto 64px; padding: 30px clamp(18px, 3.4vw, 44px); }
+.rp-board h2 { margin: 0 0 14px; font-size: clamp(22px, 2.2vw, 30px); font-weight: 900; line-height: 1.4; }
+.rp-board p { margin: 0; font-size: 16px; line-height: 1.85; }
+.rp-board .rp-note, .rp-note { margin-top: 16px; font-size: 14px; line-height: 1.8; color: var(--soft); }
+.rp a.rp-link, .rp-note a { font-weight: 700; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+.rp-sign { text-align: center; }
+.rp-sign > p:first-child { margin: 0; padding-top: 20px; font-size: clamp(16px, 1.6vw, 22px); font-weight: 900; }
+.rp-sign h1 { margin: 0; padding: 0 0 12px 0.12em; font-size: clamp(50px, 6.6vw, 98px); font-weight: 900; line-height: 1.2; letter-spacing: 0.12em; white-space: nowrap; }
+.rp-sign .band { margin: 0; padding: 14px 22px 16px; background: var(--c); font-size: clamp(17px, 1.6vw, 22px); font-weight: 900; line-height: 1.55; }
+.rp-sign .band span { display: inline-block; }
+.rp :focus-visible { outline: 3px solid #ee9b3c; outline-offset: 3px; }
+.rp-btn { min-height: 46px; padding: 0 18px; border-radius: 10px; background: var(--navy2); color: #fffaf0; font-size: 16px; font-weight: 900; }
+.rp-btn:hover { background: var(--hot); }
+@media (max-width: 860px) {
+  .rp-first { padding: 18px 0 40px; }
+  .rp-board { margin-bottom: 34px; padding: 22px 16px; }
+  .rp-sign > p:first-child { padding-top: 12px; }
+  .rp-sign h1 { padding-bottom: 6px; }
+  .rp-sign .band { padding: 9px 14px 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .rp * { transition: none !important; animation: none !important; } }

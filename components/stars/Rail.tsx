@@ -650,7 +650,7 @@ export default function Rail({ data }: { data: RailData }) {
             ctx.arc(p[0] * dpr, p[1] * dpr, (9 + 3 * k) * dpr, 0, Math.PI * 2);
             ctx.stroke();
           }
-          ctx.font = font(9.5, true);
+          ctx.font = font(11);
           ctx.fillStyle = "rgba(220,230,255,.6)";
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
@@ -982,19 +982,19 @@ export default function Rail({ data }: { data: RailData }) {
   const steps = (
     <ol className="rl-steps">
       <li>
-        <b>01</b>
+        <b>1</b>
         <span>
           <strong>一條路線是一門課，一站是一篇筆記。</strong>四條路線從雲海上的銀河車站出發，越後面的章節越高，最後開進銀河。
         </span>
       </li>
       <li>
-        <b>02</b>
+        <b>2</b>
         <span>
           <strong>到站後，點天上的星或它旁邊的名字</strong>，就會看到這個名詞的意思。
         </span>
       </li>
       <li>
-        <b>03</b>
+        <b>3</b>
         <span>
           <strong>讀完一站的名詞會蓋站章。</strong>看到「⇄ 轉乘」，表示別門課也講到同一件事，可以直接搭過去。
         </span>
@@ -1009,10 +1009,9 @@ export default function Rail({ data }: { data: RailData }) {
 
       {mode === "gate" && (
         <div className="rl-gate">
-          <div className="rl-gate-t" data-text="威爾森的生活札記">
-            威爾森的生活札記
-          </div>
-          <div className="rl-gate-m">{"// 知識星圖 ─ 轉乘 銀河鐵道"}</div>
+          <p>
+            轉乘<b>銀河鐵道</b>
+          </p>
         </div>
       )}
 
@@ -1026,13 +1025,11 @@ export default function Rail({ data }: { data: RailData }) {
             </video>
           )}
           <div className="rl-hero-in">
-            <div className="rl-tenki" aria-hidden>
-              <i />
+            <div className="rl-sign">
+              <p>知識星圖</p>
+              <h1>銀河鐵道</h1>
+              <p className="band">把四門地科課的 {rail.terms.length} 個名詞，排成一座可以搭車旅行的銀河。</p>
             </div>
-            <p className="rl-k">WILSON&apos;S NOTES · KNOWLEDGE STAR MAP</p>
-            <h1 className="rl-logo">銀河鐵道</h1>
-            <p className="rl-k rl-logo-en">GALACTIC RAILROAD</p>
-            <p className="rl-lead">把四門地科課的 {rail.terms.length} 個名詞，排成一座可以搭車旅行的銀河。</p>
             <div className="rl-cta">
               {deepSt ? (
                 <button className="rl-btn pri" onClick={board} style={lc(deepSt)}>
@@ -1070,7 +1067,7 @@ export default function Rail({ data }: { data: RailData }) {
             <RailTicket punched={punch} serial={rail.terms.length} date={date} />
           </div>
           <div className="rl-tk-side">
-            <p className="rl-k">HOW TO RIDE · 乘車須知</p>
+            <p className="rl-k">乘車須知</p>
             {steps}
             <div className="rl-cta">
               <button className="rl-btn pri" onClick={punchBoard} autoFocus>
@@ -1120,7 +1117,7 @@ export default function Rail({ data }: { data: RailData }) {
       {/* ---------- 聲音：火車音效、車內廣播（深海呼吸〈銀河列車〉，B 站官方播放器；上車就播，關掉面板也繼續） ---------- */}
       {inWorld && (radio || sndPanel) && (
         <div className={`rl-snd${sndPanel ? " on" : ""}`} role="dialog" aria-label="聲音" aria-hidden={!sndPanel}>
-          <p className="rl-k">SOUND · 聲音</p>
+          <p className="rl-k">聲音</p>
           <button className={`rl-snd-row${sound ? " on" : ""}`} onClick={toggleSound} aria-pressed={sound}>
             <span>
               <b>火車音效</b>
@@ -1173,7 +1170,7 @@ export default function Rail({ data }: { data: RailData }) {
             ×
           </button>
           <p className="rl-k">
-            TERM · {sel.st.code} · {sel.st.terms.indexOf(sel) + 1}／{sel.st.terms.length}
+            {sel.st.code} · {sel.st.terms.indexOf(sel) + 1}／{sel.st.terms.length}
           </p>
           <h3>{sel.short}</h3>
           {en(sel) && <p className="en">{en(sel)}</p>}
@@ -1182,7 +1179,7 @@ export default function Rail({ data }: { data: RailData }) {
             const o = rail.byId.get(h.id)!;
             return (
               <button key={h.id} className="hop" onClick={() => bridge(o.st, o.id)} style={{ "--tc": rail.lines[o.st.line].css } as CSSProperties}>
-                <span className="rl-k">{h.kind === "same" ? "SAME TERM · 同一個名詞" : "RELATED · 相關的概念"}</span>
+                <span className="rl-k">{h.kind === "same" ? "同一個名詞" : "相關的概念"}</span>
                 <span>
                   {rail.lines[o.st.line].name} {o.st.code}〈{o.st.title}〉的「{o.short}」
                 </span>
@@ -1203,7 +1200,7 @@ export default function Rail({ data }: { data: RailData }) {
           {mode === "hub" && (
             <>
               <div className="bd-head">
-                <span className="rl-k">DEPARTURES · 發車</span>
+                <span className="rl-k">要搭哪一條線？</span>
                 <b>銀河車站</b>
               </div>
               <ul className="bd-rows">
@@ -1223,7 +1220,7 @@ export default function Rail({ data }: { data: RailData }) {
           )}
           {mode === "ride" && rideTo && (
             <div className="bd-one" key={`${rideTo.st?.key}-${rideTo.bridge}`}>
-              <span className="rl-k">{rideTo.bridge ? "TRANSFER · 轉乘至" : "NEXT · 下一站"}</span>
+              <span className="rl-k">{rideTo.bridge ? "轉乘到" : "下一站"}</span>
               <b>
                 {rideTo.st && <em>{rideTo.st.code}</em>}
                 {rideTo.st ? rideTo.st.title : "銀河車站"}
@@ -1258,7 +1255,7 @@ export default function Rail({ data }: { data: RailData }) {
           )}
           {mode === "map" && (
             <div className="bd-one">
-              <span className="rl-k">ROUTE MAP · 路線圖</span>
+              <span className="rl-k">路線圖</span>
               <b>點一站，直接飛過去</b>
             </div>
           )}
@@ -1272,7 +1269,7 @@ export default function Rail({ data }: { data: RailData }) {
             <button className="x" onClick={() => setPanel(false)} aria-label="關閉">
               ×
             </button>
-            <p className="rl-k">TICKET · 車票與站章</p>
+            <p className="rl-k">車票與站章</p>
             <h3>
               站章 {stamps}
               <small>／{rail.stations.length}</small>
@@ -1318,7 +1315,7 @@ export default function Rail({ data }: { data: RailData }) {
             <button className="x" onClick={() => setHelp(false)} aria-label="關閉">
               ×
             </button>
-            <p className="rl-k">HOW TO RIDE · 乘車須知</p>
+            <p className="rl-k">乘車須知</p>
             <h3>這是一座用課堂名詞排成的銀河</h3>
             {steps}
             <p className="fine">鍵盤：← → 上一站／下一站，M 路線圖，Esc 關閉。</p>

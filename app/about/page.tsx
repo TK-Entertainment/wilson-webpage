@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import PageHeader from "@/components/PageHeader";
 import Archive, { type ArchiveTab } from "@/components/about/Archive";
+import SeaBack from "@/components/about/SeaBack";
 import { pageMetadata } from "@/utils/seo";
+import "@/app/rail-page.css";
+import "./about.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "威爾森的生活札記 | 關於我",
@@ -117,188 +118,117 @@ const MERIDIAN = [
 
 const LIKES = ["畫畫", "烹飪", "看劇", "看電影", "收藏書"];
 
-const SECTIONS = [
-  { href: "/blog", no: "01", label: "日常碎念", c: "var(--gold)" },
-  { href: "/docs", no: "02", label: "學習日常", c: "var(--teal)" },
-  { href: "/map", no: "03", label: "生活足跡", c: "var(--sage)" },
-  { href: "/docs/research", no: "04", label: "研究", c: "var(--plum)" },
-];
-
-function Label({ children }: { children: string }) {
-  return (
-    <p className="font-mono-label text-xs font-bold tracking-widest text-muted-foreground">
-      {children}
-    </p>
-  );
-}
-
 export default function AboutPage() {
   return (
-    <main className="px-6 py-10 md:px-12">
-      <PageHeader code="[05] 來杯什麼都好の" title="關於我" en="ABOUT" color="var(--rose)" />
-
-      <p className="max-w-3xl text-2xl font-black leading-relaxed md:text-3xl">
-        出生自台中豐原的平凡小孩，
-        <br className="max-sm:hidden" />
-        內心永遠住著一個 <span className="about-mark">15 歲的小屁孩</span>。
-      </p>
-
-      <div className="mt-12 grid gap-12 md:grid-cols-[minmax(0,1fr)_300px] md:gap-16">
-        <div className="flex flex-col gap-12">
-          <section>
-            <Label>{"// 01 為什麼讀地科"}</Label>
-            <div className="mt-3 border-t-4 border-foreground pt-4 text-lg leading-loose">
-              原因真的很多，但最主要的是——
-              <strong className="font-black">我想用不同的角度，好好看看這個我生活的世界。</strong>
-            </div>
-          </section>
-
-          <section>
-            <Label>{"// 02 喜歡的事"}</Label>
-            <div className="mt-3 border-t-4 border-foreground pt-4">
-              <ul className="flex flex-wrap gap-2">
-                {LIKES.map((x) => (
-                  <li key={x} className="border-2 border-foreground px-3 py-1 font-bold">
-                    {x}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 leading-loose text-muted-foreground">
-                畫畫、烹飪算是比較能直接聯想到的；特別喜歡看劇和電影。書的話比較偏收藏，假如有足夠多的時間，應該也算愛看書。
-              </p>
-            </div>
-          </section>
-
-          <section>
-            <Label>{`// 03 近況（更新於 ${UPDATED}）`}</Label>
-            <dl className="mt-3 border-t-4 border-foreground">
-              {NOW.map((n) => (
-                <div key={n.k} className="grid grid-cols-[4.5rem_1fr] gap-4 border-b border-foreground/20 py-3">
-                  <dt className="font-mono-label text-sm font-bold text-[var(--rose)]">{n.k}</dt>
-                  <dd className="font-bold">{n.v}</dd>
-                </div>
-              ))}
-              <div className="grid grid-cols-[4.5rem_1fr] gap-4 border-b border-foreground/20 py-3">
-                <dt className="font-mono-label text-sm font-bold text-[var(--rose)]">在聽</dt>
-                <dd className="flex flex-col gap-2">
-                  {MUSIC.map((m) => (
-                    <div key={m.when} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="text-sm text-muted-foreground">{m.when}</span>
-                      {m.artists.map((a) => (
-                        <a
-                          key={a.name}
-                          href={a.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-bold underline decoration-[var(--rose)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--rose)]"
-                        >
-                          {a.name} ↗
-                        </a>
-                      ))}
-                    </div>
-                  ))}
-                </dd>
-              </div>
-            </dl>
-          </section>
-          <section>
-            <Label>{"// 04 住在心裡的那隻狼"}</Label>
-            <div className="mt-3 grid gap-6 border-t-4 border-foreground pt-6 sm:grid-cols-[240px_minmax(0,1fr)]">
-              <figure className="mx-auto w-60 sm:w-full">
-                {/* 逐格動畫（6 格）；偏好減少動態時只顯示最後一格 */}
-                <div className="relative">
-                  <div
-                    className="absolute inset-x-3 bottom-2 top-8 -skew-x-6 bg-[var(--navy)] dark:bg-[#2f3a5e]"
-                    aria-hidden="true"
-                  />
-                  <picture>
-                    <source srcSet="/img/meridian/hammer-still.webp" media="(prefers-reduced-motion: reduce)" />
-                    <img
-                      src="/img/meridian/hammer.webp"
-                      alt="子午線 Meridian：戴圓框眼鏡和白色棒球帽的灰狼，揮地質錘敲石頭，敲下碎片後得意地笑"
-                      width={480}
-                      height={485}
-                      loading="lazy"
-                      className="relative block h-auto w-full"
-                    />
-                  </picture>
-                </div>
-                <figcaption className="mt-3 font-mono-label text-xs text-muted-foreground">
-                  {"// 今天也在找東西敲"}
-                </figcaption>
-              </figure>
-              <div>
-                <p className="text-2xl font-black">
-                  子午線 <span className="font-mono-label text-base text-muted-foreground">MERIDIAN</span>
-                </p>
-                <dl className="mt-3">
-                  {MERIDIAN.map((m) => (
-                    <div key={m.k} className="grid grid-cols-[3.5rem_1fr] gap-3 border-b border-foreground/20 py-2.5">
-                      <dt className="font-mono-label text-sm font-bold text-[var(--rose)]">{m.k}</dt>
-                      <dd className="text-sm font-bold leading-relaxed">{m.v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-          </section>
-
-          <section>
-            <Label>{"// 05 收藏庫：讀過的、在聽的、看過的、追過的"}</Label>
-            <Archive tabs={ARCHIVE} />
-          </section>
+    <main className="rp ab">
+      <SeaBack />
+      <div className="rp-over">
+        <div className="rp-first ab-first">
+          <div className="rp-sign">
+            <p>來杯什麼都好の</p>
+            <h1>關於我</h1>
+            <p className="band">
+              <span>出生自台中豐原的平凡小孩，</span>
+              <span>內心永遠住著一個 15 歲的小屁孩。</span>
+            </p>
+          </div>
+          {/* 定期券：從豐原到師大 */}
+          <div className="ab-pass">
+            <p className="ab-kind">定期券</p>
+            <p className="ab-way">
+              <b>台中豐原</b>
+              <i aria-hidden="true" />
+              <b>
+                臺灣師範大學
+                <small>地球科學系</small>
+              </b>
+            </p>
+            <p className="ab-name">
+              <b>威爾森</b>
+              <a className="rp-link" href="https://instagram.com/sleepy__wilson" target="_blank" rel="noopener noreferrer">
+                IG @sleepy__wilson
+              </a>
+            </p>
+          </div>
         </div>
 
-        <aside className="flex flex-col gap-10 md:sticky md:top-24 md:self-start">
-          <div className="border-2 border-foreground p-5 shadow-[6px_6px_0_var(--rose)]">
-            <p className="font-mono-label text-xs font-bold tracking-widest">ID CARD</p>
-            <p className="mt-2 text-3xl font-black">威爾森</p>
-            <dl className="mt-4 flex flex-col gap-2 text-sm">
-              <div className="flex gap-3">
-                <dt className="w-12 flex-none font-mono-label font-bold text-muted-foreground">來自</dt>
-                <dd className="font-bold">台中豐原</dd>
-              </div>
-              <div className="flex gap-3">
-                <dt className="w-12 flex-none font-mono-label font-bold text-muted-foreground">現在</dt>
-                <dd className="font-bold">臺灣師範大學地球科學系</dd>
-              </div>
-              <div className="flex gap-3">
-                <dt className="w-12 flex-none font-mono-label font-bold text-muted-foreground">找我</dt>
-                <dd>
-                  <a
-                    href="https://instagram.com/sleepy__wilson"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold underline decoration-[var(--rose)] decoration-2 underline-offset-4 hover:text-[var(--rose)]"
-                  >
-                    IG @sleepy__wilson
-                  </a>
-                </dd>
-              </div>
-            </dl>
-          </div>
+        <section className="rp-board ab-why">
+          <h2>為什麼讀地科</h2>
+          <p>
+            原因真的很多，但最主要的是：
+            <strong>我想用不同的角度，好好看看這個我生活的世界。</strong>
+          </p>
+        </section>
 
-          <nav aria-label="網站分區">
-            <Label>{"// 在這裡逛逛"}</Label>
-            <ul className="mt-3 border-t-4 border-foreground">
-              {SECTIONS.map((s) => (
-                <li key={s.href}>
-                  <Link
-                    href={s.href}
-                    className="group flex items-center gap-3 border-b border-foreground/20 py-3 font-bold"
-                  >
-                    <span className="h-3 w-3 flex-none" style={{ background: s.c }} aria-hidden="true" />
-                    <span className="font-mono-label text-xs text-muted-foreground">{s.no}</span>
-                    <span className="split-hover">{s.label}</span>
-                    <span className="ml-auto transition-transform group-hover:translate-x-1" aria-hidden="true">
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
+        <section className="rp-board">
+          <h2>近況</h2>
+          <dl className="ab-dl">
+            {NOW.map((n) => (
+              <div key={n.k}>
+                <dt>{n.k}</dt>
+                <dd>{n.v}</dd>
+              </div>
+            ))}
+            <div>
+              <dt>在聽</dt>
+              <dd>
+                {MUSIC.map((m) => (
+                  <span key={m.when} className="ab-song">
+                    <small>{m.when}</small>
+                    {m.artists.map((a) => (
+                      <a key={a.name} className="rp-link" href={a.href} target="_blank" rel="noopener noreferrer">
+                        {a.name}
+                      </a>
+                    ))}
+                  </span>
+                ))}
+              </dd>
+            </div>
+            <div>
+              <dt>喜歡</dt>
+              <dd>
+                {LIKES.join("、")}
+                <small>
+                  畫畫、烹飪算是比較能直接聯想到的；特別喜歡看劇和電影。書的話比較偏收藏，假如有足夠多的時間，應該也算愛看書。
+                </small>
+              </dd>
+            </div>
+          </dl>
+          <p className="rp-note">更新於 {UPDATED}</p>
+        </section>
+
+        <section className="rp-board ab-shelf">
+          <h2>讀過的、在聽的、看過的、追過的</h2>
+          <Archive tabs={ARCHIVE} />
+        </section>
+
+        <section className="rp-board ab-wolf">
+          <h2>住在心裡的那隻狼</h2>
+          <div>
+            {/* 逐格動畫（6 格）；偏好減少動態時只顯示最後一格 */}
+            <picture>
+              <source srcSet="/img/meridian/hammer-still.webp" media="(prefers-reduced-motion: reduce)" />
+              <img
+                src="/img/meridian/hammer.webp"
+                alt="子午線 Meridian：戴圓框眼鏡和白色棒球帽的灰狼，揮地質錘敲石頭，敲下碎片後得意地笑"
+                width={480}
+                height={485}
+                loading="lazy"
+              />
+            </picture>
+            <div>
+              <h3>子午線</h3>
+              <dl className="ab-dl">
+                {MERIDIAN.map((m) => (
+                  <div key={m.k}>
+                    <dt>{m.k}</dt>
+                    <dd>{m.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );

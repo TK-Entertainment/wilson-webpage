@@ -1,6 +1,6 @@
 /* 知識星圖：銀河鐵道（components/stars/Rail.tsx）
    這一頁是「另一個地方」：整個畫面蓋住網站，網站的雜訊風只留在入口那一下。
-   排版參考影視颶風：畫面是主角、介面退到最少；每一區都是「英文小標＋中文標題」；字只用思源黑體的細和最粗兩種。
+   畫面跟首頁同一種畫法（平塗＋顆粒，調色在 rail-three.ts 的 GRADE）；介面都是站名牌那套米白牌子、灰藍框、深藍和橘。
    按鈕最小 48px，手機上的操作列貼在底部、避開 iPhone 的安全區。 */
 html.rl-lock,
 html.rl-lock body {
@@ -140,89 +140,34 @@ html.rl-lock body {
   color: #ffe6b0;
 }
 
-/* ---------- 入口：網站的雜訊被撕開 ---------- */
+/* ---------- 入口 ---------- */
 .rl-gate {
   position: absolute;
   inset: 0;
   z-index: 30;
   display: grid;
   place-content: center;
-  justify-items: center;
-  gap: 14px;
-  background: #03050c;
-  animation: rl-tear 0.42s cubic-bezier(0.6, 0, 0.9, 0.4) 0.5s forwards;
+  background: #0e1430;
+  animation: rl-gate 0.45s ease-in 0.5s forwards;
 }
-.rl-gate::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px);
-  pointer-events: none;
+.rl-gate p {
+  margin: 0;
+  padding: 14px 26px;
+  border-radius: 12px;
+  background: #fdfaf1;
+  box-shadow: 0 0 0 4px #8d99b1;
+  color: #17181c;
+  font-size: 20px;
+  font-weight: 700;
 }
-.rl-gate-t {
-  position: relative;
+.rl-gate b {
+  margin-left: 12px;
+  font-size: 30px;
   font-weight: 900;
-  font-size: clamp(24px, 4.4vw, 44px);
-  letter-spacing: 0.14em;
-  color: #e9edf6;
 }
-.rl-gate-t::before,
-.rl-gate-t::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  mix-blend-mode: screen;
-}
-.rl-gate-t::before {
-  color: #ff3d6e;
-  animation: rl-g1 0.5s steps(2) infinite;
-}
-.rl-gate-t::after {
-  color: #39e6ff;
-  animation: rl-g2 0.44s steps(2) infinite;
-}
-.rl-gate-m {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: rgba(233, 237, 246, 0.5);
-}
-@keyframes rl-g1 {
-  0% {
-    clip-path: inset(8% 0 62% 0);
-    transform: translate(-4px, 0);
-  }
-  50% {
-    clip-path: inset(58% 0 14% 0);
-    transform: translate(4px, 0);
-  }
-  100% {
-    clip-path: inset(32% 0 40% 0);
-    transform: translate(-2px, 0);
-  }
-}
-@keyframes rl-g2 {
-  0% {
-    clip-path: inset(66% 0 6% 0);
-    transform: translate(3px, 0);
-  }
-  50% {
-    clip-path: inset(18% 0 56% 0);
-    transform: translate(-5px, 0);
-  }
-  100% {
-    clip-path: inset(44% 0 30% 0);
-    transform: translate(2px, 0);
-  }
-}
-@keyframes rl-tear {
-  40% {
-    opacity: 1;
-    transform: skewX(10deg) scaleX(1.04);
-  }
-  100% {
+@keyframes rl-gate {
+  to {
     opacity: 0;
-    transform: scaleY(0.004) scaleX(1.3);
   }
 }
 
@@ -235,7 +180,6 @@ html.rl-lock body {
   place-items: center;
   padding: 24px 20px calc(88px + var(--safe-b));
   text-align: center;
-  background: radial-gradient(70% 55% at 50% 48%, rgba(3, 5, 12, 0.55), transparent 75%);
 }
 .rl-hero-media {
   position: absolute;
@@ -251,50 +195,40 @@ html.rl-lock body {
   max-width: 760px;
 }
 .rl-hero-in > * {
-  animation: rl-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: rl-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.rl-hero-in > :nth-child(2) {
-  animation-delay: 0.1s;
+.rl-hero-in > * + * {
+  animation-delay: 0.25s;
 }
-.rl-hero-in > :nth-child(3) {
-  animation-delay: 0.22s;
-  animation-name: rl-wipe;
-  animation-duration: 1.2s;
+.rl-sign {
+  overflow: hidden;
+  width: min(620px, 100%);
+  border-radius: 14px;
+  background: #fdfaf1;
+  box-shadow: 0 0 0 5px #8d99b1;
+  color: #17181c;
 }
-.rl-hero-in > :nth-child(4) {
-  animation-delay: 0.5s;
-}
-.rl-hero-in > :nth-child(5) {
-  animation-delay: 0.7s;
-}
-.rl-hero-in > :nth-child(6) {
-  animation-delay: 0.9s;
-}
-.rl-logo {
-  margin: 14px 0 4px;
-  padding: 0 0.12em 0.04em 0;
-  font-size: clamp(68px, 13.5vw, 184px);
+.rl-sign p {
+  margin: 0;
+  padding-top: 18px;
+  font-size: clamp(16px, 1.6vw, 21px);
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  transform: skewX(-10deg);
-  background: linear-gradient(180deg, #ffffff 30%, #b9c9ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 34px rgba(120, 160, 255, 0.35));
 }
-.rl-logo-en {
-  letter-spacing: 0.62em;
-  text-indent: 0.62em;
-  color: var(--dim);
+.rl-sign h1 {
+  margin: 0;
+  padding: 0 16px 12px 0.1em;
+  font-size: clamp(58px, 9vw, 122px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
 }
-.rl-lead {
-  margin: 26px 0 0;
-  max-width: 28em;
-  font-size: clamp(15px, 1.6vw, 18px);
-  line-height: 1.8;
-  color: var(--dim);
+.rl-sign .band {
+  padding: 13px 20px 15px;
+  background: #ee9b3c;
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.6;
+  text-wrap: balance;
 }
 .rl-cta {
   display: flex;
@@ -343,36 +277,6 @@ html.rl-lock body {
     clip-path: inset(0 -10% 0 -10%);
   }
 }
-.rl-tenki {
-  filter: drop-shadow(0 0 5px #a8c8ff) drop-shadow(0 0 16px #5f8fff);
-}
-.rl-tenki i {
-  display: block;
-  width: 16px;
-  height: 14px;
-  background: #d8e6ff;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%, 50% 0, 50% 24%, 17% 88%, 83% 88%, 50% 24%);
-  animation: rl-peka 2.2s steps(1) infinite;
-}
-@keyframes rl-peka {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  12% {
-    opacity: 0.15;
-  }
-  20% {
-    opacity: 1;
-  }
-  26% {
-    opacity: 0.3;
-  }
-  34% {
-    opacity: 1;
-  }
-}
-
 /* ---------- 車票 ---------- */
 .rl-tk {
   position: absolute;
@@ -1298,4 +1202,304 @@ html.rl-lock body {
   color: var(--faint);
   font-size: 11px;
   line-height: 1.5;
+}
+
+/* ---------- 牌子：跟首頁站名牌同一套（米白底、灰藍框、深藍字、橘色重點） ---------- */
+.rl {
+  --cream: #fdfaf1;
+  --navy: #26325c;
+  --edge: #8d99b1;
+  --amber: #ee9b3c;
+}
+.rl-k {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.rl-btn,
+.rl-btn.pri {
+  min-height: 52px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: #17181c;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0;
+  box-shadow: 0 0 0 4px var(--edge);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.rl-btn.pri {
+  background: var(--navy);
+  color: #fffaf0;
+}
+.rl-btn:hover:not(:disabled),
+.rl-btn.pri:hover:not(:disabled) {
+  background: var(--amber);
+  color: #17181c;
+  box-shadow: 0 0 0 4px var(--edge);
+}
+.rl-btn.on {
+  color: #17181c;
+  box-shadow: 0 0 0 4px var(--amber);
+}
+.rl-chip,
+.rl-mini {
+  border-radius: 10px;
+  background: var(--cream);
+  color: #17181c !important;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  box-shadow: 0 0 0 3px var(--edge);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.rl-chip:hover,
+.rl-chip.on,
+.rl-mini:hover,
+.rl-mini.on {
+  background: var(--amber);
+  color: #17181c !important;
+}
+.rl-top-r {
+  gap: 12px;
+}
+.rl-hero-foot {
+  font-size: 14px;
+  letter-spacing: 0;
+  color: #fffaf0;
+  text-shadow: 0 1px 4px rgb(14 20 48 / 0.8);
+}
+.rl-mini {
+  text-shadow: none;
+}
+.rl-tk {
+  background: rgb(14 20 48 / 0.35);
+}
+.rl-tk-card,
+.rl-tk-card.punched {
+  filter: none;
+}
+.rl-tk-side,
+.rl-help,
+.rl-card,
+.rl-snd {
+  --ink: #17181c;
+  --dim: #565b72;
+  --faint: #565b72;
+  color: #17181c;
+  background: var(--cream);
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px var(--edge);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.rl-tk-side {
+  padding: 24px 26px;
+}
+.rl-tk-side > .rl-k,
+.rl-help > .rl-k,
+.rl-snd > .rl-k {
+  font-size: 22px;
+  font-weight: 900;
+  color: #17181c;
+}
+.rl-steps b {
+  display: grid;
+  place-content: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  border: 5px solid var(--navy);
+  border-radius: 50%;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  color: #17181c;
+}
+.rl-announce {
+  font-family: var(--sans);
+  font-weight: 900;
+  color: #fffaf0;
+  text-shadow: 0 2px 0 #26325c, 0 0 14px rgb(14 20 48 / 0.8);
+}
+.rl-board {
+  border-radius: 12px;
+  background: var(--cream);
+  color: #17181c;
+  box-shadow: 0 0 0 4px var(--edge);
+}
+.rl-board::before {
+  height: 12px;
+}
+.rl-board .rl-k,
+.rl-board .rl-k + b {
+  letter-spacing: 0;
+}
+.rl-board .rl-k {
+  color: #565b72;
+}
+.bd-head .rl-k {
+  font-size: 18px;
+  font-weight: 900;
+  color: #17181c;
+}
+.bd-head b {
+  letter-spacing: 0;
+  color: #565b72;
+}
+.bd-rows .pl,
+.bd-rows .n,
+.bd-one em,
+.bd-st em,
+.bd-st .nav small {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: #565b72;
+}
+.bd-rows .dest,
+.bd-st .meta {
+  font-size: 14px;
+  color: #565b72;
+}
+.bd-rows b {
+  letter-spacing: 0;
+}
+.bd-rows button:hover {
+  background: #f3d9a4;
+}
+.rl-tr button {
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--cream);
+  color: #17181c;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 0 0 3px var(--tc);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.rl-tr {
+  gap: 12px;
+  bottom: calc(146px + var(--safe-b));
+}
+.rl-tr button:hover {
+  background: #f3d9a4;
+}
+.rl-hint {
+  border-radius: 10px;
+  background: var(--cream);
+  color: #17181c;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 0 0 3px var(--edge);
+}
+.rl-hint i {
+  background: var(--amber);
+}
+.rl-card {
+  border-top: 12px solid var(--lc);
+}
+.rl-card > .rl-k,
+.rl-card .hop .rl-k {
+  color: #565b72;
+  opacity: 1;
+}
+.rl-card .en {
+  font-family: var(--sans);
+  font-size: 15px;
+}
+.rl-card .desc {
+  color: #17181c;
+  font-size: 16px;
+}
+.rl-card .hop {
+  border-radius: 10px;
+  background: #f1ebda;
+  box-shadow: inset 7px 0 var(--tc);
+  padding-left: 22px;
+}
+.rl-card .hop:hover {
+  background: #f3d9a4;
+}
+.rl-card .hop b,
+.rl-card .note {
+  color: #a8431a;
+  font-weight: 900;
+}
+.rl-card .x:hover,
+.rl-help .x:hover {
+  background: #f3d9a4;
+}
+.rl-sheet {
+  background: rgb(14 20 48 / 0.6);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.rl-panel {
+  border-radius: 14px;
+  background: #2c7457;
+  box-shadow: 0 0 0 4px var(--edge);
+}
+.rl-panel .rl-k {
+  color: #edf8f1;
+}
+.rl-panel .holes button {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: #edf8f1;
+}
+.rl-panel .holes button.v {
+  background: #123a2c;
+  box-shadow: none;
+}
+.rl-panel .fine,
+.rl-help .fine {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.rl-snd-row {
+  background: #f1ebda;
+}
+.rl-snd-row i {
+  font-family: var(--sans);
+  border-radius: 8px;
+  background: #d9d5c8;
+}
+.rl-snd-row.on i {
+  background: var(--navy);
+  color: #fffaf0;
+}
+.rl-snd .fine {
+  font-size: 12px;
+}
+.rl-stamp {
+  background: rgb(253 250 241 / 0.94);
+  color: #c23a2b;
+  text-shadow: none;
+}
+.rl-stamp .c {
+  font-family: var(--sans);
+}
+.rl-stamp i {
+  letter-spacing: 0;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .rl-tk-side {
+    padding: 18px 16px;
+  }
+  .rl-sign p {
+    padding-top: 12px;
+  }
+  .rl-tr button {
+    font-size: 14px;
+  }
+  .rl-tr {
+    bottom: calc(138px + var(--safe-b));
+  }
 }
