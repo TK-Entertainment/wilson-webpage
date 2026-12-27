@@ -139,6 +139,7 @@ export default function HomePage() {
   const counts = [
     allBlogs.length,
     allDocs.length - research,
+    0, // 關於我沒有篇數
     allPlaces.length,
     research,
   ];
