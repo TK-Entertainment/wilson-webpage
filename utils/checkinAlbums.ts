@@ -10,6 +10,18 @@ export const CATEGORY_ZH = {
   wild: "野外",
 } as const;
 
+// 「2026地球構造野外」「2026 地球構造」是同一趟：去掉空白後互相包含就算
+const squash = (s: string) => s.replace(/\s+/g, "");
+export const sameTrip = (a: string, b: string) =>
+  !!squash(a) && !!squash(b) && (squash(a).includes(squash(b)) || squash(b).includes(squash(a)));
+/** 地點名稱只取第一行（Google 地圖分享來的會帶整串地址） */
+export const placeName = (name: string) => name.split("\n")[0].trim();
+/** 標題用打卡時自己寫的那句話，沒寫就用地點 */
+export const tripTitle = (texts: (string | undefined)[], place: string) =>
+  texts
+    .map((t) => (t ?? "").trim().replace(/^(\d{4})(?=[\u4e00-\u9fff])/, "$1 "))
+    .sort((a, b) => b.length - a.length)[0] || placeName(place);
+
 export type CheckinPhoto = {
   /** photo：照片、video：短片、youtube：src 是影片 id */
   kind: "photo" | "video" | "youtube";
@@ -33,6 +45,16 @@ export type CheckinAlbum = {
   counties: string[];
 };
 
+function monthTitle(photos: CheckinPhoto[]) {
+  const groups: CheckinPhoto[][] = [];
+  for (const p of photos) {
+    const g = groups.find((x) => x.some((q) => sameTrip(q.text || q.place, p.text || p.place)));
+    if (g) g.push(p);
+    else groups.push([p]);
+  }
+  return groups.map((g) => tripTitle(g.map((p) => p.text), g[0].place)).join("、");
+}
+
 export function getCheckinAlbums(): CheckinAlbum[] {
   const byMonth = new Map<string, CheckinPhoto[]>();
   for (const p of allPlaces) {
@@ -48,7 +70,7 @@ export function getCheckinAlbums(): CheckinAlbum[] {
       list.push({
         kind,
         src,
-        place: p.name,
+        place: placeName(p.name),
         placeId: p.id,
         date: p.date,
         county: p.countyName,
@@ -67,7 +89,7 @@ export function getCheckinAlbums(): CheckinAlbum[] {
       return {
         slug: `checkins-${month}`,
         month,
-        title: `打卡相簿・${month.replace("-", ".")}`,
+        title: monthTitle(photos),
         date: photos[0].date,
         // 封面：第一張照片；只有影片的月份沒有封面
         cover: photos.find((x) => x.kind === "photo")?.src ?? "",

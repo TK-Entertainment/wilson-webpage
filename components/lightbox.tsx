@@ -54,7 +54,7 @@ export function Zoomable({ children }: { children: ReactNode }) {
   });
 
   const open = (img: HTMLImageElement) => {
-    const wall = img.closest(".photos");
+    const wall = img.closest(".photos, [data-wall]");
     const group = wall
       ? Array.from(wall.querySelectorAll<HTMLImageElement>(ZOOMABLE))
       : [img];
