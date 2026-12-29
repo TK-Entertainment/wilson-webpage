@@ -37,9 +37,9 @@ function photos(srcs: string[], alt: string, place: string, date: string, placeI
   return out;
 }
 
-function fromPlaces(): Raw[] {
+function fromPlaces(min = 10): Raw[] {
   return allPlaces
-    .filter((p) => p.date && p.date.length >= 10)
+    .filter((p) => p.date && p.date.length >= min)
     .map((p) => {
       const place = placeName(p.name);
       const date = p.date!.slice(0, 10);
@@ -109,8 +109,17 @@ function rows(shots: Shot[]) {
   return out;
 }
 
-export function getTrips(): Trip[] {
-  const raws = [...fromPlaces(), ...fromAlbums()].sort(
+export const getTrips = () => group([...fromPlaces(), ...fromAlbums()]);
+/** 一本相簿裡的：手動相簿，或某個月的打卡（checkins-2026-10） */
+export const getAlbumTrips = (slug: string) =>
+  group(
+    slug.startsWith("checkins-")
+      ? fromPlaces(7).filter((r) => r.date.startsWith(slug.slice(9)))
+      : fromAlbums().filter((r) => r.order === slug),
+  );
+
+function group(list: Raw[]): Trip[] {
+  const raws = list.sort(
     (a, b) => a.date.localeCompare(b.date) || a.order.localeCompare(b.order),
   );
   const groups: Raw[][] = [];

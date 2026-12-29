@@ -12,21 +12,9 @@ const currentTheme = (): Theme =>
 // 留言區：放在文章／相簿頁面最後
 export default function Comments() {
   return (
-    <section className="nd-not-prose mt-16 border-t-4 border-foreground pt-8">
-      <p className="flex items-center gap-3 font-mono-label text-sm font-bold">
-        <span className="h-4 w-4 flex-none bg-bh-red" aria-hidden="true" />
-        [COMMENTS] 留言區
-      </p>
-      <div className="mt-6">
-        {commentsEnabled ? (
-          <GiscusWidget />
-        ) : (
-          <p className="border-2 border-foreground px-4 py-5 font-mono-label text-sm font-bold">
-            {"> 留言區準備中"}
-            <span className="caret" aria-hidden="true" />
-          </p>
-        )}
-      </div>
+    <section className="ar-talk" id="talk">
+      <h2>留言</h2>
+      {commentsEnabled ? <GiscusWidget /> : <p>留言區準備中</p>}
     </section>
   );
 }

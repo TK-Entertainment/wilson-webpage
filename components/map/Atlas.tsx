@@ -8,7 +8,7 @@ import type { Cat, MapData, Pin } from "./chart";
 
 const CATS: [Cat, string][] = [["trip", "旅行"], ["life", "生活"], ["wild", "野外"], ["work", "出差"]];
 
-export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapData; children: ReactNode }) {
+export default function Atlas({ pins, map, cats = true, children }: { pins: Pin[]; map: MapData; /** 要不要分類按鈕（相簿頁不用） */ cats?: boolean; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const api = useRef<{ look: () => void; only: (c: Cat | null) => void; geo: (v: boolean) => void; whole: (v: boolean) => void } | null>(null);
@@ -380,14 +380,16 @@ export default function Atlas({ pins, map, children }: { pins: Pin[]; map: MapDa
         </p>
       </section>
       <div className="at-list">
-        <div className="at-cats" role="group" aria-label="只看哪一種">
-          {([[null, "全部"], ...CATS] as [Cat | null, string][]).map(([id, zh]) => (
-            <button key={zh} type="button" className={id ? `c-${id}` : ""} aria-pressed={cat === id} onClick={() => (setCat(id), api.current?.only(id))}>
-              {zh}
-              <small>{id ? pins.filter((p) => p.cat === id).length : pins.length}</small>
-            </button>
-          ))}
-        </div>
+        {cats ? (
+          <div className="at-cats" role="group" aria-label="只看哪一種">
+            {([[null, "全部"], ...CATS] as [Cat | null, string][]).map(([id, zh]) => (
+              <button key={zh} type="button" className={id ? `c-${id}` : ""} aria-pressed={cat === id} onClick={() => (setCat(id), api.current?.only(id))}>
+                {zh}
+                <small>{id ? pins.filter((p) => p.cat === id).length : pins.length}</small>
+              </button>
+            ))}
+          </div>
+        ) : null}
         {children}
       </div>
     </main>

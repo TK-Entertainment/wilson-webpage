@@ -86,6 +86,11 @@
 .at-rest b { font-size: 18px; font-weight: 700; }
 .at-rest small { font-size: 14px; color: #5a5f78; }
 .at-rest a { margin-left: auto; font-weight: 900; text-decoration: underline; text-underline-offset: 4px; }
+/* 相簿頁：回生活足跡、留言 */
+.al-back { display: inline-block; padding: 8px 0; font-size: 16px; font-weight: 900; }
+.al-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.dark .al-talk { background: #1a2347; color: #f8f0dc; }
+.al-talk h2 { margin-bottom: 14px; font-size: 24px; }
 .at :focus-visible { outline: 3px solid #e8923f; outline-offset: 2px; }
 
 @media (max-width: 860px) {

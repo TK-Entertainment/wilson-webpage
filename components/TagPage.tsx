@@ -1,87 +1,124 @@
 "use client";
-import { useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
-import Actionbar from "@/components/Navigation/actionbar";
-import TagSidebar from "@/components/Navigation/tagsidebar";
-import PostBlock from "@/components/PostLayout/postblock";
-import GlitchText from "@/components/glitchtext";
-import { allBlogs } from "@/utils/blogs";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faArrowLeft,
-  faQuestionCircle,
-} from "@fortawesome/free-solid-svg-icons";
-import Link from "next/link";
 
-// 標籤頁：/blog/tags?tag=標籤（整頁在瀏覽器裡依標籤篩選文章）
+// 標籤頁：/blog/tags?tag=標籤。月台上的發車看板，選一個標籤，牌子翻過去、火車開到那一站。
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef } from "react";
+import { stopOf } from "@/components/blog/routes";
+import type { Rail } from "@/components/home/rail/engine";
+import { allBlogs } from "@/utils/blogs";
+import { formatDate } from "@/utils/date";
+import { tagHref } from "@/utils/tags";
+
+const ALL = 0.9;
+
 export default function TagPage() {
-  const decodedTag = useSearchParams().get("tag") ?? "";
-  const postSorted = allBlogs.sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  );
-  const postSortedByTags = postSorted.filter((post) =>
-    post.tags?.includes(decodedTag),
-  );
-  const [showTagMenu, setShowTagMenu] = useState(false);
+  const tag = useSearchParams().get("tag") ?? "";
+  const cv = useRef<HTMLCanvasElement>(null);
+  const rail = useRef<Rail | null>(null);
+  const leg = useRef({ from: ALL, to: ALL, t0: 0, ms: 1 });
+  const to = tag ? stopOf(tag) : ALL;
+  const goal = useRef(to);
+
+  const posts = useMemo(() => [...allBlogs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), []);
+  const tags = useMemo(() => {
+    const n = new Map<string, number>();
+    posts.forEach((p) => p.tags?.forEach((t) => n.set(t, (n.get(t) ?? 0) + 1)));
+    return [...n].sort((a, b) => b[1] - a[1]);
+  }, [posts]);
+  const shown = tag ? posts.filter((p) => p.tags?.includes(tag)) : posts;
+
+  const drive = (u: number) => {
+    const r = rail.current;
+    if (!r) return;
+    if (r.still) return r.go(u);
+    leg.current = { from: r.u, to: u, t0: performance.now(), ms: Math.min(5200, 1800 + Math.abs(u - r.u) * 1100) };
+  };
+  useEffect(() => {
+    goal.current = to;
+    drive(to);
+  }, [to]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [decodedTag]);
-
+    let dead = false;
+    let clean = () => {};
+    void import("@/components/home/rail/engine").then(({ Rail }) => {
+      const c = cv.current;
+      if (dead || !c) return;
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const r = new Rail(c, 0, calm);
+      rail.current = r;
+      r.intro = 0;
+      // 從前一段路開進站
+      r.u = r.want = calm ? goal.current : Math.max(0, goal.current - 0.35);
+      r.onReady = () => c.classList.add("is-on");
+      r.pilot = (t) => {
+        const { from, to, t0, ms } = leg.current;
+        const p = Math.min(1, (t - t0) / ms);
+        return from + (to - from) * (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
+      };
+      drive(goal.current);
+      const run = () => (document.hidden ? r.stop() : r.start());
+      run();
+      document.addEventListener("visibilitychange", run);
+      let [W, H, t] = [c.clientWidth, c.clientHeight, 0];
+      const ro = new ResizeObserver(() => {
+        // 手機網址列收放只差幾十像素，不重畫
+        if (c.clientWidth === W && Math.abs(c.clientHeight - H) < 90) return;
+        [W, H] = [c.clientWidth, c.clientHeight];
+        clearTimeout(t);
+        t = window.setTimeout(() => r.resize(), 120);
+      });
+      ro.observe(c);
+      clean = () => {
+        clearTimeout(t);
+        ro.disconnect();
+        document.removeEventListener("visibilitychange", run);
+        r.destroy();
+        rail.current = null;
+      };
+    });
+    return () => {
+      dead = true;
+      clean();
+    };
+  }, []);
 
   return (
-    <>
+    <main className="rp tg">
       {/* 靜態頁的標題沒辦法帶標籤名稱，用 React 19 的 <title> 在瀏覽器裡補上 */}
-      {decodedTag ? <title>{`威爾森的生活札記 | 標籤 > ${decodedTag}`}</title> : null}
-      <Actionbar
-        showTagMenu={showTagMenu}
-        setShowTagMenu={setShowTagMenu}
-        tag={decodedTag}
-      />
-      <div className="grid grid-cols-9">
-        <div
-          className={`${
-            showTagMenu
-              ? "col-span-full"
-              : "max-md:hidden col-span-2 border-r-4 border-foreground pr-4"
-          }`}
-        >
-          <TagSidebar activeTag={decodedTag} />
-        </div>
-        <div
-          className={`${
-            showTagMenu
-              ? "hidden"
-              : "col-span-7 max-md:col-span-full px-6 sm:px-10 pt-10 max-w-3xl"
-          }`}
-        >
-          <Link href="/blog" className="group flex flex-col w-full pb-6">
-            <div className="font-mono-label text-sm font-bold transition-colors group-hover:text-bh-red">
-              <FontAwesomeIcon icon={faArrowLeft} className="mr-2" />
-              回到全部碎念
-            </div>
-            <div className="mt-1 text-4xl font-black flex">
-              <GlitchText text={`#${decodedTag}`} />
-            </div>
-          </Link>
-          {postSortedByTags.length != 0 ? (
-            <>
-              <div className="border-b-2 border-foreground">
-                {postSortedByTags.map((post) => (
-                  <PostBlock key={post.slug} page={post} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="mx-auto">
-              <FontAwesomeIcon icon={faQuestionCircle} className="mr-2" />
-              <span className="text-normal font-bold">
-                沒有找到任何有 #{decodedTag} 標籤的文章
-              </span>
-            </div>
-          )}
-        </div>
+      {tag ? <title>{`威爾森的生活札記 | 標籤 > ${tag}`}</title> : null}
+      <canvas className="rp-bg" ref={cv} aria-hidden="true" />
+      <div className="rp-over">
+        <section className="tg-board" aria-live="polite">
+          <header>
+            <h1 key={tag}>{tag || "全部文章"}</h1>
+            <Link href="/blog">← 日常碎念</Link>
+          </header>
+          <ul key={`l-${tag}`}>
+            {shown.map((p, i) => (
+              <li key={p.slug} style={{ animationDelay: `${120 + i * 110}ms` }}>
+                <Link href={p.outside ? `${p.outsideLink}` : `/blog/${p.slug}`}>
+                  <time>{formatDate(p.date)}</time>
+                  <b>{p.title}</b>
+                </Link>
+              </li>
+            ))}
+            {shown.length ? null : <li className="tg-none">這個標籤還沒有文章</li>}
+          </ul>
+          <nav aria-label="標籤">
+            <Link href="/blog/tags" scroll={false} aria-current={tag ? undefined : "page"}>
+              全部
+            </Link>
+            {tags.map(([t, n]) => (
+              <Link key={t} href={tagHref(t)} scroll={false} aria-current={t === tag ? "page" : undefined}>
+                {t}
+                {n > 1 ? <small>{n}</small> : null}
+              </Link>
+            ))}
+          </nav>
+        </section>
       </div>
-    </>
+    </main>
   );
 }

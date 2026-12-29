@@ -5,18 +5,15 @@ import { allBlogs } from "contentlayer/generated";
 import { MDXContent } from "next-docs-ui/mdx";
 import { Content } from "@/components/content";
 import { getTableOfContents } from "next-docs-zeta/server";
-import { TOC } from "@/components/toc";
-import Actionbar from "@/components/Navigation/actionbar";
-import ArticleMobileTocLauncher from "@/components/ArticleMobileTocLauncher";
 import Link from "next/link";
-import GlitchText from "@/components/glitchtext";
-import ReadingProgress from "@/components/ReadingProgress";
 import ArticleNeighbours from "@/components/ArticleNeighbours";
 import { readingTimeLabel } from "@/utils/readingtime";
 import Comments from "@/components/comments";
 import { pageMetadata } from "@/utils/seo";
-import { tagColor } from "@/utils/palette";
 import { tagHref } from "@/utils/tags";
+import Reader, { type Stop } from "@/components/blog/Reader";
+import { routeOf } from "@/components/blog/routes";
+import "../article.css";
 
 // Next 15 起 params 是 Promise
 type Props = { params: Promise<{ slug?: string }> };
@@ -47,54 +44,39 @@ export default async function BlogSlug(props: Props) {
   }
 
   const toc = await getTableOfContents(page.body.raw);
+  const stops: Stop[] = [
+    { title: "開頭", href: "#top" },
+    ...toc.filter((t) => t.depth <= 2).map((t) => ({ title: String(t.title), href: t.url })),
+    { title: "留言", href: "#talk" },
+  ];
 
   return (
-    <>
-      <ArticleMobileTocLauncher items={toc} />
-      <ReadingProgress />
-      <MDXContent>
-        <div className="grid grid-cols-7">
-          <div className="col-span-6 max-xl:col-span-full px-2 md:px-12 md:mt-8 mt-4 max-w-3xl">
-            <header className="nd-not-prose mb-10 border-b-4 border-foreground pb-8 md:pt-8 pt-4">
-              <p className="font-mono-label text-sm font-bold text-bh-blue dark:text-bh-yellow">
-                {formatDate(page.date)}
-                {page.authors ? ` // ${page.authors.join("、")}` : ""}
-                {` // ${readingTimeLabel(page.body.raw)}`}
-              </p>
-              <h1 className="mt-3 text-4xl font-black leading-tight sm:text-5xl">
-                <GlitchText text={page.title} />
-              </h1>
-              {page.description ? (
-                <p className="mt-4 text-lg font-medium leading-relaxed">
-                  {page.description}
-                </p>
-              ) : (
-                <></>
-              )}
-              <div className="mt-5 flex flex-wrap gap-2 font-mono-label text-xs font-bold">
-                {page.tags?.map((tag) => (
-                  <Link
-                    key={tag}
-                    href={tagHref(tag)}
-                    style={{ ["--c" as string]: tagColor(tag) }}
-                    className="inline-flex items-center gap-1.5 border-2 border-foreground px-2 py-1 transition-colors hover:bg-[var(--c)] hover:text-bh-ink"
-                  >
-                    <span className="h-2 w-2 flex-none bg-[var(--c)]" aria-hidden="true" />
-                    {tag}
-                  </Link>
-                ))}
-              </div>
-            </header>
-            <div data-reading-body>
-              <Content code={page.body.code} />
-            </div>
-            <ArticleNeighbours slug={page.slug} />
-            <Comments />
-          </div>
-          <TOC items={toc} />
+    <Reader stops={stops} route={routeOf(page.slug)}>
+      <header className="ar-head" id="top">
+        <Link href="/blog" className="ar-back">
+          ← 日常碎念
+        </Link>
+        <h1>{page.title}</h1>
+        {page.description ? <p>{page.description}</p> : null}
+        <p className="ar-when">
+          {formatDate(page.date)}　{readingTimeLabel(page.body.raw)}讀完
+        </p>
+        <div className="ar-tags">
+          {page.tags?.map((tag) => (
+            <Link key={tag} href={tagHref(tag)}>
+              {tag}
+            </Link>
+          ))}
         </div>
-      </MDXContent>
-    </>
+      </header>
+      <div data-reading-body>
+        <MDXContent>
+          <Content code={page.body.code} />
+        </MDXContent>
+      </div>
+      <ArticleNeighbours slug={page.slug} />
+      <Comments />
+    </Reader>
   );
 }
 
