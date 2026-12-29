@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Fig } from "./Figs";
 import "./notes.css";
 
@@ -45,7 +45,7 @@ export function OrogenicExtensionFig() {
   return (
     <Fig
       caption="造山循環裡六種伸張。藍線＝正斷層／正向剪切帶，紅線＝逆衝斷層；前陸在左、後陸在右。碰撞前：(a) 隱沒板塊折彎，外弧拉張，上盤弧後張裂。同碰撞：(b) 楔塊太厚、超過臨界楔角，上部用正斷層變薄；(c) 熱而輕的基盤片上浮擠出，下面逆衝、上面正斷層（喜馬拉雅 MCT／NHNF）；(d) 高原下部變熱變軟，撐不住自己的重量而塌陷。碰撞後：(e) 楔塊往後陸滑回去，基底滑脫面剪切方向反轉；(f) 切穿地殼、往後陸傾的剪切帶，加上造山根往上、往兩側塌。"
-      source="Fossen (2016) Fig. 18.19；課堂投影片 Ch18 p.28–35、Homework 18"
+      source="Fossen (2016) Fig. 18.19；課堂投影片 Ch18 p.28–36、Homework 18"
     >
       <svg viewBox="0 0 640 536" className="fg-svg" role="img" aria-label="造山循環六種伸張：弧後張裂、不穩定楔塊、通道流、高原塌陷、後滑、造山根塌陷">
         <Defs id="oe" />
@@ -111,7 +111,7 @@ export function CoreComplexFig() {
   return (
     <Fig
       caption="變質核雜岩的形成（滾動樞紐模型）。① 地殼伸張，正斷層在深約 10–15 km 接到一條低角度、塑性的滑脫剪切帶（橘色＝糜稜岩）。② 上盤被一塊塊切掉、變薄；下盤卸載，均衡補償把它往上拱，彎曲的樞紐往上盤方向「滾」過去。③ 滑脫面被拱到地表，侵蝕後露出下盤的片麻岩和糜稜岩，四周是年輕的未變質沉積岩。糜稜岩先在深處塑性形成，抬升變冷後再被脆性的滑脫斷層疊上去。"
-      source="Fossen (2016) Fig. 18.8、Box 18.3；課堂投影片 Ch18 p.14–17"
+      source="Fossen (2016) Fig. 18.8、Box 18.3；課堂投影片 Ch18 p.12–15"
     >
       <svg viewBox="0 0 640 380" className="fg-svg" role="img" aria-label="變質核雜岩三階段形成示意">
         <Defs id="cc" />
@@ -194,7 +194,7 @@ export function DuplexFig() {
   return (
     <Fig
       caption="左右兩欄是同一種幾何的壓縮版和伸張版。疊瓦扇：每條斷層往上直接尖滅或通到地表，只共用一條底板斷層。雙層構造（duplex）：斷層往上又匯進同一條頂板斷層，中間四面被斷層包住的岩塊叫斷片（horse）；壓縮和伸張都用這個詞；伸張疊瓦扇裡只被底部斷層托著的叫騎塊（rider）。順序逆衝：1 → 2 → 3 往前陸越來越年輕；脫序逆衝：新的（紅色 4）在舊的後面，切過已經存在的構造。"
-      source="Fossen (2016) Ch17、Ch18；課堂投影片 Ch17 p.9–12、Ch18 p.19"
+      source="Fossen (2016) Ch17、Ch18；課堂投影片 Ch17 p.9–12、Ch18 p.17"
     >
       <svg viewBox="0 0 640 330" className="fg-svg" role="img" aria-label="壓縮與伸張的疊瓦扇、雙層構造，以及順序與脫序逆衝">
         <Defs id="dx" />
@@ -248,7 +248,7 @@ export function DextralZoneFig() {
   return (
     <Fig
       caption="右移斷層帶俯視，斷層東西向：北盤往東、南盤往西，順時針剪動。最大壓應力 σ₁（≈ ISA₃）在西北–東南，和斷層夾 45°。從斷層順時針量：R 剪裂約 15°（右移、同向）、R′ 約 75°（左移、反向）；P 剪裂在另一側約 15°（右移）。張裂 T、礦脈、正斷層平行 σ₁（45°）；雁行褶皺軸、逆斷層、縫合線垂直 σ₁。左移時整張圖左右鏡射。下排：右移斷層右階（右彎）被拉開，左階（左彎）被擠壓。"
-      source="Fossen (2016) Fig. 19.9、19.13、19.15；課堂投影片 Ch19 p.10–12、p.16–19"
+      source="Fossen (2016) Fig. 19.9、19.13、19.15；課堂投影片 Ch19 p.9–11、p.15–18"
     >
       <svg viewBox="0 0 640 430" className="fg-svg" role="img" aria-label="右移平移斷層的 R、R′、P 剪裂、張裂、褶皺、逆斷層，以及釋放與束制躍階">
         <Defs id="dz" />
@@ -484,7 +484,7 @@ export function SaltFig() {
   return (
     <Fig
       caption="左：為什麼會有浮力。沉積物越埋越壓密，密度從不到 2.0 增加到 2.2 以上；岩鹽幾乎沒有孔隙、不可壓縮，密度一直是 2.16 g/cm³。約 1–2 km 以下，上面的地層比鹽重，就出現密度反轉。但蓋層有強度，光靠密度反轉通常推不動，要靠差異荷重或斷層幫忙。右：三種上升方式。反應式：伸張斷層把蓋層變薄，鹽補進空間；主動式：鹽用力頂開蓋層，把兩側地層翻起來（flap）；被動式：鹽頂一直在地表附近，沉積和上升同步，兩側地層下沉（downbuilding）。"
-      source="Fossen (2016) Ch20；課堂投影片 Ch20 p.13–14、p.30–34"
+      source="Fossen (2016) Ch20；課堂投影片 Ch20 p.10–12、p.29–31、p.37"
     >
       <svg viewBox="0 0 640 380" className="fg-svg" role="img" aria-label="鹽與沉積物的密度隨深度變化，以及反應式、主動式、被動式貫入">
         <Defs id="st" />
@@ -571,5 +571,58 @@ export function FoliationFailureFig() {
         </g>
       </svg>
     </Fig>
+  );
+}
+
+/* ═════════════ Hubbert–Rubey 互動 ═════════════ */
+
+export function PorePressureDemo() {
+  const [lam, setLam] = useState(0.4);
+  const [len, setLen] = useState(100);
+  const [mu, setMu] = useState(0.8);
+  const h = 5, sn = 132.3, ucs = 50; // 2700 kg/m³、5 km
+  const sf = mu * (1 - lam) * sn;
+  const push = (sf * len) / h; // 力平衡需要的端面應力
+  const lamA = Math.max(0, 1 - ucs / (mu * sn));
+  const lamB = Math.max(0, 1 - (ucs * h) / (mu * sn * len));
+  const bar = (v: number, max: number) => Math.min(1, v / max) * 250;
+  return (
+    <figure className="nd-not-prose ix-wrap">
+      <figcaption className="ix-head">
+        <b>互動：岩席推得動嗎</b>
+        <span>5 km 厚、2700 kg/m³、砂岩強度 50 MPa</span>
+      </figcaption>
+      <div className="ix-body">
+        <svg viewBox="0 0 360 230" className="ix-svg" role="img" aria-label="孔隙液壓因子改變基底摩擦與需要的推力">
+          <text x={12} y={20} style={{ fontSize: 12, fontWeight: 800 }}>① 投影片算法：摩擦應力 vs 岩石強度</text>
+          <rect x={12} y={30} width={bar(sf, 125)} height={20} fill={sf > ucs ? C.rose : C.teal} />
+          <line x1={12 + bar(ucs, 125)} x2={12 + bar(ucs, 125)} y1={26} y2={56} stroke={INK} strokeWidth={2} />
+          <text x={270} y={45} style={{ fontSize: 12, fontWeight: 800 }}>{sf.toFixed(1)} MPa</text>
+          <text x={12 + bar(ucs, 125)} y={70} textAnchor="middle" style={{ fontSize: 11 }}>強度 50</text>
+          <text x={12} y={92} style={{ fontSize: 12.5, fontWeight: 800, fill: sf > ucs ? C.rose : C.teal }}>{sf > ucs ? "摩擦大於強度：先碎" : "摩擦小於強度：滑得動"}</text>
+          <line x1={12} x2={348} y1={106} y2={106} stroke={INK} strokeOpacity={0.25} />
+          <text x={12} y={128} style={{ fontSize: 12, fontWeight: 800 }}>② 力平衡：後端面需要的推應力</text>
+          <rect x={12} y={138} width={bar(push, 125)} height={20} fill={push > ucs ? C.rose : C.teal} />
+          <line x1={12 + bar(ucs, 125)} x2={12 + bar(ucs, 125)} y1={134} y2={164} stroke={INK} strokeWidth={2} />
+          <text x={270} y={153} style={{ fontSize: 12, fontWeight: 800 }}>{push.toFixed(0)} MPa</text>
+          <text x={12 + bar(ucs, 125)} y={178} textAnchor="middle" style={{ fontSize: 11 }}>強度 50</text>
+          <text x={12} y={200} style={{ fontSize: 12.5, fontWeight: 800, fill: push > ucs ? C.rose : C.teal }}>{push > ucs ? "後端先被壓碎" : "整塊推得動"}</text>
+          <text x={12} y={220} style={{ fontSize: 11 }}>推應力 = 摩擦 × 長度 ÷ 厚度</text>
+        </svg>
+        <div className="ix-panel">
+          <div className="ix-row"><label><span>孔隙液壓因子 λ</span><span>{lam.toFixed(2)}</span></label>
+            <input type="range" min={0} max={1} step={0.01} value={lam} onChange={(e) => setLam(+e.target.value)} /></div>
+          <div className="ix-row"><label><span>岩席長度</span><span>{len} km</span></label>
+            <input type="range" min={10} max={150} step={5} value={len} onChange={(e) => setLen(+e.target.value)} /></div>
+          <div className="ix-row"><label><span>摩擦係數 μ</span><span>{mu.toFixed(2)}</span></label>
+            <input type="range" min={0.1} max={0.85} step={0.05} value={mu} onChange={(e) => setMu(+e.target.value)} /></div>
+          <div className="ix-readout">
+            算法 ① 需要 λ ≥ <b>{lamA.toFixed(2)}</b>
+            <br />算法 ② 需要 λ ≥ <b>{lamB.toFixed(3)}</b>
+          </div>
+          <div className="ix-note">先預測：岩席加長一倍，哪一個算法的答案會變？①只比較應力，和長度無關；②把底面和端面的面積算進去，越長越難推，λ 要非常接近 1。</div>
+        </div>
+      </div>
+    </figure>
   );
 }
