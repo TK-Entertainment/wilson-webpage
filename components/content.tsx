@@ -36,6 +36,7 @@ import * as FigsSpace from "@/components/notes/FigsSpace";
 import * as FigsNtnu from "@/components/notes/FigsNtnu";
 import * as FigsGeoFin from "@/components/notes/FigsGeoFin";
 import * as FigsEMFinal from "@/components/notes/FigsEMFinal";
+import * as FigsSGFin from "@/components/notes/FigsSGFin";
 import { DailyReview } from "@/components/notes/DailyReview";
 import { TermQuiz } from "@/components/notes/TermQuiz";
 import { StateFunctionDemo, MeltingGDemo, GraphiteDiamondDemo } from "@/components/notes/Thermo";
@@ -89,6 +90,7 @@ const components = {
   ...FigsNtnu,
   ...FigsGeoFin,
   ...FigsEMFinal,
+  ...FigsSGFin,
   DailyReview,
   TermQuiz,
   StateFunctionDemo,
